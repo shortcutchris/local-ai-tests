@@ -1,0 +1,14 @@
+{
+ "model": "qwen3.8-27b",
+ "label": "qwen38",
+ "aufgabe": "angebotskalkulator",
+ "datum": "2026-08-21 18:44",
+ "workdir": "/Users/chris/Dropbox/git_reps_v5/local-ai-tests/ergebnisse/2026-08-21-lauf-angebotskalkulator/run-angebotskalkulator-qwen38",
+ "ladezeit_s": 10.5,
+ "load_ok": true,
+ "wallclock_s": 1173.85,
+ "dsh_exit": 0,
+ "antwort": "Erledigt – `kalkulator.html` liegt im Laufordner und ist vollständig eigenständig (nur HTML/CSS/JS, keine externen Ressourcen, keine Bilder).\n\n**Umgesetzt:**\n- **Positionstabelle** mit den Spalten Beschreibung, Menge, Einzelpreis (€) und Gesamt; die drei Positionen sind exakt vorgegeben: Esstisch Eiche massiv (1 Stück, 2.450 €), Stuhl Modell Land (6 Stück, 385 €), Lieferung und Montage (1 Pauschale, 240 €).\n- **Automatische Berechnung:** Zeilensummen (Menge × Einzelpreis) sowie Zwischensumme netto (**5.000,00 €**), Mehrwertsteuer 19 % (**950,00 €**) und Gesamtbetrag brutto (**5.950,00 €**) – jeweils mit Euro-Zeichen und zwei Nachkommastellen im deutschen Format (`Intl.NumberFormat de-DE`).\n- **Live-Rechnung:** Menge und Einzelpreis sind Eingabefelder; über ein `input`-Event (Delegation) rechnen alle Summen bei jeder Änderung sofort neu.\n- **„Position hinzufügen“** fügt eine leere Zeile an und setzt den Fokus auf die Beschreibung.\n- **Responsiv:** Karte mit max. Breite, Tabelle scrollt horizontal auf schmalen Screens, Summenblock stapelt unter 640 px; dazu ein dezentes Eichenholz-Farbschema passend zur Schreinerei.\n\nSyntax und Rechenlogik habe ich per Node geprüft – alle Werte stimmen.\n",
+ "log_eintraege": 2720,
+ "turn_dauer_s": 1170.53
+}

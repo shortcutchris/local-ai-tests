@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Angebotskalkulator - Werkstatt Eiche & Sohn</title>
+    <style>
+        :root {
+            --primary-color: #5d4037;
+            --secondary-color: #8d6e63;
+            --bg-color: #fdfbf9;
+            --text-color: #333;
+            --border-color: #ddd;
+            --accent-color: #a1887f;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            border-top: 10px solid var(--primary-color);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin: 0;
+            font-size: 24px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            color: var(--secondary-color);
+            font-style: italic;
+            margin-top: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        th {
+            background-color: var(--primary-color);
+            color: white;
+            text-align: left;
+            padding: 12px;
+        }
+
+        td {
+            border-bottom: 1px solid var(--border-color);
+            padding: 10px;
+        }
+
+        .col-desc { width: 40%; }
+        .col-qty { width: 15%; }
+        .col-price { width: 25%; }
+        .col-total { width: 20%; text-align: right; }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            background-color: #fffef0;
+        }
+
+        .total-cell {
+            text-align: right;
+            font-weight: bold;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-top: 20px;
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .summary {
+            text-align: right;
+            width: 300px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        .summary-row.grand-total {
+            border-top: 2px solid var(--primary-color);
+            padding-top: 10px;
+            font-weight: bold;
+            font-size: 18px;
+            color: var(--primary-color);
+        }
+
+        @media (max-width: 600px) {
+            .container { padding: 15px; }
+            table, thead, tbody, th, td, tr { display: block; }
+            thead { display: none; }
+            tr { margin-bottom: 15px; border: 1px solid var(--border-color); padding: 10px; border-radius: 4px; }
+            td { border: none; padding: 5px 0; display: flex; justify-content: space-between; align-items: center; }
+            td::before { content: attr(data-label); font-weight: bold; margin-right: 10px; }
+            .col-desc, .col-qty, .col-price, .col-total { width: auto; }
+            .controls { flex-direction: column; align-items: flex-end; gap: 20px; }
+            .summary { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Werkstatt Eiche & Sohn</h1>
+        <div class="subtitle">Traditionelle Tischlerkunst & Maßanfertigungen</div>
+    </header>
+
+    <table>
+        <thead>
+            <tr>
+                <th class="col-desc">Beschreibung</th>
+                <th class="col-qty">Menge</th>
+                <th class="col-price">Einzelpreis (€)</th>
+                <th class="col-total">Gesamt</th>
+            </tr>
+        </thead>
+        <tbody id="item-list">
+            <!-- Initial items will be injected by JS -->
+        </tbody>
+    </table>
+
+    <div class="controls">
+        <button onclick="addRow()">+ Position hinzufügen</button>
+        
+        <div class="summary">
+            <div class="summary-row">
+                <span>Zwischensumme netto:</span>
+                <span id="net-total">0,00 €</span>
+            </div>
+            <div class="summary-row">
+                <span>MwSt. (19%):</span>
+                <span id="vat-total">0,00 €</span>
+            </div>
+            <div class="summary-row grand-total">
+                <span>Gesamtbetrag brutto:</span>
+                <span id="gross-total">0,00 €</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const initialData = [
+        { desc: "Esstisch Eiche massiv", qty: 1, price: 2450 },
+        { desc: "Stuhl Modell Land", qty: 6, price: 385 },
+        { desc: "Lieferung und Montage", qty: 1, price: 240 }
+    ];
+
+    function formatEuro(amount) {
+        return amount.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    }
+
+    function calculate() {
+        const rows = document.querySelectorAll('#item-list tr');
+        let netTotal = 0;
+
+        rows.forEach(row => {
+            const qty = parseFloat(row.querySelector('.input-qty').value) || 0;
+            const price = parseFloat(row.querySelector('.input-price').value) || 0;
+            const total = qty * price;
+            
+            row.querySelector('.total-cell').textContent = formatEuro(total);
+            netTotal += total;
+        });
+
+        const vat = netTotal * 0.19;
+        const gross = netTotal + vat;
+
+        document.getElementById('net-total').textContent = formatEuro(netTotal);
+        document.getElementById('vat-total').textContent = formatEuro(vat);
+        document.getElementById('gross-total').textContent = formatEuro(gross);
+    }
+
+    function addRow(desc = "", qty = 1, price = 0) {
+        const tbody = document.getElementById('item-list');
+        const tr = document.createElement('tr');
+        
+        tr.innerHTML = `
+            <td data-label="Beschreibung"><input type="text" class="input-desc" value="${desc}" placeholder="Position..."></td>
+            <td data-label="Menge"><input type="number" class="input-qty" value="${qty}" step="1" min="0"></td>
+            <td data-label="Einzelpreis (€)"><input type="number" class="input-price" value="${price}" step="0.01" min="0"></td>
+            <td data-label="Gesamt" class="total-cell">0,00 €</td>
+        `;
+
+        // Add event listeners for immediate calculation
+        tr.querySelectorAll('input').forEach(input => {
+            input.addEventListener('input', calculate);
+        });
+
+        tbody.appendChild(tr);
+        calculate();
+    }
+
+    // Initialize
+    window.onload = () => {
+        initialData.forEach(item => addRow(item.desc, item.qty, item.price));
+        calculate();
+    };
+</script>
+
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+ "datei": "/Users/chris/Dropbox/git_reps_v5/local-ai-tests/ergebnisse/2026-08-21-lauf-angebotskalkulator/run-angebotskalkulator-qwen38/kalkulator.html",
+ "punkte": 5,
+ "max": 5,
+ "k1_geruest_positionen": true,
+ "k2_startsummen": {
+  "netto_5000": true,
+  "mwst_950": true,
+  "brutto_5950": true
+ },
+ "k2_ok": true,
+ "k3_nach_aenderung": {
+  "gefunden": true,
+  "korrekt": true
+ },
+ "k3_ok": true,
+ "k4_mobil": true,
+ "k5_selbststaendig": true,
+ "gegenlese": {
+  "agent": "Claude Code (Fable 5)",
+  "datum": "2026-08-21",
+  "urteil": "5/5 bestätigt",
+  "notizen": [
+   "Detailverliebtestes Artefakt der drei: Einheiten-Labels (Stück/Pauschale) an den Mengenfeldern, Euro-Zeichen an den Preisfeldern, sauberer Verlaufs-Header.",
+   "Live-Neuberechnung Playwright-verifiziert; Turn-Dauer 19,5 min bei 2.720 Log-Einträgen — der Gründlichkeits-/Tempo-Trade-off aus Ausgabe 2 bestätigt sich."
+  ]
+ }
+}

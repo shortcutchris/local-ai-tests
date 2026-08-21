@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report: angebotskalkulator · qwen38</title>
+<style>
+body { font-family: -apple-system, 'Segoe UI', sans-serif; margin: 0; background: #f4f1ec; color: #1e1e1e; }
+header { background: #000e22; color: #fff; padding: 22px 28px; }
+header h1 { margin: 0 0 4px; font-size: 22px; }
+header p { margin: 0; color: #9fb3c8; font-size: 14px; }
+.score { float: right; font-size: 34px; font-weight: 700; color: #00aaff; }
+main { padding: 22px 28px; max-width: 1100px; margin: 0 auto; }
+.karten { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+.karte { background: #fff; border-radius: 8px; padding: 12px 18px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.karte b { display: block; font-size: 20px; }
+.karte span { font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: .04em; }
+ul.checks { background: #fff; border-radius: 8px; padding: 16px 16px 16px 34px; box-shadow: 0 1px 3px rgba(0,0,0,.08); line-height: 1.9; }
+iframe { width: 100%; height: 640px; border: 1px solid #ccc; border-radius: 8px; background: #fff; }
+h2 { font-size: 16px; margin: 22px 0 8px; }
+footer { padding: 14px 28px; font-size: 12px; color: #777; }
+</style></head><body>
+<header><span class="score">5 / 5</span>
+<h1>angebotskalkulator · qwen3.8-27b</h1>
+<p>2026-08-21 18:44 · local-ai-tests</p></header>
+<main>
+<div class="karten">
+<div class="karte"><b>1170.53 s</b><span>Turn-Dauer</span></div>
+<div class="karte"><b>2720</b><span>Log-Einträge</span></div>
+<div class="karte"><b>10.5 s</b><span>Modell-Ladezeit</span></div>
+</div>
+<h2>Bewertung</h2>
+<ul class="checks"><li>✅ <code>k1_geruest_positionen</code></li><li><code>k2_startsummen</code> — netto_5000: ✅, mwst_950: ✅, brutto_5950: ✅</li><li>✅ <code>k2_ok</code></li><li><code>k3_nach_aenderung</code> — gefunden: ✅, korrekt: ✅</li><li>✅ <code>k3_ok</code></li><li>✅ <code>k4_mobil</code></li><li>✅ <code>k5_selbststaendig</code></li></ul>
+<h2>Gegenlese (Agent)</h2>
+<ul class="checks"><li><b>5/5 bestätigt</b> — Claude Code (Fable 5), 2026-08-21</li>
+<li>Detailverliebtestes Artefakt der drei: Einheiten-Labels (Stück/Pauschale) an den Mengenfeldern, Euro-Zeichen an den Preisfeldern, sauberer Verlaufs-Header.</li><li>Live-Neuberechnung Playwright-verifiziert; Turn-Dauer 19,5 min bei 2.720 Log-Einträgen — der Gründlichkeits-/Tempo-Trade-off aus Ausgabe 2 bestätigt sich.</li></ul>
+<h2>Erzeugtes Artefakt — kalkulator.html</h2>
+<iframe src="kalkulator.html"></iframe>
+</main>
+<footer>Nachbaubar: github.com/shortcutchris/local-ai-tests · Aufgaben-Prompt wörtlich im Repo · alle Firmen und Zahlen fiktiv</footer>
+</body></html>

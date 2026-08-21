@@ -1,0 +1,14 @@
+{
+ "model": "google/gemma-4-31b",
+ "label": "gemma31",
+ "aufgabe": "angebotskalkulator",
+ "datum": "2026-08-21 19:04",
+ "workdir": "/Users/chris/Dropbox/git_reps_v5/local-ai-tests/ergebnisse/2026-08-21-lauf-angebotskalkulator/run-angebotskalkulator-gemma31",
+ "ladezeit_s": 12.86,
+ "load_ok": true,
+ "wallclock_s": 801.11,
+ "dsh_exit": 0,
+ "antwort": "Ich habe die Datei `kalkulator.html` erstellt. Sie enthält den vollständigen Angebotskalkulator für die Schreinerei 'Werkstatt Eiche & Sohn' in einer einzigen Datei (HTML, CSS und JavaScript).\n\n**Funktionen des Kalkulators:**\n- **Vorbefüllte Daten:** Die drei geforderten Positionen (Esstisch, Stühle, Lieferung) sind bereits enthalten.\n- **Automatische Berechnung:** Alle Summen (Positionsgesamt, Zwischensumme netto, 19% MwSt und Gesamtbrutto) werden in Echtzeit aktualisiert, sobald Mengen oder Preise geändert werden.\n- **Dynamik:** Über den Button \"Position hinzufügen\" können beliebig viele neue Zeilen ergänzt werden.\n- **Design:** Ein responsives Layout im Holz-Look (Brauntöne), das auch auf mobilen Geräten gut funktioniert.\n- **Formatierung:** Alle Beträge werden mit zwei Nachkommastellen und dem Euro-Zeichen im deutschen Format angezeigt.\n",
+ "log_eintraege": 746,
+ "turn_dauer_s": 798.21
+}

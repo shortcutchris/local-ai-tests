@@ -62,10 +62,17 @@ Für andere Modelle eine der `harness/lokal-*.yml` kopieren und die Modell-ID an
 | Qwen3.8-27B (UD-Q4_K_M) | dicht | 18,7 | 112 s | 5/5 · 16,5 min | — |
 | Gemma-4-31B | dicht | 7,1 | 130 s | 4/5 · 10 min | — |
 
-**Zwischenlauf 21.08.2026 — Angebotskalkulator (neue Aufgabe, Template-Lauf):**
-Qwen3.6-35B-A3B: **5/5 in 61 s** — Startsummen korrekt (5.000,00 / 950,00 / 5.950,00 €),
-Live-Neuberechnung nach Mengenänderung korrekt (Playwright-geprüft). Report mit eingebettetem
-Artefakt: `ergebnisse/2026-08-21-lauf-angebotskalkulator/`.
+**Benchmark Angebotskalkulator (21.08.2026, alle drei Modelle, Playwright-Live-Prüfung):**
+
+| Modell | Punkte | Turn-Dauer | Log-Einträge |
+|---|---|---|---|
+| Qwen3.6-35B-A3B (MoE) | 5/5 | 61 s | 77 |
+| Qwen3.8-27B | 5/5 | 19,5 min | 2.720 |
+| Gemma-4-31B | 5/5 | 13,3 min | 746 |
+
+Alle drei rechnen die Startsummen (5.000,00 / 950,00 / 5.950,00 €) und die Live-Neuberechnung
+nach Mengenänderung korrekt — der Unterschied ist erneut das Tempo. HTML-Reports mit
+Gegenlese-Urteil und eingebettetem Artefakt: `ergebnisse/2026-08-21-lauf-angebotskalkulator/`.
 
 Details, Abzüge und Roh-Logs: `ergebnisse/2026-08-20-ausgabe-02/` ·
 Newsletter-Ausgabe: [LinkedIn-Post zur Ausgabe 2](https://www.linkedin.com/feed/update/urn:li:ugcPost:7496489808131715072/)
