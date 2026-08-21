@@ -73,6 +73,9 @@ footer {{ padding: 14px 28px; font-size: 12px; color: #777; }}
 </div>
 <h2>Bewertung</h2>
 <ul class="checks">{''.join(zeilen) or '<li>keine bewertung.json</li>'}</ul>
+{f'''<h2>Gegenlese (Agent)</h2>
+<ul class="checks"><li><b>{html.escape(str(bewertung["gegenlese"].get("urteil", "")))}</b> — {html.escape(str(bewertung["gegenlese"].get("agent", "")))}, {html.escape(str(bewertung["gegenlese"].get("datum", "")))}</li>
+{''.join('<li>' + html.escape(n) + '</li>' for n in bewertung["gegenlese"].get("notizen", []))}</ul>''' if bewertung.get("gegenlese") else ''}
 <h2>Erzeugtes Artefakt{' — ' + html.escape(artefakt.name) if artefakt else ''}</h2>
 {f'<iframe src="{html.escape(artefakt.name)}"></iframe>' if artefakt else '<p>kein HTML-Artefakt gefunden</p>'}
 </main>

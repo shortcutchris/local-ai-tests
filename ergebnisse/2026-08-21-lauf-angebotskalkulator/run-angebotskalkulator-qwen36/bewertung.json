@@ -15,5 +15,15 @@
  },
  "k3_ok": true,
  "k4_mobil": true,
- "k5_selbststaendig": true
+ "k5_selbststaendig": true,
+ "gegenlese": {
+  "agent": "Claude Code (Fable 5)",
+  "datum": "2026-08-21",
+  "urteil": "5/5 bestätigt",
+  "notizen": [
+   "Artefakt visuell geprüft: saubere Tabelle, deutsche Zahlenformate, warme Werkstatt-Optik, Position-hinzufügen-Knopf vorhanden.",
+   "Live-Neuberechnung von Playwright verifiziert (Stühle 6→8: 5.770,00 / 1.096,30 / 6.866,30 €) und im Browser plausibilisiert.",
+   "Wallclock-Anomalie (dsh hing nach turn/end) betrifft die Messung nicht: Turn-Dauer 60,9 s ist der belastbare Wert."
+  ]
+ }
 }

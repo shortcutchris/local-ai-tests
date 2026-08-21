@@ -2,11 +2,16 @@
 """Generischer Aufgaben-Lauf: liest den Prompt aus einem Aufgaben-Ordner und jagt ihn
 durch die Standard-Kette (LM Studio + dsh headless).
 
-Usage: lauf.py <model_id> <patch_cfg> <label> <aufgaben_ordner> [ergebnis_ordner]
+Usage: lauf.py <model_id> <patch_cfg> <label> <aufgaben_ordner> [ergebnis_ordner] [--vision]
 
 Ablauf: Modell frisch laden (Zeit messen) -> dsh-Lauf im Arbeitsordner -> Session-Log
-auswerten -> Ergebnis-JSON schreiben. Die inhaltliche Bewertung macht das check.py der
-jeweiligen Aufgabe, das Gegenlesen ein Mensch.
+auswerten -> Ergebnis-JSON schreiben. Die inhaltliche Bewertung macht danach der
+fahrende AGENT: check.py als Werkzeug, Freitext gegen sollwerte.md gegenlesen, Urteil
+als "gegenlese"-Feld in bewertung.json eintragen, report.py bauen.
+
+--vision: fuer Vision-Modelle werden beiliegende PDFs vorab in PNG-Seiten gewandelt
+(PyMuPDF) und statt prompt.txt wird prompt-vision.txt verwendet — Textmodelle bekommen
+das PDF, Vision-Modelle die Bilder (Anlieferung je Modellfaehigkeit).
 """
 import json
 import os
@@ -15,21 +20,35 @@ import sys
 import time
 from pathlib import Path
 
-MODEL_ID, PATCH_CFG, LABEL = sys.argv[1], sys.argv[2], sys.argv[3]
-AUFGABE_DIR = Path(sys.argv[4]).resolve()
-OUT_DIR = Path(sys.argv[5]).resolve() if len(sys.argv) > 5 else AUFGABE_DIR.parent.parent / "ergebnisse" / "_arbeitslauf"
+args = [a for a in sys.argv[1:] if a != "--vision"]
+VISION = "--vision" in sys.argv
+MODEL_ID, PATCH_CFG, LABEL = args[0], args[1], args[2]
+AUFGABE_DIR = Path(args[3]).resolve()
+OUT_DIR = Path(args[4]).resolve() if len(args) > 4 else AUFGABE_DIR.parent.parent / "ergebnisse" / "_arbeitslauf"
 WORKDIR = OUT_DIR / f"run-{AUFGABE_DIR.name}-{LABEL}"
 WORKDIR.mkdir(parents=True, exist_ok=True)
 
-prompt_file = AUFGABE_DIR / "prompt.txt"
-if not prompt_file.exists():
-    prompt_file = AUFGABE_DIR / "fragen.txt"
+if VISION and (AUFGABE_DIR / "prompt-vision.txt").exists():
+    prompt_file = AUFGABE_DIR / "prompt-vision.txt"
+else:
+    prompt_file = AUFGABE_DIR / "prompt.txt"
+    if not prompt_file.exists():
+        prompt_file = AUFGABE_DIR / "fragen.txt"
 AUFGABE = prompt_file.read_text(encoding="utf-8").strip()
 
-# Beiliegende Dokumente (z. B. PDF) in den Arbeitsordner kopieren
+# Beiliegende Dokumente in den Arbeitsordner bringen — je nach Modellfaehigkeit
 for f in AUFGABE_DIR.iterdir():
-    if f.suffix.lower() in (".pdf", ".png", ".csv", ".txt") and f.name not in ("prompt.txt", "fragen.txt"):
-        (WORKDIR / f.name).write_bytes(f.read_bytes())
+    if f.suffix.lower() in (".pdf", ".png", ".csv", ".txt") and f.name not in (
+            "prompt.txt", "prompt-vision.txt", "fragen.txt"):
+        if VISION and f.suffix.lower() == ".pdf":
+            import fitz  # PyMuPDF: PDF -> eine PNG je Seite
+            doc = fitz.open(str(f))
+            for i, page in enumerate(doc, 1):
+                pix = page.get_pixmap(dpi=150)
+                pix.save(str(WORKDIR / f"{f.stem}-seite-{i}.png"))
+            doc.close()
+        else:
+            (WORKDIR / f.name).write_bytes(f.read_bytes())
 
 result = {"model": MODEL_ID, "label": LABEL, "aufgabe": AUFGABE_DIR.name,
           "datum": time.strftime("%Y-%m-%d %H:%M"), "workdir": str(WORKDIR)}
