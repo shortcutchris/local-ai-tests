@@ -1,5 +1,10 @@
 # Bewertung — die kleinen Formeln
 
+**Das Rollenmodell:** Geprüft wird von außen. Ein Agent (z. B. Claude Code) ist der
+Prüfer — er steuert das lokale Modell als Werkzeug über LM Studio + dsh, stellt die Aufgabe
+und urteilt. Der Prüfling sieht nur den Aufgaben-Prompt, nie die Sollwerte, und bewertet
+sich nie selbst.
+
 Jede Aufgabe wird mit wenigen, harten Kriterien bewertet (Punkte + Zeit), nie mit einem
 Geschmacksurteil. Automatische Prüfungen werden immer von Hand gegengelesen — Prüfskripte
 können sich irren (dokumentierter Fall: „Gesamt: 14" wurde zunächst nicht als „14 Aufträge"

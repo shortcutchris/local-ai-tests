@@ -36,10 +36,16 @@ else:
         prompt_file = AUFGABE_DIR / "fragen.txt"
 AUFGABE = prompt_file.read_text(encoding="utf-8").strip()
 
-# Beiliegende Dokumente in den Arbeitsordner bringen — je nach Modellfaehigkeit
+# Beiliegende Dokumente in den Arbeitsordner bringen — je nach Modellfaehigkeit.
+# Kontaminationsschutz: Der Pruefling sieht NUR die Aufgabe und ihre Dokumente — Sollwerte,
+# Checks und Bewertungen duerfen nie im Arbeitsverzeichnis landen.
+GESPERRT = ("prompt.txt", "prompt-vision.txt", "fragen.txt")
+def gesperrt(name):
+    n = name.lower()
+    return name in GESPERRT or n.startswith(("sollwert", "check", "bewertung", "status"))
+
 for f in AUFGABE_DIR.iterdir():
-    if f.suffix.lower() in (".pdf", ".png", ".csv", ".txt") and f.name not in (
-            "prompt.txt", "prompt-vision.txt", "fragen.txt"):
+    if f.suffix.lower() in (".pdf", ".png", ".csv", ".txt") and not gesperrt(f.name):
         if VISION and f.suffix.lower() == ".pdf":
             import fitz  # PyMuPDF: PDF -> eine PNG je Seite
             doc = fitz.open(str(f))
