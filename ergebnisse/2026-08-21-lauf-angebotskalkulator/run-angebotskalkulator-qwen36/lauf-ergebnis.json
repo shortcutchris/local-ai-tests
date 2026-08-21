@@ -1,0 +1,15 @@
+{
+ "model": "qwen/qwen3.6-35b-a3b",
+ "label": "qwen36",
+ "aufgabe": "angebotskalkulator",
+ "datum": "2026-08-21 14:49",
+ "workdir": "/Users/chris/Dropbox/git_reps_v5/local-ai-tests/ergebnisse/2026-08-21-lauf-angebotskalkulator/run-angebotskalkulator-qwen36",
+ "ladezeit_s": 3.44,
+ "load_ok": true,
+ "wallclock_s": 565.73,
+ "dsh_exit": 0,
+ "antwort": "Die Datei `kalkulator.html` wurde erstellt. Hier eine kurze Übersicht des Contents:\n\n- **Header:** Firmenname „Werkstatt Eiche & Sohn\" mit Untertitel „Angebot – Kalkulation\"\n- **Positionstabelle** mit Spalten: Beschreibung, Menge, Einzelpreis (€), Gesamt (€)\n- **3 vorbefüllte Positionen:**\n  - Esstisch Eiche massiv · 1 · 2.450,00 €\n  - Stuhl Modell Land · 6 · 385,00 €\n  - Lieferung und Montage · 1 · 240,00 €\n- **Summenzeilen** (automatisch berechnet):\n  - Zwischensumme netto: 5.000,00 €\n  - Mehrwertsteuer (19 %): 950,00 €\n  - Gesamtbetrag brutto: 5.950,00 €\n- **Eingabefelder:** Menge und Einzelpreis sind editierbar; bei jeder Änderung (`input`-Event) werden alle Summen sofort neu berechnet\n- **Knopf „Position hinzufügen\"** fügt eine leere Zeile ein\n- **Responsive:** Media Query für Bildschirme unter 600 px\n- **Design:** Warme Holz-/Eichenfarben, keine externen Ressourcen, keine Bilder\n- **Formatierung:** Zahlen mit deutschem Tausenderpunkt und Komma als Dezimaltrennzeichen, zwei Nachkommastellen, €-Zeichen\n",
+ "log_eintraege": 77,
+ "turn_dauer_s": 60.89,
+ "hinweis": "wallclock 565 s irrefuehrend: dsh-Prozess hing nach turn/end (~8 min), Turn selbst 60,9 s. Restprozesse gekillt, als bekannte Eigenheit notiert."
+}

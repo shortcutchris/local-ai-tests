@@ -62,6 +62,11 @@ Für andere Modelle eine der `harness/lokal-*.yml` kopieren und die Modell-ID an
 | Qwen3.8-27B (UD-Q4_K_M) | dicht | 18,7 | 112 s | 5/5 · 16,5 min | — |
 | Gemma-4-31B | dicht | 7,1 | 130 s | 4/5 · 10 min | — |
 
+**Zwischenlauf 21.08.2026 — Angebotskalkulator (neue Aufgabe, Template-Lauf):**
+Qwen3.6-35B-A3B: **5/5 in 61 s** — Startsummen korrekt (5.000,00 / 950,00 / 5.950,00 €),
+Live-Neuberechnung nach Mengenänderung korrekt (Playwright-geprüft). Report mit eingebettetem
+Artefakt: `ergebnisse/2026-08-21-lauf-angebotskalkulator/`.
+
 Details, Abzüge und Roh-Logs: `ergebnisse/2026-08-20-ausgabe-02/` ·
 Newsletter-Ausgabe: [LinkedIn-Post zur Ausgabe 2](https://www.linkedin.com/feed/update/urn:li:ugcPost:7496489808131715072/)
 
