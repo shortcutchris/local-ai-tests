@@ -1,0 +1,12 @@
+{
+ "model": "qwen3.8-27b",
+ "label": "qwen38",
+ "datum": "2026-08-20 17:42",
+ "load_ok": true,
+ "wallclock_s": 992.4,
+ "dsh_exit": 0,
+ "html_ok": true,
+ "html_bytes": 6691,
+ "log_eintraege": 2347,
+ "turn_dauer_s": 990.96
+}

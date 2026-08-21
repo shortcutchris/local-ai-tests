@@ -1,0 +1,12 @@
+{
+ "model": "qwen/qwen3.6-35b-a3b",
+ "label": "qwen36",
+ "datum": "2026-08-20 17:41",
+ "load_ok": true,
+ "wallclock_s": 63.78,
+ "dsh_exit": 0,
+ "html_ok": true,
+ "html_bytes": 6044,
+ "log_eintraege": 92,
+ "turn_dauer_s": 62.28
+}

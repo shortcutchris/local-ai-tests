@@ -1,0 +1,18 @@
+{
+ "model": "google/gemma-4-31b",
+ "label": "gemma31",
+ "datum": "2026-08-20 16:26",
+ "ladezeit_s": 12.0,
+ "load_ok": true,
+ "gen_tokens": 500,
+ "gen_dauer_s": 70.72,
+ "tokens_pro_s": 7.1,
+ "dsh_wallclock_s": 134.91,
+ "dsh_exit": 0,
+ "dsh_tail": "Ich habe die Datei `beweis.txt` mit dem Inhalt 'lokal erzeugt' erstellt und anschließend wieder eingelesen. Der Inhalt der Datei ist:\n\n`lokal erzeugt`\n",
+ "beweis_ok": true,
+ "session_log": "/Users/chris/.dsh/sessions/--private-tmp-claude-501--Users-chris-Dropbox-git-reps-v4-ch-newsletter-linkedin-259f17d7-ea44-4ebf-9abf-1312970e2831-scratchpad-vergleich-run-gemma31--/session-ce6d2521-78ac-403a-8ffb-753a68d2041c/session.jsonl.zstd",
+ "log_eintraege": 200,
+ "tool_calls": 2,
+ "turn_dauer_s": 130.22
+}

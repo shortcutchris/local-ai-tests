@@ -1,0 +1,1 @@
+Lege eine Datei beweis.txt mit der Zeile 'lokal erzeugt' an und lies sie wieder ein.

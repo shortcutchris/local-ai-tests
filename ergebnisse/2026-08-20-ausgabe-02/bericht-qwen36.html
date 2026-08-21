@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Geschäftsinfo – August 2026</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #f4f1ec;
+      color: #3b2f2a;
+      line-height: 1.6;
+      padding: 1.5rem;
+    }
+    .page {
+      max-width: 720px;
+      margin: 0 auto;
+      background: #fffdf9;
+      border: 1px solid #d9cfc3;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(80,60,40,.08);
+    }
+
+    /* ---- Kopfzeile ---- */
+    .kopf {
+      background: #5c4a3a;
+      color: #fff;
+      padding: 2rem 2rem 1.6rem;
+      text-align: center;
+    }
+    .kopf h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: .02em; }
+    .kopf .untertitel {
+      font-size: .95rem;
+      margin-top: .35rem;
+      opacity: .85;
+      font-weight: 400;
+    }
+
+    /* ---- Kennzahlen-Kacheln ---- */
+    .kennzahlen {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: #d9cfc3;
+    }
+    .kachel {
+      background: #fffdf9;
+      padding: 1.4rem 1rem;
+      text-align: center;
+    }
+    .kachel .wert {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: #5c4a3a;
+    }
+    .kachel .beschriftung {
+      font-size: .78rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: #8a7b6b;
+      margin-top: .25rem;
+    }
+    .kachel .hinweis {
+      font-size: .72rem;
+      color: #a0927e;
+      margin-top: .15rem;
+    }
+    .kachel.positiv .wert { color: #3a7d44; }
+    .kachel.negativ .wert { color: #b54a3a; }
+
+    /* ---- Monatstabelle ---- */
+    .tabelle-wrap {
+      padding: 1.6rem 2rem .4rem;
+    }
+    .tabelle-wrap h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: .6rem;
+      color: #5c4a3a;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .88rem;
+    }
+    th, td {
+      padding: .55rem .7rem;
+      text-align: left;
+      border-bottom: 1px solid #e6ddd3;
+    }
+    th {
+      background: #f0ebe4;
+      font-weight: 600;
+      font-size: .78rem;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: #6b5d4f;
+    }
+    td { color: #3b2f2a; }
+    td:last-child, th:last-child { text-align: right; }
+
+    /* ---- Einordnung ---- */
+    .einordnung {
+      padding: 1.2rem 2rem 1.6rem;
+    }
+    .einordnung p {
+      font-size: .9rem;
+      margin-bottom: .85rem;
+      color: #4a3f36;
+    }
+    .einordnung p:last-child { margin-bottom: 0; }
+
+    /* ---- Fußzeile ---- */
+    .fuss {
+      background: #f0ebe4;
+      padding: 1rem 2rem;
+      font-size: .75rem;
+      text-align: center;
+      color: #8a7b6b;
+      border-top: 1px solid #d9cfc3;
+    }
+
+    /* ---- Responsive ---- */
+    @media (max-width: 540px) {
+      body { padding: .75rem; }
+      .kennzahlen { grid-template-columns: 1fr; }
+      .kopf { padding: 1.4rem 1.2rem 1.2rem; }
+      .kopf h1 { font-size: 1.35rem; }
+      .tabelle-wrap, .einordnung { padding-left: 1.2rem; padding-right: 1.2rem; }
+      .fuss { padding: .85rem 1.2rem; }
+      table { font-size: .8rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <!-- Kopfzeile -->
+    <header class="kopf">
+      <h1>Schreinerei Werkstatt Eiche &amp; Sohn</h1>
+      <p class="untertitel">Geschäftsinfo&nbsp;&mdash;&nbsp;August&nbsp;2026</p>
+    </header>
+
+    <!-- Drei Kennzahlen-Kacheln -->
+    <section class="kennzahlen">
+      <div class="kachel">
+        <div class="wert">264.200&nbsp;€</div>
+        <div class="beschriftung">Quartalsumsatz</div>
+        <div class="hinweis">Juni – August 2026</div>
+      </div>
+      <div class="kachel positiv">
+        <div class="wert">17.800&nbsp;€</div>
+        <div class="beschriftung">Rohertrag</div>
+        <div class="hinweis">August 2026</div>
+      </div>
+      <div class="kachel negativ">
+        <div class="wert">−3,8&nbsp;%</div>
+        <div class="beschriftung">Umsatzentwicklung</div>
+        <div class="hinweis">August vs. Juli 2026</div>
+      </div>
+    </section>
+
+    <!-- Monatstabelle -->
+    <section class="tabelle-wrap">
+      <h2>Auftragseingang August 2026</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Kategorie</th>
+            <th>Anzahl</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Möbel nach Maß</td><td>6</td></tr>
+          <tr><td>Innenausbau</td><td>5</td></tr>
+          <tr><td>Restaurierung</td><td>3</td></tr>
+          <tr style="font-weight:600; background:#f0ebe4;">
+            <td>Gesamt</td><td>14</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Einordnung -->
+    <section class="einordnung">
+      <p>
+        Im August erzielte die Schreinerei einen Umsatz von 88.200&nbsp;€ und liegt damit knapp unter dem Vorjahresmonat Juli (91.700&nbsp;€). Der Rohertrag beläuft sich nach Abzug der Materialkosten (31.500&nbsp;€) und Personalkosten (38.900&nbsp;€) auf 17.800&nbsp;€ (Umsatzrendite von 20,2&nbsp;%). Insgesamt wurden 14 neue Aufträge verbucht, wobei Möbel nach Maß mit sechs Aufträgen den größten Anteil stellte. Der Quartalsumsatz (Juni bis August) beträgt 264.200&nbsp;€.
+      </p>
+      <p>
+        Trotz des leichten Umsatzrückgangs im August zeigt die Auftragslage ein stabiles Niveau. Der hohe Anteil an Möbeln nach Maß unterstreicht die starke Nachfrage nach individuellen Lösungen. Die Materialkosten liegen mit 35,7&nbsp;% des Umsatzes im erwarteten Bereich. Für September werden weitere Projekte im Innenausbau und in der Restaurierung erwartet.
+      </p>
+    </section>
+
+    <!-- Fußzeile -->
+    <footer class="fuss">
+      Werkstatt Eiche &amp; Sohn&nbsp;&mdash;&nbsp;Geschäftsinfo August 2026&nbsp;&mdash;&nbsp;Alle Angaben ohne Gewähr
+    </footer>
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+ "model": "google/gemma-4-31b",
+ "label": "gemma31",
+ "datum": "2026-08-20 17:59",
+ "load_ok": true,
+ "wallclock_s": 596.27,
+ "dsh_exit": 0,
+ "html_ok": true,
+ "html_bytes": 6510,
+ "log_eintraege": 1953,
+ "turn_dauer_s": 594.62
+}

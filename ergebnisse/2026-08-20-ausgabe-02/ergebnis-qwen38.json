@@ -1,0 +1,18 @@
+{
+ "model": "qwen3.8-27b",
+ "label": "qwen38",
+ "datum": "2026-08-20 16:24",
+ "ladezeit_s": 10.48,
+ "load_ok": true,
+ "gen_tokens": 500,
+ "gen_dauer_s": 26.75,
+ "tokens_pro_s": 18.7,
+ "dsh_wallclock_s": 114.03,
+ "dsh_exit": 0,
+ "dsh_tail": "Erledigt:\n\n- **Angelegt:** `beweis.txt` im Arbeitsverzeichnis mit der Zeile `lokal erzeugt`\n- **Wieder eingelesen:** Inhalt bestätigt — Zeile 1 enthält genau `lokal erzeugt` (Datei insgesamt 1 Zeile)\n",
+ "beweis_ok": true,
+ "session_log": "/Users/chris/.dsh/sessions/--private-tmp-claude-501--Users-chris-Dropbox-git-reps-v4-ch-newsletter-linkedin-259f17d7-ea44-4ebf-9abf-1312970e2831-scratchpad-vergleich-run-qwen38--/session-856787b8-2efa-4bc0-ae4a-aa046a9babe9/session.jsonl.zstd",
+ "log_eintraege": 191,
+ "tool_calls": 2,
+ "turn_dauer_s": 112.43
+}
