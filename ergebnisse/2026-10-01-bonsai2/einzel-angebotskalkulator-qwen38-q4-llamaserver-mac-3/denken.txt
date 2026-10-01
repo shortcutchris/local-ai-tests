@@ -1,0 +1,1 @@
+Create a single HTML file, with German text, responsive, containing a table, editable inputs, totals, and an add-row button. Simple and straightforward.

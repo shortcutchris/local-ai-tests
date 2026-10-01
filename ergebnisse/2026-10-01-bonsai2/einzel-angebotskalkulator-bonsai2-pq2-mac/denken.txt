@@ -1,0 +1,3 @@
+Create a single HTML file that includes a calculator. German language, responsive, no external resources. Position table: Beschreibung (description), Menge (quantity), Einzelpreis (unit price), Gesamt (total). Three prefilled rows. Subtotal, VAT 19%, total. Editable quantity and unit price, immediate recalculation, "Add item" button.
+
+Write clean code with vanilla JS.

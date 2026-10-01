@@ -1,0 +1,32 @@
+{
+  "model": "qwen38",
+  "label": "qwen38-q4-llamaserver-mac-3",
+  "aufgabe": "angebotskalkulator",
+  "datum": "2026-10-01 12:13",
+  "dauer_s": 256.8,
+  "completion_tokens": 3644,
+  "prompt_tokens": 258,
+  "token_pro_s_gesamt": 14.2,
+  "server_timings": {
+    "cache_n": 254,
+    "prompt_n": 4,
+    "prompt_ms": 166.336,
+    "prompt_per_token_ms": 41.584,
+    "prompt_per_second": 24.047710657945363,
+    "predicted_n": 3644,
+    "predicted_ms": 256560.434,
+    "predicted_per_token_ms": 70.42559264342574,
+    "predicted_per_second": 14.199383526144175
+  },
+  "finish_reason": "stop",
+  "datei_extrahiert": true,
+  "parameter": {
+    "model": "qwen38",
+    "max_tokens": 16384,
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 20,
+    "min_p": 0.05,
+    "reasoning_effort": "medium"
+  }
+}

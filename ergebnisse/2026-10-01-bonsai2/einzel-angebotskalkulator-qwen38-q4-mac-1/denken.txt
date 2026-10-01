@@ -1,0 +1,523 @@
+The user is asking for a German-language calculator page (Angebotskalkulator / quotation calculator) for the fictional carpentry shop "Werkstatt Eiche & Sohn". Requirements:
+
+- Single file kalkulator.html, HTML + CSS + JS only, no external resources, no images.
+- German text, responsive support.
+- A position table with columns: Beschreibung (description), Menge (quantity), Einzelpreis in Euro (unit price in euros), Gesamt (total = quantity × unit price, auto-calculated).
+- Pre-filled with exactly three items: Esstisch Eike massiv (solid oak dining table), 1 Stück (piece), 2450 €; Stuhl Modell Land ("Land model" chair), 6 Stück, 385 €; Lieferung und Montage (delivery and installation), 1 Pauschale (lump sum), 240 €.
+- Below the table: automatically calculated Zwischensumme netto (net subtotal), Mehrwertsteuer 19 % (19% VAT), Gesamtbetrag brutto (gross total). Each to two decimal places, with a Euro sign.
+- Menge and Einzelpreis are editable input fields; on every change all totals recalculate instantly.
+- Button "Position hinzufügen" adds an empty row.
+
+Design intuition: I want this to feel crafted — a carpentry-shop atmosphere, tactile, alive, with microinteractions, layered background, strong typographic contrast, combining a distinctive display face and a legible body face. But no external resources means no web fonts, so I need system font stacks. For the woodworking vibe (warm wood, but I want to avoid the obvious cream/beige + terracotta look), I can go with warm dark walnut/espresso tones paired with bright oak/parchment panels. Let me think about a palette: deep forest green + honey/oak? Or charcoal-brown workshop mood with brass/amber accents? A "workshop blueprint" style? Hmm — carpentry shop: wood tones, sawdust warmth. I'd rather not do the default cream/beige + terracotta serif look; instead go dark walnut/ink background with warm honey-gold (oak) and pale spruce accents. That feels distinctive — like a carpenter's workshop at dusk, wood grain texture via CSS gradients (no images).
+
+Typography without web fonts: use system stacks. Distinctive display face: could be "Georgia"/serif? I want to combine a distinctive display with a legible body. Options within system fonts:
+- Display: `'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif` — a chunky serif, warm feel; or `Futura, 'Avenir Next', ...`. Hmm. For craftsmanship vibe a slab-ish look would be nice but not in systems. Alternative: condensed sans for display: `'Arial Narrow'`? Meh.
+
+Better idea: monospace on numbers (tabular) — very calculator-appropriate. Body: humanist sans like `system-ui, 'Segoe UI', ...`. Display: chunky serif or strong condensed stack. Let's do this:
+
+- Display heading: `"Recoleta"` isn't a system font… use `Georgia, 'Times New Roman', serif` with heavy weight and letter-spacing? Or go the "handcrafted label" route: uppercase condensed sans `Futura, 'Century Gothic', ...`. Hmm, Century Gothic is on Windows (though actually removed in Win10+).
+
+Let's do this: Display = `"Palatino Linotype", Palatino, "Iowan Old Style", Georgia, serif` for the shop name with a large size and tight leading — warm, craftsy. Body = `system-ui / 'Segoe UI'`. Numbers/inputs = `ui-monospace, "SF Mono", Consolas, monospace` (tabular figures) — gives calculator character. That's three faces: distinctive display + legible body + mono numerals. Good pairing.
+
+Layout ideas — begin with something distinctive to the subject rather than a generic centered hero: header like a workshop signboard / letterhead of an Angebot document: top bar with shop name, "Angebotskalkulator" tag, maybe date/Angebots-Nr (offer number). A quotation sheet look is very characteristic. Could style the whole page as a quotation document (Angebot) pinned to a workbench — dark wood background around it, paper-like panel? I'll avoid all-out cream/beige + serif. Let's do: background = deep espresso/ink (#1d1610 range or dark green-black), with subtle wood-grain texture made from repeating-linear-gradient and soft vignette; the main sheet is warm off-white ("linen") — but careful not to end up as a full cream/beige + terracotta combo. Sheet could also be pale warm gray/ivory… actually, let's invert: dark sheet? A calculator with a dark panel reads more "instrument" and avoids beige entirely. But readability of the table is best on light. Compromise: page background dark walnut with wood grain; header band with shop name in gold/oak type (dark); main content area = lighter "oiled oak/linen" card, but neutral warm-white (#f4efe6 range) — that's beige-ish… hmm. The combo to avoid is specifically cream/beige + terracotta accent + serif. Using a light panel with dark ink text and green/gold accents (not terracotta) is fine. Let me pick the accent: deep fir-green (#2f5d3a / #1e4634) as primary, brass/honey (#c89b3c) for highlights/active states. Wood grain in browns. That palette = forest + honey + walnut — very Schreinerei (carpentry), distinctive, not terracotta/cream cliché (accent is green).
+
+Actually let me reconsider: a fully dark "workbench" theme could be striking and completely avoid beige: background layered with dark charcoal-brown wood grain; panels slightly lighter dark (#261d15); text warm off-white; accents honey gold + sage. Inputs in dark with mono digits. Totals strip = brass plate look. This is bold, instrument-like (a "Kalkulator" as a physical tool). I think dark workshop theme will be more memorable and completely dodges the beige trap. Contrast check: light text on #221a13 is fine. Table rows with subtle alternating tone, hover highlight in honey. Focus ring in gold. Buttons in green or brass.
+
+Layered background:
+- Base color deep brown-black (#171209?) let's pick `#14100b`.
+- Wood grain: repeating-linear-gradient at a slight angle with very low-alpha lighter/darker stripes of varied widths + a second layer with different frequency; plus radial vignette. Also a faint diagonal "workbench light" gradient in top-left (honey tint) — layered ambience, static (subtle). Slow drift? Animating the background could be tasteful: very slow subtle sheen moving across wood grain — might be too gimmicky but I can do it with extremely slow and low opacity. Or instead animate "sawdust motes" floating — small dots drifting up like sawdust in light, a nice touch of life. Could add ~12–16 absolutely positioned dots via JS or CSS-only animated particles with CSS animation (CSS only: hardcode several spans? Or generate with JS on load). Keep it subtle, low opacity, and respect `prefers-reduced-motion`.
+
+Alive elements/microinteractions:
+- Row hover: background tints honey, left border accent.
+- Input focus: gold ring, row highlights.
+- On value change, the "Gesamt" cell for that row flashes/pulses (a quick highlight animation), and total values tick with a short scale/flash. Maybe also animate numbers counting? A quick tween on totals is a nice touch — implement a small rAF-based number tween (~250 ms). But careful: recalc must be immediate and correct; the visual can tween while the final value is set. Keep it simple: tween the displayed text, but ensure precision via toFixed(2) formatting at end of each frame (intermediate values rounded for display fine).
+- "Position hinzufügen" button with press effect; new row slides in (animation), auto-focus on its description field.
+- Row delete? User didn't ask. Adding rows was requested; deleting is natural, but user said exactly that — adding only was asked. Delete would be an extra feature… user gave specific spec; a small "×" for added rows might exceed scope but generally welcome in calculators. Hmm — risk: the user listed exact requirements; extras like delete could be fine as enhancement without contradiction ("ein Knopf 'Position hinzufügen' ergänzt eine leere Zeile"). Adding a discreet remove button per row is, I think, an improvement and doesn't contradict anything. But it might muddle the "exactly 3 items" pre-fill — no, prefill stays; delete only appears on hover, could be on all rows or only added ones. Let me include a subtle ✕ (title "Position entfernen") per row with stopPropagation… actually let's keep: it's practical and demonstrates craft. Keep visual quiet so the spec (4 columns) reads clearly — column header still shows the 4 requested headers; delete is an icon cell, maybe absolutely positioned or as a thin 5th column. A narrow unheaded icon column is fine.
+
+Also empty row handling: Menge/price parse to 0 → Gesamt 0,00 €. Input type=number with step and min=0? German users use comma decimals; type="number" accepts locale (in de browsers it accepts comma). Use `<input type="number">` with `min="0"` and `step="0.01"` for price, `step="any"` or 0.5 for Menge? Menge could be decimal (e.g., 2,5 m) — allow any positive number: step="any" min="0". Use inputmode="decimal". On invalid/empty → treat as 0.
+
+Formatting: use Intl.NumberFormat('de-DE', {style:'currency', currency:'EUR'}) → "1.234,56 €" (space before €, narrow no-break). Requirement is Euro symbol with two decimals — good. Note that € via Intl comes in a narrow form; fine. Use for all monetary outputs and for pre-fill values? Prefill: description "Esstisch Eiche massiv", Menge 1, unit price 2450 → displayed total 2.450,00 €. Unit price input value should be `2450` (raw number) — the spec says prefilled with these values; showing raw numbers in inputs is standard and editable. Keep raw numeric strings ("2450", "385", "1", "6", "240").
+
+Calculation: netto = Σ menge*preis; mwst = netto * 0.19; brutto = netto + mwst. Round to 2 decimals for display (round each line? Standard: sum raw then round). Compute with float, format via Intl which rounds half-even-ish — fine.
+
+Structure:
+- <header> as a workshop signboard / offer letterhead: left: shop monogram "E&S" in a stamp-like square? Or saw-blade-esque mark drawn in CSS/SVG (inline SVG allowed? "ohne externe Ressourcen und ohne Bilder" — inline SVG isn't an external resource and isn't really a Bild file; but for safety interpret "keine Bilder" strictly as no raster/external images; an inline SVG icon is borderline. Safer: use pure CSS shapes/text glyphs — e.g., a monogram tile with the letter, or CSS-drawn saw-tooth motif). Make the logomark in CSS: square with notched edge (saw teeth via clip-path polygon) containing "E&S". Distinctive and image-free.
+- Header right: "Angebot Nr." auto-generated (e.g., WE-2025-#### random? deterministic per load fine), date (toLocaleDateString de-DE, long form), status chip maybe "Entwurf" → changes to "berechnet"? Keep simple: Angebot-Nr + Datum.
+- Title block: big display type "Angebotskalkulator", small line with tagline "Möbelschreinerei · Massivholz seit 1987".
+- Main sheet card:
+  - Table (wrap in .table-scroll for horizontal scroll on narrow screens; also make description input full-width).
+  - Columns: Beschreibung | Menge (narrow, right) | Einzelpreis (€) (right) | Gesamt (€) (right) [+ delete icon].
+  - Description is <input type="text">. Spec says "Mengen und Einzelpreise sind editierbare Eingabefelder" — it only mandates those two be editable; description can be text too, or plain? Making the description also an input is useful and common; spec doesn't forbid. Make description a borderless text input (still editable) — improves usability with no contradiction.
+  - Below: totals panel styled like brass/ledger strip: rows Zwischensumme netto / Mehrwertsteuer (19 %) / divider line / Gesamtbetrag brutto in big type. Plus maybe "Preis inkl." note? Keep to spec: 3 lines. Maybe small annotation under MwSt "(inkl. … )" — no, keep clean; maybe add a subtle footnote "Alle Preise zuzüglich..." skip.
+  - Button row: "Position hinzufügen" primary button (with plus icon made in CSS). Maybe secondary ghost "Drucken"? Not required; printing via browser is fine, and I could add @media print styles that turn the sheet into a clean Angebot — nice craft touch without external deps! Add a small "Angebot drucken" ghost button? Adds delight + functional. Print stylesheet: white background, black text, hide buttons/dust, show totals. Nice addition; keep code moderate. Hmm scope creep vs quality… print CSS is ~15 lines, worthwhile for an Angebot tool. Include it and label the button "Drucken".
+
+- Footer of sheet: terms line small text (e.g., "Preisgültigkeit 30 Tage · Werk Eiche & Sohn, Lindenstraße 12, Musterstadt") + maybe AGB hint. Adds realism.
+
+JS behavior:
+- recalc(): iterate rows; for each row read menge, preis inputs → numbers (replace comma? type=number handles it) → line total = m*p (guard NaN→0); write to .cell-total formatted with flash class re-trigger (void offsetWidth). Sum them up; tween displayed totals.
+- attach 'input' events on all money/quantity inputs (event delegation via addEventListener('input') on tbody checking target.classList).
+- Add row: create tr from template, empty desc placeholder "Neue Position …", menge empty? "leere Zeile" — leave menge and preis blank/0; placeholder maybe "0". Use value "" so it's a truly empty row. Total shows 0,00 €. Animate in (.row-enter class), focus description input. Recalc after (unchanged but fine).
+- Delete: confirm? No — instant with collapse animation (add .removing, remove on transitionend / setTimeout) then recalc.
+- Number tween helper: animateNumber(el, from, to, duration). Store current value in dataset.value. Format each frame. Cancel previous rAF per element. Duration ~280 ms ease-out. Respect prefers-reduced-motion → set instantly.
+
+Edge cases: negative values? min=0 prevents spinners below; user could type -5 — clamp to 0 on parse (Math.max(0, v)). Good.
+
+Responsive:
+- ≤720 px: table → transform rows into stacked cards? Common approach: display each row as a block with data-labels via ::before for inputs. Or simpler: horizontal scroll wrapper. Better UX: keep table but allow it to wrap; columns Menge/Einzelpreis/Gesamt shrink. Let's do this: default is grid/table; under 640 px, switch rows into "receipt" style: description on top full-width, then a row of three fields with small labels via ::before. Implement via CSS classes + media query changing layout from table to block/grid per row (using role attributes for a11y? using an actual <table> complicates responsive transform; use div-based grid with role="row" etc.? Simpler and accessible: real <table> on desktop, but that's hard to restack. Many implementations keep the table + overflow-x auto — acceptable and robust, plus tighten padding at small sizes so 4 columns fit (narrowing Menge). Unit price "2450" is short; column widths: desc flex, menge 84 px, preis 120 px, gesamt 130 px → total min ~ fits in 360 px? 84+120+130=334 + delete 32 = 366 + padding… tight but with small input font (15–16 px) it might fit. For safety add overflow-x auto on wrapper, and at ≤480 px switch to stacked layout via table→block CSS? Let me implement the table-to-cards approach properly:
+
+@media (max-width: 560px):
+- table, tbody, tr, td { display:block } — but then each td becomes a block; use grid on tr: tr { display:grid; grid-template-columns: 1fr auto ...}. Actually let's make it this: tr as grid with areas: description spans full width row 1 (with ::before "Beschreibung" label?), fields in row 2. Each input cell has data-label and displays ::before on td::before? Pseudo-elements only work on elements — td is fine: .pos-row td { position:relative } with small label span inserted? Cleaner: give each cell a <span class="lbl">Beschr./Menge/…</span> hidden on desktop, shown in stacked mode. But the spec asks for a table with those columns; a visual change on mobile doesn't violate it — still shows the data, and on desktop there are exact headers. OK.
+
+Simpler robust plan: wrapper .table-wrap { overflow-x:auto } + min-width on table 560 px → horizontal scroll if needed at very small phones; plus stacked transform under 480 px. Doing both = belt & suspenders; code a bit longer but fine. Actually with the stacked version, no scroll ever occurs; skip scroll? If stacked works well below 560 px, keep normal table above that (fits). Let me implement only stacking at ≤580 px, and above it the table fits comfortably down to ~430? At 480–580 it stacks — fine.
+
+Let me define columns widths: Beschreibung flexible min 160; Menge input width 92; Einzelpreis 128 (right-align with € suffix inside cell via wrapper span "€"); Gesamt 140 right-aligned. Header labels per spec: "Einzelpreis (€)"? Spec: columns are Beschreibung, Menge, Einzelpreis in Euro und Gesamt. Use "Beschreibung", "Menge", "Einzelpreis (EUR)", "Gesamt (EUR)" or just add € symbol. Use "Einzelpreis" with small "(EUR)"; keep spec words.
+
+Total display format: "1.234,56 €". Intl gives "€" after number separated by nbsp. Good — "Euro-Zeichen" requirement satisfied.
+
+Now visual design details (dark workshop):
+
+Palette:
+- --bg0:#120d08; --wood tones for grain: #1a130c base, stripes rgba(255,214,150,.03) etc.
+- --panel:#201810 / sheet maybe lighter "linen-dark" #251c12? Sheet should stand out: use layered panel with subtle top brass edge (#2a2014).
+- --ink (text):#f2e9d8 warm off-white. Muted:#b7a689 / #8f7f63.
+- --gold:#e0b45c (honey/brass), strong accent; --gold-deep:#a97f2c.
+- --green:#7fb069? Fir green for button: #4d7c4a or brighter sage #8aa13d? Let's make primary action brass/gold — very "workshop stamp". Gold background + dark text button = strong contrast, craftsy. Hover: lift + glow (box-shadow gold 25%).
+- Row hover bg: rgba(224,180,92,.07); left accent bar gold on focus-within row? Focus ring: outline 2px #e0b45c.
+- Table header: uppercase letter-spaced small, muted color, bottom border double line (like a ledger rule: 3px double).
+- Totals panel: slightly lighter inset with brass hairline top; big number in mono.
+
+Wood grain CSS for body::before fixed layer:
+```
+background:
+ radial-gradient(1200px 600px at 85% -10%, rgba(224,180,92,.08), transparent 60%),
+ repeating-linear-gradient(93deg, transparent 0 7px, rgba(255,220,170,.02) 7px 9px, transparent 9px 23px, rgba(0,0,0,.14) 23px 25px),
+ repeating-linear-gradient(89deg, ...different frequency...),
+ linear-gradient(#16100a,#100b07);
+```
+Add a slow "sheen": body::after with diagonal light band animating translateX over ~14 s, opacity .05, pointer-events none. Subtle and alive. Plus sawdust motes: JS creates 14 spans in a #motes container; each with random left, size 2–4 px, duration 18–40 s, negative delay, animate rising from bottom to top while drifting via keyframes translate3d? Use CSS variable for x drift. Keep opacity .25 gold-tinted (#e9c87f). Reduced motion: don't create.
+
+Saw-tooth monogram: .stamp { width 54px; } background dark green? Let's do a brass-bordered tile with "E&S" in display serif, and below it saw-teeth via clip-path on a thin bar? Or stamp itself with notched bottom (clip-path polygon making teeth along the lower edge). Implementation:
+```
+.stamp{clip-path:polygon(0 0,100% 0,100% 82%,94% 100%,88% 82%,82% 100%,76% 82%,70% 100%,64% 82%,58% 100%,52% 82%,46% 100%,40% 82%,34% 100%,28% 82%,22% 100%,16% 82%,10% 100%,4% 82%,0 96%);}
+```
+Rough but gives a saw-blade bottom. Fill: linear-gradient gold→dark; text dark brown bold "E&S". Rotate slightly (-3 deg) for stamp feel? Cute, yes: rotate(-4deg).
+
+Header layout: flex space-between wrap: left = stamp + shop name block (name in big display serif "Werkstatt Eiche & Sohn", small-caps sub "Schreinerei · Massivholzmöbel"). Right side: meta list (Angebot-Nr.: WE-1042, Datum: <live date>, status chip maybe "Entwurf" → becomes "berechnet"? Keep simple: Angebot-Nr + Datum). Angebot-Nr deterministic-ish per load? Use fixed number "Nr. 27/06"? Let's generate: `WE-${year}-${String(Math.floor(100+Math.random()*900))}` — playful but stable per session fine.
+
+Title area within sheet top (or above the sheet?): the most distinctive opening for a quotation is the document header itself: shop name + "ANGEBOT". So instead of separate hero, integrate the title into the sheet's masthead like an actual offer letterhead: big "Angebot" on left? Hmm, the tool is a Kalkulator (working draft). Let me design it thus: page top = signboard strip (stamp + name) — that IS the distinctive opening. Then the sheet below with its own line: big display heading "Angebotskalkulator" left-aligned, meta right. Not centered hero.
+
+Left-aligned masthead inside sheet:
+- Small overline: "OFFERTE LEISTUNGEN · POSITIONEN"
+- H1 "Angebots­kalkulator"? Or maybe the h1 should be in the signboard ("Werkstatt Eiche & Sohn") and the sheet heading is "Positionsliste". Keep a single h1 for semantics: page h1 = shop name (display). Sheet has h2 "Positionen" + count badge ("3 Positionen", live update!). Badge updates on add/remove — alive detail.
+
+Table footer totals block placement: right-aligned box? Classic Angebot: totals right column, then button row full width. Do this: below table a .totals grid: left cell has hint text (small muted, e.g., "Mengen und Preise sind direkt in der Tabelle veränderbar – alle Summen aktualisieren sich sofort." plus maybe a small tip icon) and the right column (min 280 px) with three sum lines; on mobile stack. Big total line separated by double top border, values in gold mono big (1.4 rem → gross total 1.6 rem bold).
+
+Button row: left "＋ Position hinzufügen" (solid brass), right ghost "Drucken". Also a small reset? Not asked — skip (prefill must stay exact; reset could be nice but not requested; skip for scope).
+
+Microinteractions list to implement:
+1. Input focus → gold outline + subtle bg change on row (tr:focus-within background tint + inset 3 px left bar gold via box-shadow).
+2. Change on money/qty input or its row total → .tick animation on that cell's total span (background pulse) and totals value tweens.
+3. Add button: hover lift, active press; new row slide/fade-in (animation); auto-focus description input with highlight blink.
+4. Delete ✕ appears on row hover (desktop) / always faintly visible on touch; click → row collapses (max-height? for table rows animate opacity/transform then remove). Table-row height animation is tricky: instead fade + translate X and remove after 250 ms; totals tween down. Acceptable.
+5. Motes drifting up.
+6. Sheen sweep over wood background.
+7. Scroll reveal — page is short, maybe not needed; but entrance animation on load for sheet (rise+fade) once = gives a nice feel of life. Add .reveal to masthead/signboard/sheet/footer with staggered fade-up (respecting reduced motion).
+
+Number tween: keep simple and robust:
+```
+function setMoney(el, val){ 
+  const target=val; const start=parseFloat(el.dataset.v||'0'); ...
+}
+```
+Store formatted? Store raw. If RM reduce → textContent=fmt(target) instantly. Else rAF loop 300 ms easeOutCubic; each frame el.textContent = fmt(start+(target-start)*t). On end set exact fmt(target), dataset.v=target.
+
+Line totals don't need tween (flash only) — flash + immediate format. Fine.
+
+Delegation: tbody 'input' → if target.matches('.f-menge,.f-preis') recalc(); also 'change'. Just use 'input'.
+
+recalc():
+```
+let netto=0; rows.forEach(tr=>{ const m=parseFloat(tr.querySelector('.f-menge').value)||0 -> sanitize: v=Math.max(0, isFinite(x)?x:0); same for p; rowTotal=m*p; update cell span with flash (compare to prev stored dataset.rowT? always retrigger only on change: compare with dataset.pt != formatted → flash) ; netto+=rowTotal }); mwst=netto*0.19; brutto=netto+mwst; setMoney(tNet,netto); setMoney(tMwst,mwst); setMoney(tBrut,brutto); update count badge text `${rows.length} Positionen` (singular if 1: "Position").
+```
+
+Add row template string with unique? Inputs need no id. Placeholder for menge "0"? For a "leere Zeile" leave value empty and placeholder "" maybe; total will display 0,00 €. Use type="number". Note number input spinners — style or hide webkit spinners (appearance:textfield) for cleaner look; keep accessible? Hiding spinners is fine visually.
+
+Also prevent e.key Enter on add? Not needed.
+
+Print styles: @media print { body{background:#fff;color:#000} .motes,.sheen,buttons,.stamp-anim off, sheet{box-shadow none;border-color #999;background#fff} inputs no border? keep light borders; totals same } — include compactly. Also `print-color-adjust:exact` maybe for header accents. Keep short.
+
+Accessibility: table with <caption class="visually-hidden">? Add sr-only caption "Positionsliste". Totals labeled rows (dl semantics?). Use plain divs with spans but add aria-live="polite" on the totals container so screen readers hear updates — nice touch (but updates during input would be spammy; set aria-live off… actually only gross total gets aria-live polite? During typing it'll fire each keystroke → noisy. Skip or use `aria-live="off"` default. Use a visually hidden live region that's only updated on 'change' (not input) — complex; skip, keep simple. Or add role none. OK.)
+
+Labels for inputs: th scope="col" is enough for the table; description input has aria-label "Beschreibung"? Add aria-label per input? Table header association via td → works okay-ish. Add aria-label on each input with row context like "Beschreibung Position 1"? Row index changes; generic aria-label fine ("Beschreibung der Position"). Keep light.
+
+Fonts:
+- --font-display: 'Palatino Linotype','Iowan Old Style',Palatino,Georgia,'Times New Roman',serif — warm craft feel for shop name + heading "Angebotskalkulator". Hmm the combo dark workshop + serif display = tasteful (not cream+terracotta cliché).
+- --font-body: 'Gill Sans'? Not on Windows. Use system-ui stack: `system-ui, -apple-system, 'Segoe UI', Roboto...` wait I'm listing a ton of generic sans but it's just the body face — fine. Let me use `"Avenir Next", Avenir, "Segoe UI", Frutiger, ...`. Keep simple: `system-ui, 'Segoe UI', Helvetica, Arial, sans-serif`? Slight preference: `'Gill Sans Nova', Gill Sans, 'Trebuchet MS'`? Trebuchet is characterful-ish but dated. Stick with clean system stack; personality comes from display + mono + color/texture.
+- --font-mono: `ui-monospace,'SF Mono','Cascadia Code',Consolas,Menlo,monospace`.
+
+Type scale contrast: shop name ~ clamp(1.6rem,4vw,2.3rem); h2 "Angebotskalkulator"?? Wait I said the sheet heading is "Positionsliste". Let me restructure headings:
+- Signboard (top bar): stamp + "Werkstatt Eiche & Sohn" (h1? maybe make this h1) + tagline small-caps. Right side meta: Angebot Nr, Datum.
+- Sheet header row: left block: overline "OFFERTE LEISTUNGEN", big display H2 "Angebotskalkulator" — hmm redundant with the tool name; but user calls it Angebotskalkulator; good as sheet title. Actually make h1 = "Angebotskalkulator"? Shop name more like a logo… Make h1 visually the shop name? Screen readers first read "Werkstatt Eiche & Sohn" then h2 "Angebotskalkulator – Positionsliste"? Simplify:
+  - Header (signboard): div, span for shop name (not heading) — brand.
+  - Sheet masthead: <h1>Angebotskalkulator</h1> big display + subline "Menge × Einzelpreis = Position · Summen inklusive 19 % MwSt."? Subline small muted: "Massivholzmöbel auf Maß – Preise in Euro, zuzüglich 19 % Umsatzsteuer."
+This reads well.
+
+Also include a customer field? Real Angebot has "Kunde:". Not requested; adding a name input might be nice but scope… skip to keep focus on spec + polish. Maybe just small print at footer.
+
+Footer: fine-print line + note about MwSt. Small centered? Left-aligned inside sheet bottom or below the page. Let's do sheet-bottom row: left "Werkstatt Eiche & Sohn · Lindenstraße 12 · 34567 Musterstadt" right "Preisgültigkeit: 30 Tage". Muted, small-caps-ish.
+
+Let me code this up carefully now.
+
+CSS variables and reset. Let me draft the full file.
+
+```html
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Angebotskalkulator · Werkstatt Eiche & Sohn</title>
+<style> ... </style>
+</head>
+<body>
+<div class="motes" id="motes" aria-hidden="true"></div>
+
+<header class="signboard reveal">
+  <div class="brand">
+    <div class="stamp" aria-hidden="true">E&S</div>
+    <div>
+      <span class="shop-name">Werkstatt Eiche &amp; Sohn</span>
+      <span class="shop-sub">Schreinerei · Massivholzmöbel auf Maß</span>
+    </div>
+  </div>
+  <dl class="meta">
+    <div><dt>Angebot Nr.</dt><dd id="angebotsNr">WE-2025-0417</dd></div>
+    <div><dt>Datum</dt><dd id="datum"></dd></div>
+  </dl>
+</header>
+
+<main class="sheet reveal d1">
+  <section class="masthead">
+    <div>
+      <p class="overline">Positionsliste · Preise in EUR</p>
+      <h1>Angebotskalkulator</h1>
+    </div>
+    <p class="hint">Menge und Einzelpreis direkt ändern – alle Summen rechnen sofort neu.</p>
+  </section>
+
+  <table class="pos"> ... thead: Beschreibung | Menge | Einzelpreis (EUR) | Gesamt (EUR) | (del th empty sr-only "Aktion") tbody#posBody rows...
+  
+  totals section, buttons row, footer.
+</main>
+```
+
+Row markup:
+```html
+<tr class="row">
+  <td><input type="text" class="f-beschreibung" value="Esstisch Eiche massiv" aria-label="Beschreibung"></td>
+  <td class="num"><input type="number" inputmode="decimal" min="0" step="any" class="f-menge" value="1"></td>
+  <td class="num"><div class="preisfeld"><span class="euro">€</span><input .../></div></td> — hmm, € suffix inside cell: put span before input? right-aligned price with € after number looks better: `<div class="money-input"><input value="2450" class="f-preis"><span class="euro">€</span></div>` flex row-reverse… simpler: right-align input and append euro via CSS ::after on the wrapper. Use a div wrapper: .price { display:flex; align-items:center; gap:6px; justify-content:flex-end } input + <i>€</i>.
+  <td class="num total"><span class="line-total" data-v="2450">2.450,00 €</span></td>
+  <td class="del"><button class="row-del" title="Position entfernen" aria-label="Diese Position entfernen">×</button></td>
+</tr>
+```
+
+The spec asks for a table with those columns — the extra narrow ✕ column is fine.
+
+Prefill rows exactly:
+1) Esstisch Eiche massiv | 1 | 2450 → 2 450,00 € (de formatting: "2.450,00 €")
+2) Stuhl Modell Land | 6 | 385 → 2 310,00 €
+3) Lieferung und Montage | 1 | 240 → 240,00 €. Note description is "Lieferung und Montage", menge label Pauschale — the spec: "1 Pauschale". So Menge=1 and maybe append "(Pauschale)"? The spec item is "Lieferung und Montage, 1 Pauschale, 240 Euro" → interpretation: menge 1, unit 240. To honor "Pauschale", put in description input value="Lieferung und Montage (Pauschale)"? That changes the wording of the description… or leave desc as "Lieferung und Montage" and add a small tag on that row? Simplest faithful: keep menge=1, preis=240; include "(Pauschale)" in description? Hmm. The three items are specified with these labels; "Pauschale" is part of how the quantity is expressed (1 Pauschale). Could show a chip next to menge input on that row: `.tag { content:'Pauschale' }` — cute: little brass tag below/next to menge field. Implementation: in that row's Menge cell, add `<span class="pauschal">Pauschale</span>` under the input (small-caps tiny). This keeps description as-is and preserves the "1 Pauschale" meaning visually.
+
+Totals section markup:
+```html
+<section class="totals" aria-label="Summen">
+  <div class="sum-row"><span>Zwischensumme netto</span><strong id="sNetto">0,00 €</strong></div>
+  <div class="sum-row"><span>Mehrwertsteuer (19 %)</span><strong id="sMwst">0,00 €</strong></div>
+  <div class="sum-row sum-bruttop"><span>Gesamtbetrag brutto</span><strong id="sBrutto" >…</strong></div>
+</section>
+```
+
+Button row: `<button id="addBtn" class="btn btn-add">＋ Position hinzufügen</button>` — plus sign via CSS pseudo or literal "+" char. Use <span aria-hidden>+ </span>. And ghost print button `onclick window.print()` → in JS: printBtn.addEventListener('click',()=>window.print()).
+
+JS at the end, IIFE 'use strict'.
+
+Motes generator:
+```
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const box=document.getElementById('motes'); for(let i=0;i<16;i++){const s=document.createElement('i'); s.style.left=Math.random()*100+'%'; const sz=(2+Math.random()*2.5); s.style.width=s.style.height=sz+'px'; const dur=16+Math.random()*22; s.style.animationDuration=dur+'s'; s.style.animationDelay=(-Math.random()*dur)+'s'; box.appendChild(s);} }
+```
+CSS: .motes{position:fixed;inset:0;pointer-events:none;z-index:0} .motes i{position:absolute;bottom:-10px;border-radius:50%;background:radial-gradient(circle at 35% 30%, #f4d78a, #c99b3f);opacity:0;animation:mote linear infinite;} @keyframes mote{0%{transform:translate(0,0);opacity:0}10%{opacity:.35}90%{opacity:.25}100%{transform:translate(var(--dx,40px),-105vh);opacity:0}} set --dx randomly via JS.
+
+Sheen: body::after {content:"";position:fixed;inset:-50%; background:linear-gradient(115deg, transparent 42%, rgba(244,215,138,.05) 50%, transparent 58%); animation:sheen 16s linear infinite? Actually a moving band: use transform translate. Simpler: .sheen div fixed with background of gradient, width 200%, animate left -60%→60%. Use keyframes on transform translateX(-30vw)→(30vw). Reduced motion: animation none. Keep subtle.
+
+Z-index stacking: content wrapper z-index 1 relative.
+
+Row hover/focus styles:
+```
+.pos tr.row td{border-bottom:1px solid rgba(244,215,138,.10)}
+.pos tbody tr{transition:background .18s}
+.pos tbody tr:hover{background:rgba(224,180,92,.06)}
+tr:focus-within{background:rgba(224,180,92,.09); box-shadow: inset 3px 0 0 var(--gold);} 
+```
+box-shadow on tr works in modern browsers? tr is table row; box-shadow may render. Safer: use border-left on the first td: `tr:focus-within td:first-child{border-left:3px solid gold}` with default transparent 3 px left border to avoid shift — but that shifts content 3 px… use inset shadow on the description input? Or a background gradient on the row's first cell. Let me do: `.pos tbody tr{position:relative} .pos tbody tr::before` — pseudo-elements on <tr> don't reliably render in some browsers (does ::before work on table rows in modern Chrome/Firefox? Historically display issues). Safer approach: put the accent as a border-left on td:first-child and compensate padding (default border transparent):
+```
+.pos tbody td{border-left:3px solid transparent}
+.pos tbody tr:focus-within td:first-child, .pos tbody tr:hover td:first-child{border-left-color: var(--gold)} 
+```
+Hover also? Maybe only focus; hover = bg tint. OK.
+
+Line total flash:
+```
+.line-total.tick{animation:tickFlash .5s ease} @keyframes tickFlash{0%{background:rgba(224,180,92,.35)} 100%{background:transparent}} padding + border-radius on span for the flash shape. Retrigger: el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick')
+```
+
+Totals value styling mono; brutto in bigger gold.
+
+Add animation: `tr.row-enter {animation: rowIn .35s ease}` keyframes from opacity 0, translateY(-6px)? Table rows transform — does transform on <tr> work? In modern browsers transform on tr is mostly fine (becomes a sort of containing block). Risky in Safari older; fallback is harmless. Alternatively animate cells: `.row-enter td{animation:...}` applying opacity/transform per cell? Let's apply animation to the row with opacity only (safe) + small translateY — if transform doesn't work, opacity still shows. OK.
+
+Removal: `tr.removing td {opacity 0; transform translateX(8px); transition .25s}` then remove after timeout, recompute. Good.
+
+Number tween:
+```
+const fmt = new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'});
+function money(v){return fmt.format(isFinite(v)?v:0)}
+function tweenTo(el, to){ const from=parseFloat(el.dataset.v||'0'); if(RM || Math.abs(to-from)<0.005){el.textContent=money(to); el.dataset.v=to; return;} cancelAnimationFrame(el._raf); const t0=performance.now(), dur=320; function step(now){ let k=Math.min(1,(now-t0)/dur); k=1-Math.pow(1-k,3); el.textContent=money(from+(to-from)*k); if(k<1) el._raf=requestAnimationFrame(step); else {el.dataset.v=to;} } el._raf=requestAnimationFrame(step); }
+```
+
+recalc:
+```
+function recalc(){ let netto=0; document.querySelectorAll('#posBody tr').forEach(tr=>{ const m=numVal(tr.querySelector('.f-menge')); const p=numVal(tr.querySelector('.f-preis')); const t=m*p; if(t!==+tr.dataset.t){const el=tr.querySelector('.line-total'); el.textContent=money(t); flash(el);} netto+=t; tr.dataset.t=t; }); mwst=netto*0.19; tweenTo(sNetto,netto); tweenTo(sMwst,mwst); tweenTo(sBrutto,netto+mwst); const n=countRows(); posCount.textContent = n===1?'1 Position':n+' Positionen'; }
+numVal: function(i){const x=parseFloat(String(i.value).replace(',','.')); return isFinite(x)&&x>0?x:0;} 
+```
+type=number value uses dot in JS anyway; comma replace is a safeguard.
+
+Delegation on tbody input event: if target.classList.contains('f-menge')||('f-preis') → recalc(). Description change doesn't affect totals but that's fine — skip.
+
+Add row: build tr via template string with unique? Inputs need no id. Use `<tr class="row row-enter" data-t="0">` with empty inputs and placeholder text on desc "Neue Position …", menge/price value="" (empty). Placeholder maybe "0". Total shows 0,00 €. Animate in (.row-enter class), focus description input. Recalc after.
+
+Delete: confirm? No — instant with collapse animation (add .removing, remove after 250 ms) then recalc. Guard minimum rows? Allow zero; totals become 0. Fine. Also if last row deleted leave table empty → show an empty-state note? Trivial: after deletion if no trs, append `<tr class="empty"><td colspan=5>Keine Positionen – „Position hinzufügen" ergänzt eine neue Zeile.</td></tr>`. Nice touch; implement in check function.
+
+Count badge placement: next to "Positionsliste" overline or on right of masthead? Put a small pill in table area header row: `<p class="overline">Positionsliste <span id="posCount" class="count-pill">3 Positionen</span></p>` — the spec's table columns are unaffected (this is not part of the table). OK.
+
+Angebot-Nr + date set on load in JS:
+```
+document.getElementById('datum').textContent = new Date().toLocaleDateString('de-DE',{day:'2-digit',month:'long',year:'numeric'}); // "17. Mai 2025" (in de, long month no leading zero for day? with day '2-digit' → "17. Mai 2025"; single digit will be "07." which is acceptable)
+document.getElementById('angebotsNr').textContent = `WE-${new Date().getFullYear()}-${String(Math.floor(1000+Math.random()*9000))}`;
+```
+
+Stamp CSS with clip-path teeth + gradient gold, letter color dark brown #2a1d0c, font display bold, rotate -3 deg. Hover: straighten? `.brand:hover .stamp{transform:rotate(0) scale(1.03)}` transition — playful microinteraction.
+
+Signboard style: top bar with bottom double-rule (ledger): border-bottom: 3px double rgba(gold,.4)? Plus padding, flex wrap gap. Background maybe slightly darker overlay for separation from page wood. Also a thin top strip? Add "top edge" of sheet: brass hairline gradient line at top (2 px) + subtle inner shadow — the sheet = `background:#1f1811` with border 1px rgba(244,215,138,.16); big soft box-shadow; border-radius small (6–10 px). Keep restrained.
+
+Table header: th { text-transform:uppercase; letter-spacing:.14em; font-size:.72rem; color:#b9a06b? } bottom border double 3px rgba(...,.5)? Double rule on thead: `border-bottom: 3px double var(--line-strong)`.
+
+Inputs: background transparent (or slightly darker #17110b), no border, focus-visible outline gold; on focus bg rgba(224,180,92,.06). font-size ≥1rem? Use 1.05rem for description (body face); numeric in mono 1.05rem right-aligned. Remove number spinner:
+```
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0} input[type=number]{-moz-appearance:textfield;appearance:textfield}
+```
+
+Button .btn base: font-body 700, letter-spacing, padding .7em 1.2em, radius 8 px? Keep it small 8 or 4… "slab" feel of a tool → 6–8 OK. Add-btn gold gradient background (linear #f0c96b→#cf9d35), color #241a08, border 1px solid #7a5c1e, shadow; hover: translateY(-1px) + brighten (filter brightness 1.05) + stronger gold glow shadow; active translateY(1 px). Ghost print button: transparent bg, 1 px solid rgba(gold,.4), color muted-gold; hover border full gold, text lighter, subtle bg tint.
+
+Totals panel: margin-top, background #241b10 (slightly lifted) inset? Actually let me make the totals strip a darker "ledger" band with left brass rule: `border:1px solid line; background:linear-gradient(180deg,#251c11,#20170d); border-radius:8px; padding:...`. Rows flex space-between baseline, gap wrap. Brutto row: margin-top .6rem; padding-top .9rem; border-top: 3px double rgba(gold,.45); font size: label .95 rem muted small caps? Value big: brutto value 1.5rem bold gold; others 1.15rem ink mono.
+
+Layout for totals on desktop: grid 2-column: left hint text block (with icon?) — keep to a small muted paragraph; right sums width minmax(0,340px) justify-self end. Mobile: stack, sums full-width, right-align? Left-align on mobile fine but right-aligned looks receipty; use text-align:left with space-between row still working.
+
+Empty state cell styling muted italic.
+
+Print CSS:
+```
+@media print{ body{background:#fff;color:#111} .motes,.sheen,.btn,.row-del, .hint{display:none!important} .signboard,... set border colors #333; .sheet{box-shadow:none;border-color:#333;background:#fff} input{border:0;color:#111} .line-total,strong{color:#111} th{color:#444}}
+```
+Keep short.
+
+Reveal on load: `.reveal{opacity:0;transform:translateY(14px);animation:rise .6s ease forwards}` with delays .d1 .d2 .d3 (0.08/0.18 s). RM media query: no animation, opacity 1 transform none.
+
+Reduced motion global:
+```
+@media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} .reveal{opacity:1;transform:none} }
+```
+
+Stacking table mobile (≤600 px): approach:
+```
+@media(max-width:620px){
+ .pos, thead, tbody, tr, td {display:block; width:auto;}
+ thead{position:absolute;left:-9999px;} // visually hide header? Spec asks for column labels… better keep labels via data-label spans.
+```
+Hmm spec emphasis on columns — on mobile we should still convey them with per-field labels. Implement each numeric td already has a label element? Let me add <span class="cell-lbl">Menge</span> etc. hidden on desktop (display:none), shown in stacked mode; description cell same "Beschreibung". Table header stays for desktop only (visually hidden in stacked to avoid dup). Use `.pos thead{position:absolute;clip:...}` or just display none. Slightly harms semantics but with aria-labels on inputs it's acceptable — inputs have aria-label already? Let me add them: each input gets aria-label like "Menge" / "Einzelpreis in Euro". The visible cell-lbl in stacked mode duplicates label, fine.
+
+Stacked row layout:
+```
+tr{border:1px solid line; background:#231a10; border-radius:8px; padding:.7rem .9rem; margin-bottom:.8rem}
+td{border:0!important; border-left:0!important; padding:.25rem 0}
+td.desc{...full width, font-size 1.05rem, padding-bottom:.4rem, border-bottom:1px dashed line, margin-bottom:.35rem}
+td.num{display:flex;justify-content:space-between;align-items:center}
+.line-total? Make Gesamt row prominent: td.total{border-top...; } .line-total font-weight 700 color gold-light.
+.row-del{position:absolute top right of tr (tr position:relative)} 
+.cell-lbl{font-size:.68rem uppercase muted letter-spacing}
+```
+Also remove del column visibility? Keep ✕ at absolute pos top-right within row card.
+
+Note: display:block on tr breaks table semantics but with aria-labels it's acceptable for a demo. Or keep `table` and just… let's go block approach; standard technique.
+
+Actually wait — simpler alternative that keeps real table everywhere: overflow-x:auto wrapper + min-width 540 px on the table so tiny phones get horizontal scroll, no stacked transform at all. This is honestly fine and less code. But stacked cards look more crafted/responsive (the user asked for "responsiv"). Let's do stacking; it demonstrates care. Implement carefully to ensure desktop unaffected: all mobile rules inside media query.
+
+Column widths on desktop via colgroup? Use CSS: th/td classes .c-desc (min-width 200px flex), table {width:100%; border-collapse:collapse}. Numeric inputs fixed width: .f-menge{width:5.2rem} .f-preis{width:7rem} right-align.
+
+Gesamt cell content: span.line-total mono, padding .3rem .5rem radius 4px display inline-block min-width for stable flash (e.g., min-width:6.5ch? Currency length varies; use text-align right on td and inline-block for span). Fine.
+
+Mwst label exactly "Mehrwertsteuer (19 %)"; netto "Zwischensumme netto". Spec: Zwischensumme netto, Mehrwertsteuer 19 Prozent, Gesamtbetrag brutto — good match.
+
+Sheet max-width: 860px; margin auto? Signboard full width but inner container same max-width to align: wrap both in a .page{max-width:920px;margin:0 auto;padding:...}. Signboard and sheet inside it. Motes fixed behind (z-index). body min-height 100vh.
+
+Let me write the final CSS with all variables carefully:
+```
+--bg:#14100a; --panel:#211910; --panel-2:#271d12; --ink:#f3ead6; --muted:#bfa987? or #a5906c; --dim:#8a744f;
+--gold:#e5b95c; --gold-strong:#f0cf7e; --gold-deep:#9a7428;
+--line:rgba(229,185,92,.16); --line-strong:rgba(229,185,92,.42);
+```
+Contrast check muted on panel: #a5906c on #211910 → OK for small caps.
+
+Body background layered wood grain as planned + sheen div .sheen (separate element easier than ::after? body::before fixed works too). Use body::before for grain+vignette, .sheen element for moving light band, .motes container for particles.
+
+Now the German copy:
+- Tagline under shop name: "Schreinerei · Massivholzmöbel auf Maß"
+- Overline: "OFFERTE POSITIONEN" + count pill.
+- h1: "Angebotskalkulator"
+- Hint on right of masthead (desktop): "Menge und Einzelpreis sind direkt bearbeitbar – Summen aktualisieren sich sofort." Muted small, max-width 34ch.
+- Table caption sr-only: "Tabelle der Angebotspositionen".
+- Button: "Position hinzufügen", ghost "Angebot drucken"? Spec only asks for the add button; print is a bonus — label "Drucken" shorter? Use "Angebot drucken" more descriptive. Hmm keep both, it's fine.
+- Footer left: "Werkstatt Eiche & Sohn · Lindenstraße 12 · 34567 Musterstadt"; right: "Preise inkl. 19 % MwSt. · Gültig 30 Tage". Wait brutto is incl; net prices are ex VAT. Right text: "Alle Preise zzgl. 19 % USt. – der Bruttopreis ist inklusive." Simpler: "MwSt.-Satz: 19 % · Preisgültigkeit: 30 Tage".
+
+Title tag: "Angebotskalkulator — Werkstatt Eiche & Sohn".
+
+JS details for delete button generation in added rows — include same markup.
+
+Template string:
+```js
+function newRowHTML(){return `<tr class="row row-enter">
+<td class="c-desc"><input type="text" class="f-beschreibung" placeholder="Beschreibung der Position …" aria-label="Beschreibung"></td>
+<td class="c-menge num"><span class="cell-lbl">Menge</span><input type="number" inputmode="decimal" min="0" step="any" class="f-menge" placeholder="1" aria-label="Menge"></td>
+<td class="c-preis num"><span class="cell-lbl">Einzelpreis (€)</span><span class="money-box"><input type="number" inputmode="decimal" min="0" step="any" class="f-preis" placeholder="0,00" aria-label="Einzelpreis in Euro"><i>€</i></span></td>
+<td class="c-total num"><span class="cell-lbl">Gesamt (€)</span><span class="line-total" >0,00 €</span></td>
+<td class="c-del"><button type="button" class="row-del" title="Position entfernen" aria-label="Diese Position entfernen">×</button></td></tr>`}
+```
+
+But prefilled rows: should include same structure with cell-lbl (hidden on desktop) for consistency. Yes — write full markup in HTML for the three initial rows (better than building via JS; content exists without JS).
+
+Pauschale tag on row 3: inside c-menge add `<em class="tag">Pauschale</em>`? Position under input, or inline next to it. Let's do `.money-box`-like flex: `<span class="qty-box"><input ...><i class="tag">Pauschale</i></span>`. Style tag: font-size .58rem uppercase gold-dim border 1px radius full padding 0 .4em; margin-left .35rem. Only that row has it (hardcode).
+
+Menge column width accommodates input 4.6 rem + tag → wider than others? Tag could wrap under? Simpler: put tag on the description cell, right side? Or as suffix inside menge box with smaller font. Column width: .c-menge {width:120px} fits input(5rem=80 px) + tag(~64 px)=~150 too wide → overflow; make input 3.4 rem (~55 px), tag .6rem "Pauschale" ~58 px → total ~115 OK with column 130 px? Let me set .f-menge{width:3.9rem} and column auto. Actually "Menge" values are usually small; 4rem fine. Set .c-menge{min-width:112px}.
+
+Total column min-width ~7rem to fit "2.450,00 €".
+
+Now thead cells: `<th scope="col">Beschreibung</th><th class="num" scope="col">Menge</th><th class="num" scope="col">Einzelpreis (EUR)</th>` — spec wording "Einzelpreis in Euro" → header text should be "Einzelpreis (€)"? Let me use "Einzelpreis (EUR)"; and Gesamt: "Gesamt (EUR)". Or with € symbol is cleaner; both fine. Choose "(EUR)".
+
+Last th sr-only "Aktion".
+
+sr-only class provided.
+
+Let's also add a subtle row index number on the left of description? Like small "01/02/03" in mono — ledger feel! Adds craft. Implementation: before text, .idx span? But the desc cell contains input; put idx inside td as separate element (flex). td.c-desc{display:flex;gap:.7rem} <span class="idx">01</span> + input flex 1. Index updates on add/delete → in recalc/update function: rows.forEach((tr,i)=> tr.querySelector('.idx')?.textContent=String(i+1).padStart(2,'0')). Nice living detail that also serves as a counter feedback. Mobile stacked mode: idx smaller above? Keep inline fine (desc cell flex row; input flexible). If desc is empty, shows placeholder; OK.
+
+Also double check "MwSt 19 Prozent" display label exactly includes 19 % — yes.
+
+Potential pitfall: `step="any"` on number input plus German comma entry works in most browsers for type=number (accepts locale format). Placeholder "0,00" fine.
+
+Now let's write the final code fully, checking syntax carefully.
+
+Also ensure no external fonts/images/links — all inline. Inline CSS clip-path is OK.
+
+Let me draft the whole file in my head then output.
+
+Final colors:
+- body base #131009; grain lines rgba(240,205,140,.028) and darker rgba(0,0,0,.16); radial warm light top-left-ish (at 70% -20% honey .07).
+- panel sheet #201810 border rgba(229,185,92,.20), shadow 0 30px 60px -20px rgba(0,0,0,.7). Top brass edge: .sheet::before {content:"";display:block;height:4px;background:linear-gradient(90deg,var(--gold-deep),var(--gold-strong) 45%, var(--gold-deep));} full width at top (radius handling: sheet radius 10 px with overflow hidden? Inputs need to show focus outline within; fine. Use border-radius:12px, overflow:hidden — but the flash background on row is OK. Also .sheet padding 28-36 px.
+
+Signboard: padding block 18 px 8 px; brand flex gap 14 px; shop-name display serif 1.5rem letter-spacing .01em color ink with small gold ampersand? Style "&" in gold: `Werkstatt Eiche <b class="amp">&</b> Sohn` b{color:var(--gold);font-weight:inherit}. sub is .78rem uppercase tracking muted.
+
+Meta dl: flex gap 28 px; dt tiny uppercase dim; dd mono-ish ink (use mono for Nr). Right-aligned text. Mobile: signboard wraps, meta below brand left.
+
+Masthead inside sheet: grid columns 1fr auto align end; h1 display serif clamp(1.9rem,4.5vw,2.6rem) margin 0; overline .72rem tracking .2em gold-dim with count-pill (mono, border 1px line-strong, radius full padding 2px 10px, color gold). Hint muted .85rem max-width 30ch text-right? Right-bottom align. Mobile stacks.
+
+Table margins top 4 px? thead margin-top 18 px.
+
+OK — also ensure `label` association: aria-labels on inputs cover it.
+
+Time to write out the code carefully now. Careful with quotes in JS template strings (backticks), fine within HTML file (no `</script>` sequences in string). Avoid `<` issues.
+
+One more consideration: "bei jeder Änderung rechnen alle Summen sofort neu" — input event ✓. Also on row add/remove recompute ✓. On load initial recalc? The values are preformatted correctly in HTML, but let's call update() once to sync dataset.t etc. Yes call after DOM ready (script at end of body).
+
+Row 3 tag: ensure it doesn't break stacking flex — fine.
+
+Delete on only-remaining rows? Allow all; if zero then empty state row added. Also re-number idx.
+
+Let me write the flash utility:
+```js
+function flash(el){el.classList.remove('tick');void el.offsetWidth;el.classList.add('tick');}
+```
+
+update():
+```js
+function update(){let netto=0;const rows=[...tbody.querySelectorAll('tr.row')];rows.forEach((tr,i)=>{const m=val(tr.querySelector('.f-menge'));const p=val(tr.querySelector('.f-preis'));const t=m*p;(tr.querySelector('.idx')).textContent=String(i+1).padStart(2,'0');const cell=tr.querySelector('.line-total');if(Math.abs(t-(parseFloat(tr.dataset.t||'0')))>=0.005){cell.textContent=money(t);flash(cell);}netto+=t;tr.dataset.t=t;});const mwst=netto*0.19;tweenTo(sNetto,netto);tweenTo(sMwst,mwst);tweenTo(sBrutto,netto+mwst);countPill.textContent=rows.length===1?'1 Position':rows.length+' Positionen';checkEmpty();}
+```
+Initial flash on load: dataset.t empty → parseFloat('0')=0; row 1 t=2450≠0 → flashes all three on load. That's a nice "boot" pulse actually — acceptable, even charming (the machine waking up). Or pre-set data-t in HTML to suppress. Let me let it flash — signals liveness. Hmm might be too noisy? Subtle 0.5 s fade; fine.
+
+checkEmpty(): if rows.length===0 add a tr.empty with colspan 5 message; else remove existing empty row (if any). Empty row class .empty-row, doesn't count in selector 'tr.row' ✓.
+
+Add:
+```js
+addBtn.addEventListener('click',()=>{const d=document.createElement('template');d.innerHTML=newRowHTML();tbody.appendChild(d.content.firstChild);update();const inp=lastRow.querySelector('.f-beschreibung');inp.focus({preventScroll:false});scrollIntoView? maybe row.scrollIntoView({block:'nearest',behavior:smooth}) guard RM. Keep simple with focus only (browser scrolls).});
+```
+
+Delete via delegation on tbody click for .row-del; remove empty-state if present before appending? checkEmpty handles after removal.
+
+Print button handler.
+
+Date + Nr set in JS.
+
+Motes + reduced-motion as planned.
+
+Edge: tweenTo dataset initial "0" — totals start 0 and animate up to values on load (nice). Set sNetto initial textContent="0,00 €" etc., so boot animation from 0 → value visible.
+
+Now let me finalize the CSS writing. Also add selection color gold for theme consistency: ::selection{background:var(--gold);color:#241a08}. Focus-visible outline on buttons: outline offset 3 px gold.
+
+Scrollbar styling? Optional, skip (or thin dark for table overflow — no overflow now). Fine.
+
+Let me write the file out completely now. Verify all ids/classes referenced in JS exist: motes, angebotsNr, datum, posBody, sNetto, sMwst, sBrutto, addBtn, printBtn, countPill. Classes: f-menge f-preis line-total idx row row-del empty-row tick cell-lbl etc.
+
+Responsive breakpoint 640 px for stacked; also masthead stacks <720; signboard meta wraps naturally.
+
+Let me write out the mobile table rules concretely (careful!):
+```css
+@media (max-width: 640px){
+  .pos, .pos tbody{display:block}
+  .pos thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:-1px} /* keep for SR but hide */
+  Actually simpler: .pos thead{display:none}. ARIA labels already present. Let's do display none with sr-only alternative? For a11y safety let me use clip technique. Use: .pos thead{position:absolute;clip:rect(0,0,0,0);white-space:nowrap}
+  tr.row{display:block;position:relative;background:#241a10;border:1px solid var(--line);border-radius:10px;padding:.85rem .95rem .7rem;margin-bottom:.75rem}
+  tr.empty-row{display:block; ... similar muted dashed style, no border-left idx}
+  .pos td{display:flex? } 
+```
+Note: default display for td is table-cell; set to block. Description cell needs full-width flex with idx; numeric cells need label + value row layout: `.c-menge,.c-preis{flex-direction:row...}` but if td is not flex, inner spans stack… let's define: in stacked mode each of the 3 numeric tds {display:flex;justify-content:space-between;align-items:center;gap:.8rem;margin-top:.45rem} with .cell-lbl shown (uppercase tiny dim) and value part right. The desc td{display:flex? no—} let me make it: .c-desc{display:block;padding-bottom:.6rem;border-bottom:1px dashed var(--line);margin-bottom:.35rem} inner input block; idx inline before input: wrap? Currently markup is `<span class="idx">01</span><input>` as flex siblings. On mobile let's keep display:flex with align center gap .6rem, then input takes remaining — idx small. OK so all tds are flex row space-between:
+- c-desc: justify start (label not present; use .lbl span? I said no cell-lbl for description — but "Beschreibung" label is useful. Add `<span class="cell-lbl">Beschreibung</span>` on desc too, and layout: desc td flex-wrap? Let's do: mobile .c-desc{flex-direction:column? } Simplest consistent pattern for all tds: [label][control] with space-between; desc control is a long text input → label left tiny + input right shrinks — tight. Better on desc: two lines (label above, then idx+input). Let's do .c-desc{display:block} > .cell-lbl block display .68rem mb 2px; and inner wrap? The idx + input are direct children of td… I need to restructure desc cell: `<td class="c-desc"><span class="lblrow"><span class="idx">01</span><input ...></span>`? Hmm.
+
+Simplify markup for description cell:
+```html
+<td class="c-desc"><label class="cell-lbl" >Beschreibung</label><span class="desc-wrap"><span class="idx">01</span><input type="text" class="f-beschreibung" ...></span></td>
+```
+Desktop: .c-desc{display:block} .cell-lbl{display:none} .desc-wrap{display:flex;gap:.7rem;align-items:center}. Mobile: .cell-lbl shown block; .desc-wrap flex as before.
+
+For numeric cells, markup: `<td class="num c-menge"><label class="cell-lbl">Menge</label><input ...>` desktop .cell-lbl none, td text-right input right. Mobile: td{display:flex;justify-content:space-between;align-items:center} label shown.
+
+For preis cell: inner money-box flex (input+€). In mobile the td is a row with label left and .money-box right ✓ (money-box itself flex end).
+
+Total cell: `<td class="num c-total"><label class="cell-lbl">Gesamt</label><span class="line-total">…`. Mobile same row pattern, total value gold bold.
+
+Del cell: mobile {position:absolute;top:.6rem;right:.75rem} and tr padding-right 2.4 rem? Give the del button position absolute to top-right of row card ✓. Desktop: normal narrow right column with centered button.
+
+Mobile empty-row: display block, dashed border, muted italic, no idx.
+
+This is implementable. Also remove td borders in stacked (border-bottom none), tr has own border.
+
+Desktop .pos td padding: .5rem .6rem; input height 42 px? Use padding on inputs .45em .5em.
+
+Also add a subtle background to tbody row zebra: `tbody tr:nth-child

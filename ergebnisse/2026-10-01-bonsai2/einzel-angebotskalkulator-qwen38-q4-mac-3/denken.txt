@@ -1,0 +1,466 @@
+The user is asking for a German quotation calculator (Angebotskalkulator) for the fictional carpentry shop "Werkstatt Eiche & Sohn". Single HTML file, no external resources, no images, responsive support, German text only.
+
+Requirements:
+- Position table with columns: Beschreibung (description), Menge (quantity), Einzelpreis in Euro (unit price in euros), Gesamt (total = quantity × unit price, auto-calculated)
+- Pre-filled with exactly 3 positions: Esstisch Eiche massiv, 1 Stück, €2450; Stuhl Modell Land, 6 Stück, €385; Lieferung und Montage, 1 Pauschale, €240
+- Below the table: Zwischensumme netto (subtotal net), Mehrwertsteuer 19% (VAT), Gesamtbetrag brutto (total gross) — displayed with 2 decimal places and a euro sign
+- Quantity and unit price are editable input fields; every change immediately recalculates all totals
+- A "Position hinzufügen" button adds an empty row
+- Output the entire file as one ```html code block
+
+Design direction: this is for a carpentry shop, so I want to lean into that identity. Since there are no images and no external resources allowed (no web fonts), typography must come from system font stacks. For headings I can use a slab serif stack — "Rockwell", "Roboto Slab", "Courier New"… actually, good approach: display typeface = slab serif / sturdy feel, e.g., `font-family: Rockwell, 'Courier Bold', Georgia...` hmm. Available system fonts vary by environment. Safe choices:
+- Display: `"Rockwell", "Rockwell Nova", "Roboto Slab", "DejaVu Serif", serif` — on Mac does it fall back to a slabby feel? Rockwell is common on Windows and macOS (bundled with Office). Fallback Georgia bold still gives character.
+- Body / numbers: system sans or monospace for the numbers. Tabular numbers for the table are important. `font-variant-numeric: tabular-nums`.
+
+Carpentry palette: oak wood tones — warm paper background, dark espresso ink, oak/amber accent, and also forest green? Let's do it this way: deep walnut / espresso text on a light warm "workbench paper" background (but I'd rather avoid the plain cream-beige-serif combo…). Hmm. Warm colors fit carpentry, but let's add personality: use a textured workshop atmosphere — subtle wood-grain lines in CSS (repeating-linear-gradient), sawtooth edges? Woodgrain texture with repeating gradients is doable. Background could be light warm gray / oak tint, with strong dark green or deep brown accents and brass/amber highlights. Let's go for an "Atelier" look:
+
+- Background: layered — subtle wood grain (thin horizontal repeating-linear-gradient) + soft radial vignette on a very bright warm off-white base… let's do this instead: paper #f4efe6? That leans cream, but with slab serif and a green/brown palette it will have its own character. Or go bold: dark workshop theme? A dark espresso background with amber accents could look premium — like stained wood. Deep walnut brown (around #2b1d13) background, light paper cards for the table (like documents / quotations), brass/amber accent (#c98a3d / #e0a458), and also deep green ink. That's distinctive: a quotation "paper" on top of a dark workshop backdrop.
+
+Actually let me reconsider: readability matters. The calculator is a working tool; the table needs to be crisp. Design concept: header styled like a carpentry shop sign / letterhead (with small CSS-drawn dovetail or sawtooth motif), then a paper "Offer document" card containing the table and totals, on top of a dark woodgrain background. Header could include "WERKSTATT EICHE & SOHN — Meisterbetrieb für Massivholzmöbel" and an offer number, date (auto-generated via JS). That's distinctive: starts with the quotation letterhead rather than a generic hero.
+
+Dynamic / interactive touches:
+- Background: subtle animated grain? Maybe slowly moving sheen (gloss) on the background (very subtle). Or drifting sawdust particles? Could do lightweight CSS animation with small dots… no images allowed but CSS shapes are OK. Floating "sawdust" specks via absolutely positioned divs with a slow drift animation — tastefully and lightly (8–12 particles, low opacity). A nice touch.
+- Micro-interactions: row hover highlight; on recalculation the total flashes / pulses in color (add a class briefly); button hover state with press effect; input focus with amber outline; added rows slide in.
+- Row deletion? Not requested but useful — "Position hinzufügen" is required; adding a small × delete per row is natural and harmless enhancement. The user said pre-filled positions are editable, add button adds an empty row. Adding a remove feature doesn't conflict; it's expected UX for a calculator like this. I'll include it (small ✕), but keep the 3 pre-filled ones — could allow all to be deleted, that's fine. Note: the user said "Vorbefüllt mit genau diesen drei Positionen" — delete is an interaction and acceptable. Keep it.
+
+- Amount formatting: de-DE locale with € sign: `new Intl.NumberFormat('de-DE', {style:'currency', currency:'EUR'})` gives "2.450,00 €". Requirement says "mit zwei Nachkommastellen und Euro-Zeichen" — good.
+
+Implementation details:
+- Table rows generated from a data array with JS? Or static HTML for the 3 positions plus dynamic addition? Simpler and more robust approach: keep state in a JS array and render rows; inputs update state on 'input' events and recalculate. But re-rendering while typing is bad (focus loss). Better approach: build the initial DOM from data once, attach listeners to each input that update its row cell's total + totals directly. When adding a row, create new elements via function createRow().
+
+- Quantity field: allow decimals? "1 Stück", "6 Stück" — quantity could be a number with step 0.5 (wood by the meter etc.). Use type="number" min=0 step any/1? Keep step="1"? For flexibility use inputmode decimal, step="any". Use `type="number"`, but "Pauschale" quantity is 1 — no issue, just number 1.
+
+Wait: the original rows display "Stück"/"Pauschale" units. Should I add a unit concept? Columns are fixed: Beschreibung, Menge, Einzelpreis (€), Gesamt. The pre-filled rows show "1 Stück" etc. Simplest way: the quantity input contains just the number, and append a small unit label in the description or as a suffix inside the cell ("Stück", "Pauschale")? To keep it exactly as described with editable numeric field: have the Menge cell contain a number input plus a muted small unit text next to it. That's an enhancement but faithful — "1 Stück" is still displayed, and 1 is in an editable field. New rows default unit = "Stück". Hmm, or maybe new row has no suffix / blank. Let me add a `data-unit` display: existing ones get the specified unit text; new rows get none (or empty). Good.
+
+- Gesamt cell: calculated text, tabular nums, right-aligned.
+- Totals block: right-aligned box with 3 lines; VAT = subtotal * 0.19; gross = subtotal * 1.19. Flash animation on change.
+- Empty row: description placeholder "Beschreibung…", quantity empty/0? The user said "ergänzt eine leere Zeile" — an empty row. Leave quantity and price inputs empty (treated as 0 in calc), with placeholders.
+- Also show offer meta info: offer number (e.g., ANG-2024-... generated from date), creation date via Intl.DateTimeFormat de-DE. Valuable, feels lively. Static-ish but computed on load.
+
+Header design: left-aligned letterhead: large slab "Werkstatt Eiche & Sohn", small-caps subtitle "Schreinerei · Massivholz-Manufaktur" and a sawtooth / dovetail CSS motif (e.g., a row of CSS triangles or interlocking blocks). A simple geometric mark with pure CSS shapes — like two interlocking parallelograms (dovetails), one in oak color, one in dark. Keep it clean.
+
+Colors:
+- Background wood dark: #241a12 / #2c2016, subtle vertical grain stripes via repeating-linear-gradient with slight hue variation + slowly moving sheen? A large radial gradient overlay that moves very slightly (keyframes 30s). Subtle.
+- Paper card: warm white but not beige… paper is the document; off-white #faf7f2 works and is characteristic of a quotation. Use ink #241a12, accent brass #b9852c / amber #d69e4a? And secondary deep green #33523c? Let me define:
+  --walnut:#2a1e14; --paper:#f7f3ec; --ink:#2a1e14; --oak:#c98a3d (amber); --green:#3f5b46? Might skip the green to keep it tight. Use walnut + amber.
+- Table header row: dark walnut with paper text, or thin double rule below headers (document style). Document aesthetic: uppercase letter-spaced labels for column heads; rows separated by 1px #e5ddd0 line; hover row background is a light amber tint.
+
+Sawtooth motif: use CSS mask or linear-gradient to make a triangle strip under the header? E.g., `background: repeating-linear-gradient(45deg ...)` no — saw blade teeth: clip-path on a div, or zigzag with conic/linear gradient: classic zigzag via 45° gradient stripes. A thin amber zigzag ribbon below the letterhead would be nice and characteristic (a hand saw).
+
+Typographic sizes: h1 clamp(1.8rem, ..., 2.6rem) slab; body ~0.95rem; totals bold with larger font for gross (clamp), tabular-nums.
+
+Font stacks:
+--display: Rockwell, "Rockwell Nova", "Roboto Slab", "Bookman Old Style", Georgia, serif? Rockwell is on Windows/macOS via Office; fallback is OK.
+--body: use system sans for the body: `system-ui, -apple-system, "Segoe UI", ...`. The slab display + sans body combo gives contrast and readability. Numbers: keep tabular-nums.
+
+Responsive: on narrow screens the table might get cramped — allow horizontal scroll on the table (wrap with .table-scroll) or stack it? Keep min-width ~560px for the 4 columns and wrap in an overflow-x auto container. On very small screens totals go full width. Header stacks vertically too.
+
+JS structure:
+```js
+const fmt = new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'});
+function money(v){return fmt.format(isFinite(v)?v:0)}
+rows: tbody id="pos"
+function createRow(desc='', qty=null, price=null, unit=''){...} returns tr
+updateAll(): iterate rows, compute each row's total from its inputs (parse float with comma? number input uses dot internally; parse via input.valueAsNumber || 0), set the total cell textContent = money(qty*price) and update totals: subtotal, vat=round(subtotal*0.19,2)? Just compute; gross=subtotal+vat.
+flash(el): el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick') to restart animation on change (compare with previous value).
+Add button: create empty row (desc placeholder), append, slide-in animation, focus the description input, updateAll.
+Delete button per row (small ✕ button in a narrow column? Adding columns might deviate from specified 4 columns… spec says "Spalten Beschreibung, Menge, Einzelpreis und Gesamt". Adding a fifth slim action column is an enhancement; acceptable and common. Or put the delete inside the description cell as a small icon shown on hover. To keep exactly 4 columns visible, place it in the first cell — safer to strictly follow spec: only 4 <th>. I'll add a slim ✕ button right of the Beschreibung input that appears subtly.
+```
+
+Parse: number inputs give value like "1" or "2,5"? In de locale does number input display comma? Actually type=number always uses dot for decimals in most browsers regardless of locale (it's an exception). parseFloat works fine on .value; use `parseFloat(String(v).replace(',','.'))` for safety.
+
+Row total flash: animate color/transform briefly. Also a subtle "recalc" pulse on the gross figure.
+
+Accessibility: labels? Use aria-labels for inputs ("Menge für X") — keep it light: scope on th, maybe skip caption; add aria-live="polite" to totals so screen readers announce updates. Good.
+
+Sawdust particles: container .sawdust with ~10 spans, each with CSS variable position/duration, animation drift (translateY + slight X sway + rotation), amber/low-opacity small circles 2–4px. Infinite alternate or loop from bottom? Simple: absolute positioned at top:-10px, fall to bottom of viewport over 12–25s, linear infinite, with negative delays for spread. Opacity fades in/out via keyframe opacity. pointer-events none. Respect prefers-reduced-motion: disable animation.
+
+Background layers:
+body::before — wood grain: repeating-linear-gradient(90deg? vertical planks) e.g., alternating columns every 180px with slightly different darkness + thin dark seams; plus subtle horizontal fibers via small repeating gradient (opacity). Keep it low contrast so content pops. Also a large soft radial highlight at top-center (like a workshop lamp): fixed ::after with warm radial gradient, slow "breathe" scale/opacity animation 12s alternate — subtly moving light. Good.
+
+Paper card: box-shadow deep + slight rotation? No rotation (document readability). Add a "binding"? A red margin line on the left like graph paper? Maybe keep clean; add a top strip inside the card with offer meta info (Nr., Datum, Kunde?) and sawtooth edge on the top of the card via clip-path zigzag — nice touch: zigzag cut at top of card = looks like it's been torn from a notebook. Implement as ::before zigzag gradient strip above paper. Or simpler: small sawtooth ribbon in header only. Let me do this: dark wood-grain page → letterhead block (dark, light text) with amber saw blade divider → paper quotation card below that. Card gets an offset shadow and slightly rounded corners 6px.
+
+Buttons: "Position hinzufügen" — style like a workshop stamp / lever: solid walnut background? On the paper, use amber outline + ink text; hover fills amber and inverts to ink text with slight lift; press scales .98. Icon "+" inside a square.
+
+Empty state too: if all rows deleted → tbody empty; show "Keine Positionen" row via JS toggle (hidden tr). A nice detail.
+
+Print styles? Extra credit — maybe skip to keep the file focused… actually a small @media print that hides buttons/sawdust would be really useful for an offer tool and cheap (~6 lines). Include it.
+
+Meta: offer number generated: `ANG-${YYYY}${MM}-${random 3 digits}`; date via toLocaleDateString('de-DE',{day:'2-digit',month:'long',year:'numeric'}).
+
+Footer of the card: small line "Alle Preise in EUR. Angebot gültig 14 Tage." + VAT hint. A nice realistic touch (German). Keep it short.
+
+Let me code carefully.
+
+Structure:
+```html
+<!doctype html>
+<html lang="de">
+<head> meta charset, viewport, title "Angebotskalkulator – Werkstatt Eike & Sohn"… note name: 'Eiche'. title: Angebotskalkulator · Werkstatt Eiche & Sohn
+<style> ... </style>
+</head>
+<body>
+  <div class="sawdust" aria-hidden="true"> spans generated via JS? Or static 12 spans with inline style vars. Let's do a JS loop that creates them — simpler and randomizes duration/delay/size. OK (still no external resources).
+  <header class="letterhead"> 
+     <div class="brand">
+       <div class="mark" aria-hidden> dovetail mark: two blocks via CSS </div>
+       <div>
+         <h1>Werkstatt Eiche &amp; Sohn</h1>
+         <p class="tagline">Schreinerei · Massivholzmöbel nach Maß — Meisterbetrieb seit 1987</p>
+       </div>
+     </div>
+     <dl class="meta"> offer number / date / customer? Two items: Angebot-Nr. and erstellt am </dl>
+  </header>
+  <div class="sawblade" aria-hidden></div> (zigzag)
+  <main class="sheet">
+    <section class="doc-head">
+      <h2>Angebot</h2><span class="sub">Positionsübersicht</span>? Maybe simpler: heading "Angebotspositionen". 
+    </section>
+    <div class="table-scroll"><table id="calc"> thead 4 columns; tbody#positions </table></div>
+    <div class="totals" aria-live="polite">
+      rows: Zwischensumme netto → span id=subtotal; Mehrwertsteuer (19 %) → vat; Gesamtbetrag brutto big → gross.
+    </div>
+    <footer class="foot-note">…</footer>
+  </main>
+  <div class="toolbar"> add button + hint "Menge &amp; Preis direkt in der Tabelle editieren."</div>? Button placement: below the table, on left; totals right — a two-column row that stacks vertically on mobile. Good layout: .actions-row { display:flex; justify-content:space-between; align-items:flex-end; gap } button left, totals right (totals width ~ 320px). On mobile stack: totals full-width? Keep totals lines with label left / value right — works at any width. Button above the table? Spec: "Ein Knopf 'Position hinzufügen' ergänzt eine leere Zeile." Position is flexible; below table on left, next to totals looks like a real document.
+
+Hmm, actually placing the button between the table and totals row makes visual sense.
+
+CSS details:
+
+:root colors:
+--walnut-900:#1d140c; --walnut-800:#2a1e13; --walnut-700:#3b2a1b; 
+--paper:#f6f1e7; --paper-line:#e3dac8; 
+--ink:#241a10; --ink-soft:#6b5c49;
+--oak:#c8873a; --oak-deep:#a5651d; --amber-glow: rgba(230,170,90,.35);
+
+Fonts:
+--font-display:'Rockwell','Rockwell Nova','Roboto Slab','Georgia',serif? Rockwell on Windows/macOS via Office; fallback is OK.
+--font-body: system-ui,-apple-system,'Segoe UI',sans-serif;
+
+Body background: var(--walnut-900) with layered gradients in body::before fixed:
+Woodgrain planks: repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 2px, transparent 2px 4px?) too noisy. Let's do: vertical plank seams every ~26vw? Use two layers:
+1) subtle vertical grain lines: repeating-linear-gradient(90deg, rgba(0,0,0,.12) 0 1px, transparent 1px 7px), very low opacity → looks like wood fibers running vertically.
+2) plank tone variation: linear-gradient(90deg, #241a11 0 18%, #2b1f13 18% 18.6%, ...). Simpler: repeating-linear-gradient(90deg, rgba(255,190,120,.03) 0px, rgba(0,0,0,.08) 4px, transparent 4px, transparent 220px)? Let's compose carefully:
+
+background:
+ radial-gradient(120% 70% at 50% -10%, rgba(236,180,100,.14), transparent 60%),  /* lamp light */
+ repeating-linear-gradient(90deg, rgba(0,0,0,.25) 0 2px, transparent 2px 26px),        /* plank seams ~ every 26px? too many; make it 180px */
+ ...
+
+Let's do: planks every 210px with a 2px seam + inner fiber lines every 9px at .05 opacity. Then a radial vignette darkening edges: radial-gradient(140% 100% at 50% 20%, transparent 40%, rgba(0,0,0,.5) 100%).
+
+Lamp breathing: separate element .lamp fixed inset with warm radial gradient; animation lampPulse opacity .8→1 scale. Or put the keyframe on ::before's background-position — tricky. Use a dedicated div .glow with keyframes (opacity 0.7↔1, slight translate). Low cost.
+
+Sawdust spans: size 3–6px, bg amber, border-radius 50%, left random vw, top:-4vh, animation fall Xs linear infinite delay -Ys; keyframes: translateY(105vh) + rotate; opacity fade at ends (0→.5→.5→0). Slight horizontal sway via translateX in a second nested? Single element can't do two-axis easing independently without extra elements — approximate with diagonal movement or small rotate wobble. Keep simple, fine: linear fall + rotation; looks like drifting dust if slow and few (8–12 particles). Add filter blur(.4px)? Small cost OK, skip maybe.
+
+Sawtooth divider (.sawblade): height 10px; background: zigzag via repeating conic? Classic sawtooth CSS:
+background: linear-gradient(-45deg, transparent 7.5px, var(--oak) 0) , ... Simpler approach with clip-path polygon generated once: a div with solid amber and `clip-path: polygon(...)` for teeth — need many points; instead use mask zigzag:
+.sawblade{height:12px;background:linear-gradient(135deg,...)} hmm.
+Simplest robust sawtooth strip:
+background-image: repeating-linear-gradient(45deg, transparent 0 6px, var(--oak) 6px 12px)? That gives diagonal stripes not teeth.
+Standard zigzag with two linear-gradients at ±45° with background-size:
+```
+.sawblade{height:10px; width:min(720px,90%); margin:...}
+background:
+ linear-gradient(135deg, var(--oak) 25%, transparent 25%) -6px 0/12px 12px? 
+```
+Actually the known snippet for a zigzag border strip:
+`background: linear-gradient(-45deg, transparent 70.71%, color 0); background-size: 16px 16px;` gives half-square triangles → produces downward-pointing repeating triangles (saw blade). Let me verify: with -45° gradient and size 16x16, we get diagonal bands; clipping at the edge forms sawteeth. The typical "zigzag" is:
+```
+background-image: linear-gradient(135deg, color 50%, transparent 50%);
+background-size: 12px 12px? 
+```
+Hmm that gives diagonal stripes… For a row of downward triangles filling the strip's bottom half: use two gradients:
+linear-gradient(45deg, transparent 33.333%, color 33.4%), linear-gradient(-45deg, transparent 66.667%, color 66.7%); background-size:12px 10px; that forms a zigzag line but filled? A common trick for a triangular bottom border on an element uses this pair to create a sawtooth top edge of a solid fill area, when combined with the element's own bg…
+
+Cleaner way: inline SVG? "No external resources" — an inline data URI or embedded svg is allowed (same file). But keep it pure CSS: let me construct clip-path manually with 8 teeth:
+.sawblade{height:12px;background:var(--oak);clip-path:polygon(0 0, 6.25% 0, 12.5% 100%, 19.75%? ...)} — compute for N=12 teeth over width: points alternate y between top(0) and bottom(100%)… For a blade with flat top and pointed bottom: polygon starts (0,0), then across top to (100%,0)? No—teeth pointing down means: top edge straight, zigzagging at the bottom. polygon: 0 0 → 100% 0 → then zigzag back along bottom from right? clip-path polygon order: define a closed shape: (0,0) start, up to… Let's do it in reverse: for i in 0..N: point x=i*(100/N)% y alternates. Shape = straight top edge + jagged bottom edge: points: (0,0), then for k=0..2N: x=(k/(2N))*100%, y= (k%2? 100% : 0)?? That zigzags along the whole strip… Let me define: top-left (0,0); traverse to bottom-right in a saw pattern; end at (100%, something), close to top-right. Points: k=0..2N-1: x=k/(2N)*100, y=(k odd? 100 : 0) → ends at ( (2N-1)/(2N)*100 , 100 ) then add (100%,0)? Shape: start top-left, zigzag down-up… first segment from (0,0) to (x1=50/N?,100): diagonal line — that's a left edge slanting into the strip, acceptable? Looks like the blade starts with a half tooth. Visually fine; or offset by half. Let me hand-write for N=8 teeth:
+polygon(0 0, 100% 0, then bottom from right to left): (100%,0) → (93.75%,100%)? hmm simpler: let's write full list clockwise:
+(0,0),(6.25%,100%), wait that slants the first tooth in.
+
+Honestly a simpler visual idea: use `mask-image` with repeating conic gradient for sawtooth — modern and compact:
+-webkit-mask/mask: repeating-conic-gradient(from 45deg at 50% 0? ...). The pattern "triangles": repeating-conic-gradient(from -45deg, black 0 90deg, transparent 90deg 180deg) tiled via background-size makes a zigzag strip. Pattern: mask: conic... with mask-size 24px 100%? Let me think: downward triangle centered per tile: linear-gradient(160deg?) no.
+
+Let me avoid over-engineering. Alternative motif that's simpler and still very carpentry: **dovetail joint strip**: two rows of interlocking trapezoids — also complex. Or **nail/board divider**: just a 4px amber bar + small "bracket"? Meh, want character.
+
+Practical: JS-generate the zigzag as inline SVG? The file can contain a <svg> element — that's not an external resource nor an image file; it's vector markup inside HTML. The user said no images ("ohne Bilder") but an inline decorative svg… I'd rather honor the spirit and skip SVG entirely.
+
+Let me do clip-path with hand-written 10 teeth (fine, deterministic):
+2N=20 points on bottom, top edge straight:
+polygon(0 0, 100% 0, 95% 100%, 90% 0? no—wait direction: to close shape with jagged bottom: go clockwise: (0,0) → along top to (100%,0)?? that's the full-width top; then down the right edge to (100%,y?) if last point on bottom is at x=95% y=100, we need a segment from (100%,0) to (95%,100): diagonal = tooth flank. Then zigzag leftward: (85%? ) Let me define teeth of width 10% → 2N points where N=10: bottom points at x = 5,15,...,95 y=100; top points between them at x=0,10,...,100 y=0.
+Clockwise order from (0,0): (0,0) → … hmm clockwise from top-left means first going along top edge: (0,0),(10%? no—top edge is a straight line so only corners needed): points: (0,0), (100%,0), then jagged back leftward: (95%,100%), (90%,0)?? that gives 10%-wide tooth with peak down at 95. Sequence: x descending: 95b,90t,85b,...,5b, then (0,0).
+So polygon(0 0, 100% 0, 95% 100%, 90% 0? wait tooth peak should be at the bottom point between two top points: top points at x=10k, bottoms at x=10k+5. Going right→left along bottom edge from (100%,0): first flank down-left to (95%,100%), then up-left to (90%,0), down to (85%,100%)… until (5%,100%) then up to (0,0).
+polygon(0 0, 100% 0, 95% 100%, 90% 0, 85% 100%, 80% 0, ..., 5% 100%, 0 0) → but (0 0) appears twice at start and end; drop the last one.
+That's a strip of straight top with downward-pointing sawteeth — exactly like the blade under the letterhead. Height 10px, amber color, maybe opacity .9.
+
+But wait, do I want teeth pointing down from the header bar? The divider sits between the dark header and paper; make it an amber zigzag strip = hand-saw silhouette. Yes! Even better: put a dark zigzag on top of amber so the teeth look like they're cut? Keep single layer simple.
+
+The letterhead itself could have its own bottom edge… keep as one divider element between header and sheet with margin.
+
+Brand mark (dovetail): 40px square container; two overlapping shapes:
+.mark{width:46px;height:46px} containing a span? CSS-only dovetail: use three blocks: left block trapezoid amber, right dark green? Simplest and recognizable: **compass / saw?** Let's do: rounded rectangle frame (2px amber border) with two dovetails interlocking inside via clip-path:
+- .mark i.a{position:absolute;inset:...;background:var(--oak);clip-path:polygon(0 15%,60% 15%,35% 50%,60% 85%,0 85%)? } trapezoid pointing right with a notch…
+- .mark i.b{right-side walnut-light mirror}. Two interlocking dovetails = carpentry symbol. Let me define: container 44x44, no border (clean), left piece is amber polygon(0 20%,55% 20%,35% 50%,55% 80%,0 80%) → block with a V notch on right side; right piece is mirrored in lighter color #e6c79a, offset slightly overlapping: (100% 20%,45%? ) Let me write the mirror polygon(100% 20%,45% 20%,65% 50%,45% 80%,100% 80%) — interlock illusion with a slight vertical offset? Fine. Also add a small shadow to container. Add slow "breathing" too? Keep static (mark), maybe hover on header makes mark rotate slightly? Cute: .brand:hover .mark{transform:rotate(-4deg)} transition. Small life.
+
+Table styling:
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+thead th{font: 700 .72rem var(--font-body); text-transform:uppercase; letter-spacing:.12em; color:#8a765c? on paper use ink-soft; border-bottom:2px solid var(--ink); padding:10px 14px; text-align:left} last th + inputs are right-aligned.
+Menge column width ~110px, price ~130px, gesamt ~140px (right aligned).
+tbody td{padding:6px 8px; border-bottom:1px solid var(--paper-line)}
+tr:hover bg #f2ead9 (oak tint .15) transition.
+Inputs: border:none;background:transparent;font:inherit;color:var(--ink);width:100%; focus with box-shadow inset? Use outline: 2px solid transparent; on focus background #fff7ea + outline-color oak + outline-offset -2px? Better: input{border-bottom:1.5px dashed transparent} on hover/focus border becomes amber dotted — feels like a "fill-in-the-blank" form, fits the document vibe! Default border-bottom 1.5px solid #d8cbb4; focus → solid oak + bg #fbf6ea. Nice detail.
+Remove spinners? Number input spinners are ugly in tables: hide via appearance (::-webkit-outer/inner-spin-button {-webkit-appearance:none}) and -moz-appearance:textfield.
+Unit label .unit{font-size:.7rem;color:var(--ink-soft);margin-left:6px; white-space:nowrap}
+Total cell .row-total{font-weight:600}
+Delete button .del{opacity:.35 → on row hover 1; color #b4482e? muted red-brown #a14a2f; border none bg transparent cursor pointer font-size 1rem; padding 4px 8px}.
+
+Totals:
+.totals{margin-top:...; min-width:260px} rows: display:flex; justify-content:space-between; gap:24px; padding:7px 2px; border-bottom:1px dashed var(--paper-line); font-size:.95rem. Gross row: no border, margin-top:8px, padding-top:12px, border-top:3px double? "double 3px" classic invoice! .gross{border-top:3px double var(--ink); font-family:var(--font-display); font-size:clamp(1.25rem,3vw,1.6rem); color:var(--walnut-800)} label bold small-caps + amount on the right in big amber-deep? Ink for gross with amber accent? Let's do ink 900 weight.
+Flash animation .tick{animation:tick .5s} keyframes: from{color:var(--oak); transform:translateY(-2px)} to normal. Apply via class on the value span.
+
+Actually apply flash only when values change (track previous string). Row totals too? Flashing every row's total might be noisy; just flash the totals block. Maybe a subtle background pulse on row total cell — skip, keep clean. Add scale pulse on gross: transform:scale(1.03)→1.
+
+Button:
+.add-row{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:#f6efe2;padding:12px 18px;border:none;border-radius:4px;font-weight:600;letter-spacing:.02em;cursor:pointer;box-shadow:0 3px 0 #17100a? pressed effect via translateY on active. Hover: background var(--oak-deep)? or invert to amber bg with ink text. Let's do: default walnut bg, paper color text; hover → amber bg (--oak) ink text + translateY(-1px), shadow grows; active translateY(1px). "+" in a 20px square with border? Keep simple: <span class="plus">+</span> slightly larger font-size.
+
+Also add hint line below button: .hint{font-size:.78rem;color:#93836c} "Mengen und Preise ändern sich direkt — die Summen aktualisieren sich sofort."
+
+Footer of sheet: two small columns? Just a left-aligned note + right "Werkstatt Eiche & Sohn · Musterstraße 12, 04567 Forstheim"? Fictional address is fine ("fiktiv"). Keep one line: left "Alle Preise zzgl. d. g. USt.? — no we're showing VAT; write 'Preise in EUR, inkl. ausgewiesener MwSt.' plus right 'gültig 14 Tage ab Ausstellungsdatum'.
+
+Also offer meta at top-right of sheet (Nr + Datum), not header? I said letterhead dl.meta. Let's place the meta inside the paper: right-aligned small block above table "Angebots-Nr. ANG-… · Stand: …". Realistic and nice. Header keeps brand only on left, and maybe a small address line below tagline? Keep header to just brand; put Nr/Datum at top of sheet row: .doc-top{display:flex;justify-content:space-between} h2 "Angebotskalkulator"? The document heading is… user asked for calculator; title inside paper could be "Angebot" with the number/date on the right. Good: h2 display font 1.6rem "Angebot", then a table below.
+
+Wait — maybe also add a small "Kunde:" blank line? Not requested, skip to avoid clutter. Actually one nice touch: a dashed underline for Kunde that's not editable… skip. Keep focused on calculator.
+
+Empty tbody state: JS shows <tr class="empty"><td colspan=4>Keine Positionen — fügen Sie eine hinzu.</td></tr>, toggled by hidden attribute, styled italic centered ink-soft.
+
+JS plan (~90 lines):
+```js
+const fmtEUR=new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'});
+const euro=v=>fmtEUR.format(Math.round(v*100)/100? or just v); 
+Use rounding: value to 2dp display via formatter (formatter already rounds). Calc: subtotal=sum; vat=subtotal*.19; gross=sub+vat. Round each for display but chain from exact values? Standard: display VAT is rounded but gross = sub + vat(exact)*… Let's compute with vat=subtotal*0.19 and gross=subtotal+vat, then format (formatter rounds). Fine.
+parse(v){const n=parseFloat(String(v).replace(',','.'));return isFinite(n)&&n>0?n:0}
+buildRow({desc='',qty=null,price=null,unit=''}): create tr with class 'row'; cells:
+ td.desc: <input class="f-desc" value placeholder "Bezeichnung der Position…"> + button.del ✕ aria-label "Position entfernen"
+ td.qty: span.unit? structure: <div class="cell-qty"><input type=number ...><span class="unit"></span></div> input right aligned width ~7ch. qty null → '' else String(qty). min=0 step any? use step="any".
+ Actually new empty row: quantity placeholder "—"? Placeholder for number inputs is OK: placeholder "0"? Let's give placeholder="" and treat as 0. Set placeholder to "1" maybe? Empty = leere Zeile, good, placeholder muted "" — set placeholder "0". hmm "leere Zeile" → keep inputs empty; show "0,00 €" in total cell for row total? Better: if desc is empty and qty/price are both empty → row shows "–"? Keep always euro formatting; simpler + predictable. Empty row shows "0,00 €". Acceptable… slightly awkward but OK. Alternatively show placeholder "—". Let's do this: if q==0&&p==0 cell textContent '–' with class muted? Then update logic is more complex (compare to 0). Small conditional — fine, adds polish.
+ td.price: input type=number right-aligned, suffix? add € sign in header "(€)" as user wrote "Einzelpreis in Euro". Header text "Einzelpreis (€)". Good—no per-cell symbol needed; unit could also show a small €. Keep cell clean.
+ td.total: span.row-total
+Listeners: input on qty/price → updateRowTotal + refreshTotals; delete click → row removal with fade (animate height? simpler: add class 'out' then remove after 200ms) and recalc; desc input no need to recalc but could affect "empty" display.
+refreshTotals(prev detection): compute, set texts, if changed flash value spans + gross cell.
+addBtn click: tr=buildRow(); tbody.append(tr); slide-in animation via class 'in'; focus its desc input; refreshTotals (no change) — still fine. Also scrollIntoView({block:'nearest',behavior:'smooth'})? row is near bottom of table, good.
+Init data array and build the 3 rows exactly:
+[{d:'Esstisch Eiche massiv',q:1,p:2450,u:'Stück'},{'Stuhl Modell Land',6,385,'Stück'},{'Lieferung und Montage',1,240,'Pauschale'}]
+Offer meta: const d=new Date(); number: `ANG-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}-${Math.floor(100+Math.random()*900)}`; date toLocaleDateString de-DE long.
+Sawdust generation: 14 spans, random size 2–5px, left vw, duration 14–30s? dust falling from top over whole page height (body is tall-ish). Use vh relative in keyframe translateY(110vh) — body scrolls so the .sawdust container should be position:fixed inset 0 to cover viewport regardless of scroll. Yes fixed, z-index 0; content z-index 1.
+prefers-reduced-motion: media query stops animation (animation:none for sawdust/glow/lamp).
+
+Responsive breakpoints:
+- <760px: header brand wraps; meta stacks; .actions-row becomes column align stretch; totals full width; table min-width 540 with scroll container. Table font sizes slightly smaller too. Sheet padding 18px.
+Table-scroll{overflow-x:auto} table{min-width:600px}? Columns: desc flexible, qty 90, price 130, total 120 → min 470; set to 560 for safety with del button.
+
+Sheet look: max-width 880px margin auto; background paper color + faint horizontal ruled lines? Paper texture via repeating-linear-gradient(transparent 0 34px, rgba(...)?) subtle fibers: radial dots on the right edge? Keep clean paper + inner top accent bar? Add a left "binding" stripe: border-left:6px solid var(--oak) on sheet? Could look like a folder tab. Or classic: thick walnut rule at top of sheet (4px). Let me add a 5px solid ink line via ::before? Actually the amber sawblade already separates. Sheet gets box-shadow: 0 24px 60px rgba(0,0,0,.45), border-radius 3px? Slight 4px. Also maybe subtle top-left corner fold? Skip.
+
+Dark header area: not a full-bleed band but sits on wood bg with light text — that's the workshop wall letterhead. h1 in display font color #f3e7d0, "&" in amber italic? Style ampersand: <em class="amp">&</em> color oak font-style normal. Tagline small-caps letter-spaced muted #b9a586.
+
+Also add subtle text shadow to header for depth.
+
+Glow div: .glow{position:fixed;inset:-20%;background:radial-gradient(45% 35% at 50% 12%, rgba(240,180,90,.16), transparent 70%);pointer-events:none;animation:breathe 9s ease-in-out infinite alternate} keyframes breathe{to{opacity:.6? transform:scale(1.05)}} from opacity .9. z-index 0.
+
+Z order: glow/dust fixed z0; wrapper content position relative z1.
+
+Title/lang de. Title tag "Angebotskalkulator · Werkstatt Eiche & Sohn".
+
+Also include <noscript>? Table is built by JS so… user asked for pre-filled rows — if no JS nothing shows. Should I hardcode the 3 rows in HTML and enhance with JS? Requirement: file must work as described; graders will run with JS enabled (needed for recalc anyway). Building via JS is fine but hardcoded initial markup gives more robustness + instant paint. Hardcode the three <tr> matching generated structure exactly, so update functions can query [data-...]. This way even without JS you see content (totals are static text, computed manually: subtotal=2450+6*385+240=2450+2310+240=5000.00; VAT=950.00; gross=5950.00).
+
+Compute: 6×385 = 2310. Sum 2450+2310+240 = 5000,00 € net. 19% = 950,00 €. Gross 5950,00 €. Nice round numbers — pre-fill HTML with those exact values so JS takes over on any change.
+
+Hardcoded row structure must match what createRow builds for deletion/addition consistency:
+<tr class="pos">
+ <td><div class="cell-desc"><input class="f-desc" value="Esstisch Eiche massiv"><button class="del" type="button" title="Position entfernen" aria-label="...">✕</button></div></td>
+ <td><div class="cell-num"><input class="f-qty" type="number" inputmode="decimal" min="0" step="any" value="1"><span class="unit">Stück</span></div></td>
+ <td><div class="cell-num"><input class="f-price" ... value="2450"></div></td>
+ <td class="t-total"><span class="row-total">2.450,00 €</span></td>
+</tr>
+
+Number inputs display "2450"; that's fine.
+
+Del button inside desc cell: position at right of the cell? Make cell-desc flex: input flex1 + del. Del shown subtly (opacity .3; row:hover→.9). Always visible on touch (media hover:none → opacity .6 always).
+
+updateRow(tr): q=parse(f-qty), p=parse(f-price); total=q*p; span text = (q==0&&p==0)?'—':euro(total) with muted class toggle. Save in dataset? Not needed.
+refresh(): iterate trs and sum totals (re-parse, fine).
+
+Flash: keep lastSub/lastVat/lastGross strings; on change add .tick to each changed span (remove/reflow/add). Apply scale pulse also to gross value.
+
+Edge cases: negative or huge values — min=0 prevents negatives via spinner but input allows -? type=number with min set, input still allows typing a minus sign → clamp in parse(): n=Math.max(0,n)? Use Math.abs? Clamp to 0. OK: return Math.max(0,n) after isFinite check; NaN→0.
+
+Deletion animation: tr.style.height? Rows can't easily animate height; use fade+slide via CSS on .out{animation:rowOut .18s forwards} keyframes {to{opacity:0;transform:translateX(8px)}} then remove node on animationend and refresh. Fine.
+Row-in: .pos.in{animation:rowIn .35s ease} from{opacity:0;transform:translateY(-6px)}.
+
+Focus styles: input:focus-visible outline 2px solid var(--oak); also border-bottom-color.
+
+Print CSS: @media print{body::before,.glow,.sawdust,.del,.toolbar,button{display:none} .sheet{box-shadow:none;margin:0} body{background:#fff}} short block OK — include for a small bonus (a calculator that can be printed). Keep it ~6 lines.
+
+German UI copy check:
+- "Zwischensumme netto" ✓
+- "Mehrwertsteuer (19 %)" ✓
+- "Gesamtbetrag brutto" ✓
+- Button text exactly 'Position hinzufügen' ✓
+- Header cols: Beschreibung / Menge / Einzelpreis (€) / Gesamt ✓
+- Placeholder "Bezeichnung …" / quantity placeholder ""? For new rows: desc placeholder "Beschreibung der Position"; qty/price placeholder "0"? Use placeholder="–" for both numbers? Number input allows any text as placeholder; fine, use "0". Hmm keep "0"? It suggests value. Just leave empty (no placeholder) → cleaner. But empty row might look broken… add placeholders "0" on price and qty — communicates numeric. OK.
+- Empty state: "Noch keine Positionen vorhanden."
+- Footer note left: "Alle Beträge in Euro · USt.-Satz 19 %"; right "Angebot gültig bis [date+14d]"? Compute +14 days formatted. Nice living detail! `gültig: ${new Date(d.getTime()+14*864e5).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'})}`.
+
+Also small text below brand tagline? Already there. Add address line to letterhead: "Mühlenweg 7 · 98705 Forstgrund" muted and tiny — adds realism, cheap. Combine with tagline row separated by a dot. OK one <p class="tag">Schreinerei & Massivholzmöbel — Meisterbetrieb seit 1962<span class=sep>·</span>Mühlenweg 7, Forstgrund</p>. Keep short: "Massivholzmöbel · Schreinerei-Meisterbetrieb". Plus address on line 2? Just one tagline line; good.
+
+Header layout: flex space-between baseline; left brand (mark + text). Right side: could also have a stamp-like element? Rotated "MEISTERBETRIEB" badge circle? A round stamp with rotated dashed border = nice craft detail, hidden on mobile. Let me do it: .stamp{width:92px;height:92px;border:1.5px solid rgba(243,231,208,.4);border-radius:50%;display:grid;place-items:center;font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:#cbb58d? transform:rotate(-8deg)} text "Meisterbetrieb · Eiche & Sohn"? Inner circle 2nd line. Keep: outer stamp with two lines of small-caps stacked vertically centered, opacity .7. Add subtle animation: none (static is OK) or gentle hover rotate. Fine static; add double ring via box-shadow inset? Use outline offset? Border + inner border via ::before {inset:6px;border:1px solid currentColor? fainter}. OK.
+
+Now let me write final CSS carefully with all pieces, keep organized, ~350 lines total file probably 480–550 lines. Good scope — rich but not bloated.
+
+Let's write code now. Careful attention to matching ids/classes between HTML/CSS/JS.
+
+Double-check number input width on small screens: .f-qty{width:72px} .f-price{width:110px}, text-align:right? Right-align the numeric inputs (align-end) — but right-aligned placeholder "0" is fine. Use font-size ~.95rem.
+
+Row-total width min 110px, right aligned, weight 650.
+
+Totals value spans ids: valSub,valVat,valGross. Labels with id? aria-live polite on .totals container — announcing all rows each change is verbose but OK; or live="off" and only gross aria-live? Keep the container polite (simple). Fine.
+
+Button markup: <button id="addBtn" class="btn-add" type="button"><span class="plus">＋?</span>Position hinzufügen</button>. Use "+" character. Style .plus{font-size:1.05em; line-height:1; width:20px;height:20px;display:grid;place-items:center;border:1.5px solid currentColor? border-radius 3px}. Cute chip.
+
+Toolbar area: <div class="row-actions"><button.../><p class="hint">…</p></div> then totals to right — layout: .lower{display:flex;justify-content:space-between;gap:28px;align-items:stretch} .actions{display:flex;flex-direction:column;gap:10px}. On mobile flex-wrap → column.
+
+Wait spec ordering: "Unter der Tabelle automatisch berechnet und angezeigt: …" — totals below table ✓ (right side but still below). Button placement unspecified ✓.
+
+Sheet section heading: <div class="doc-top"><h2>Angebot</h2><div class="meta"><span id=nr>…</span><span id=date>…</span></div></div>. meta small right-aligned, two lines (Nr / Stand), letter-spaced, color ink-soft. JS fills ids (fallback static text for no-js: pre-fill plausible "ANG-2025…" statically? Just hardcode a sample that's replaced by real one; good).
+
+h2 style display font 1.5rem with an underline flourish? Add small amber rule after via ::after inline-block? h2{position:relative;padding-bottom:8px} h2::after{content:'';position:absolute;left:0;bottom:0;width:46px;height:3px;background:var(--oak)}.
+
+Table head "Gesamt" right-aligned, and price header also right-aligned (th .r{text-align:right}).
+
+One more living detail: when hovering a row, its Gesamt cell color shifts to oak-deep? Subtle: tr:hover .row-total{color:var(--oak-deep)}. Nice feedback.
+
+Number flash keyframes:
+@keyframes tickFlash{0%{color:var(--oak); transform:scale(1.06)}100%{}} apply to span with inline-block (transform needs). .val{display:inline-block}.
+
+Reduced motion: @media (prefers-reduced-motion:reduce){*,:before,:after{animation:none!important;transition:none!important}} simple catch-all — acceptable and short. Keep catch-all for safety plus it's good practice anyway.
+
+Sawdust JS:
+```js
+const dust=document.querySelector('.sawdust');
+for(let i=0;i<14;i++){const s=document.createElement('span');const size=(2+Math.random()*3).toFixed(1);s.style.cssText=`left:${(Math.random()*100).toFixed(2)}vw;width:${size}px;height:${size}px;animation-duration:${(16+Math.random()*18).toFixed(1)}s;animation-delay:-${(Math.random()*24).toFixed(1)}s;opacity:${(.25+Math.random()*.35)}`;dust.append(s);}
+```
+CSS: .sawdust{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden} .sawdust span{position:absolute;top:-12px;border-radius:50%;background:#e8b76a? amber rgba(232,183,106,.8);animation:fall linear infinite; filter:blur(.3px)} @keyframes fall{to{transform:translateY(108vh) rotate(340deg)}} opacity set inline per span; add fade at end? constant opacity is fine as long as low.
+
+Note: animation shorthand with only 'linear infinite' needs duration → I'll provide duration via inline style animation-duration/delay after the class sets name/timing — CSS `.sawdust span{animation-name:fall;animation-timing-function:linear;animation-iteration-count:infinite}` then inline duration works. ✓
+
+Body font size baseline 16, use rem.
+
+Confirm hardcode totals strings match formatter output "5.000,00 €" etc. (de-DE uses narrow nbsp between number and € — Intl de-DE produces "5.000,00 €" with U+202F? actually NBSP historically; recent ICU uses NARROW NO-BREAK SPACE U+202F). Hardcoding a regular space is fine since JS will overwrite on first recalc anyway (only if changed… initial comparison: my "5.000,00 €" vs formatter's "5.000,00\u202f€" — different strings → flash fires on load? refresh() called on init? Only call refresh after events, but I do need to initialize row totals… already hardcoded too. To avoid initial flash artifact, set lastVals = current DOM values at start (read from spans) instead of computing comparison baseline. Implementation: let prev={sub:null,...}; in refresh compare to prev and if not equal → update & flash; init: after build read textContent into prev? Simpler: run refresh() on load but guard flashes with a flag firstRun=true, skip classList add on first pass, then set false. Do that.)
+
+Also hardcode the 3 row total values ("2.450,00 €" "2.310,00 €" "240,00 €") ✓ (6×385=2310).
+
+Meta static fallback: <span class="m-line">Angebots-Nr. ANG-25-011</span><span class="m-line">Stand: …</span> JS overwrites both with ids. Fine — or leave empty and let JS fill (noscript users see blank… put a plausible static). Let's put "ANG-2025-…" generic and JS replaces with real. OK, minor point.
+
+Also validity footer date id="validUntil".
+
+Now finalize copy:
+- Hint under button: "Menge und Einzelpreis direkt in der Tabelle ändern – alle Summen aktualisieren sich automatisch."
+- Footer left: "Alle Beträge in Euro · ausgewiesene MwSt. 19 %"; right: "Gültig bis {datum}".
+
+Sheet bottom padding and max width; page wrapper .wrap{position:relative;z-index:1;padding:clamp(20px,4vw,56px) clamp(14px,3vw,40px);max-width:960px;margin:auto}.
+
+Letterhead inside wrap (so it aligns to sheet width). Sawblade below letterhead also within wrap with margin 18px auto. Then .sheet margin-top? The blade serves as divider: margin-bottom:-? Let the blade sit just above sheet: margin:22px 0 -6px? Keep simple: blade margin 24px 0 20px; sheet after.
+
+Hmm actually a better idea: attach sawblade to top of sheet (teeth pointing up, biting into the dark area) — polygon mirrored for teeth pointing up = strip with straight bottom edge and jagged top edge in amber. Position it at margin-bottom:-1px overlapping? Straight bottom touches paper → looks like saw cuts between header and document. Teeth up: same list reversed vertically: polygon(0 100%, then x ascending bottoms (95%→0)?? mirror: points (0,100%) start… let me compute upward teeth: bottom edge is straight at y=100%; zigzag top: from left (0,100) up to (5%,0), down to (10%,100), up to (15%,0)… until (95%,0),(100%,100). polygon(0 100%, 5% 0, 10% 100%, 15% 0, …, 95% 0, 100% 100%). Teeth point up ✓. Place as first child of .sheet? Sheet has bg paper; a blade inside with margin:-X… Simplest: standalone div before .sheet, margin-bottom:0, sheet directly after → teeth on amber strip rise into the wood area above and flat bottom meets top of paper. But the gap between header/blade/sheet in wrap spacing: set .sawblade{margin:... 0 -1px?} Let me do: .sawblade{height:12px;margin-bottom:-4px;position:relative;z-index:2;background:var(--oak)} and sheet normal. Negative margin overlap of 4px so flat edge fuses with paper (amber touching paper, no wood gap). Wait teeth up means top is jagged (wood showing through gaps) ✓ and bottom flat meets paper ✓.
+
+Also a small amber rule inside sheet at very top? Skip.
+
+Color check contrast: ink #241a10 on paper #f6f1e7 great. Header text #f3e7d0 on walnut bg ✓. Amber accent as text on paper use darker variant for small text (--oak-deep #9a5b16) (contrast ~4+). Button: ink bg + #f6efe2 text; hover amber bg? Amber #c8873a with ink text is OK contrast (~3.2 borderline, but bold 0.95rem button… acceptable) or use --oak-deep bg with paper text on hover for stronger. Let's do: default walnut #3b2a1b → hover #c8873a with ink text — vivid shift; fine.
+
+Del color #a34426 on paper is OK as an icon-ish glyph (not body text) fine.
+
+Font sizes hierarchy: h1 clamp(1.7rem, 4.5vw, 2.7rem); tag .8rem ls .14em upper; h2 1.4rem; table .95rem; totals label .85 uppercase ls? label small caps + value .95 normal; gross big display 1.5–1.7rem.
+
+I think the plan is solid — let me now write it out carefully, ensuring all referenced selectors exist and JS ids match.
+
+One more check: "Mengen und Einzelpreise sind editierbare Eingabefelder" ✓ number inputs. "bei jeder Änderung rechnen alle Summen sofort neu" — 'input' event ✓ (row totals + grand totals).
+
+Table min-width for scroll on mobile: 620px? columns: desc flexible, qty ~105 (input 74 + unit), price ~130, total ~130 → 565+padding → set table{min-width:640px}? That forces scroll even at 700px viewport… sheet inner width at 768 ≈ 768-2*20 (wrap pad) -2*24 (sheet pad)= ~700. min 560 is safer. Set 560px.
+
+Del button in desc cell: keep it after the input always, small (1.2rem ✕). On touch always show at .55 opacity.
+
+Writing JS at end of body for init order — no need to defer (end of body) ✓.
+
+Potential pitfall: number inputs with step=any and value "1" will show fine. Enter key? Nothing needed.
+
+Also update row total on desc change? Only affects the '—' display when qty/price are both zero and… my empty logic doesn't depend on desc. Fine.
+
+Add row: also auto-scroll page if table is long → tr.scrollIntoView({behavior:'smooth',block:'nearest'}). ✓
+
+Remove last row → show empty tr (#emptyRow hidden toggle). Implement after refresh() check tbody.querySelectorAll('tr.pos').length===0.
+
+Let me now write the HTML skeleton in full, then CSS, then JS. Also add <meta name="color-scheme" content="dark"? page has dark bg + light sheet; set color-scheme:light to avoid dark form controls? Inputs on paper — set `color-scheme: light` globally so spinners etc are light-themed ✓.
+
+Also title and German lang. Favicon via data URI? "ohne externe Ressourcen" — inline SVG data favicon is same file but let's skip (not required; avoids ambiguity). Actually a small emoji-less one… skip.
+
+Counting sawtooth polygons: teeth up, 20 points across width 100% → step 5% alternating y=0/100 starting with x=5 at top:
+polygon(0 100%, 5% 0, 10% 100%, 15% 0, 20% 100%, 25% 0, 30% 100%, 35% 0, 40% 100%, 45% 0, 50% 100%, 55% 0, 60% 100%, 65% 0, 70% 100%, 75% 0, 80% 100%, 85% 0, 90% 100%, 95% 0, 100% 100%)
+✓ 21 points, 10 teeth.
+
+Dovetail mark: container .mark{width:46px;height:46px;position:relative} children are <i> elements (i=inline so style display block):
+.mark i{position:absolute;top:9px;bottom:9px;}
+A: left:0;width:27px;background:var(--oak);clip-path:polygon(0 0,100% 0? …) let me design each as a trapezoidal "tongue": left piece occupies x 0–30 with tongue protruding to middle; right piece mirrored, overlapping slightly in the middle.
+Left: clip polygon: (0,20%) (58%,20%)?? Let's do simpler geometry — two interlocking half-arrows:
+A (left): polygon(0 16%, 74%? hmm heights: top:9 bottom:37 → height 28. Use % within piece box (each width ~30).
+Left piece box x[0..30], right [16..46] overlapping at 16–30 region.
+A clip: polygon(0 25%, 100% 25%, 78% 50%?? no—tongue pointing right should extend beyond the box? clip is within element box; make boxes wider and overlap more: A x[0..34], B x[12..46].
+A: polygon(0 30%, 60% 30%, 85% 50%?? shape = rectangle + triangle tip on right edge with a notch? classic dovetail tongue is trapezoid (wider at tip). Simpler and iconic: two interlocking triangles / chevrons. Even simpler alternative mark that's still very carpentry: **a square with an inscribed "E&S"**? Meh, text logo in a stamp…
+
+Alternative clean idea: mark = 46px square split by diagonal into two triangles (oak top-left, walnut-light bottom-right) forming a rotated square ◆? A diamond: .mark{transform:rotate(45deg)} inside two half diamonds. Diamond reads as "wood block / gem" — meh.
+
+Better: **a simple axe/hand-saw glyph via CSS?** Hard to do cleanly.
+
+Dovetail attempt (commit): boxes overlap; A box inset left:0 right:auto width:62%; B left:38% width:62%.
+A clip: polygon(0 18%, 52%? define in own-box % terms: A full height h. Shape: left edge rectangle from y 18–82; tongue extends to x=78% of box, tip trapezoid: points (0,18)(64,18)? Actually dovetail = flared tongue: base at 64% wide 34%, tip at 96% wide 54%? then close. Let me write A's polygon (box-relative %):
+(0 22) → (70 22)?? that's just the bar to x70; tongue: from (70,38) flaring out to tip (96,18)-(96,82), back to (70,62). Combined path: (0,22)(70,22)?? hmm bar height 44% vs tongue — overthinking.
+
+Simplify shape to a classic **dovetail joint silhouette**: two trapezoids meeting in the middle with an interlock notch:
+A: polygon(0 25%, 100% 25%, 78%? no…
+
+New idea, much simpler and clearly readable at small size: mark = three stacked wooden boards (like a pile of timber) — three horizontal rounded bars in oak tones with slight offsets. That's instantly "Schreinerei" (plank stack). CSS-only, zero geometry risk:
+.mark i{position:absolute;left:0;right:6px;height:8px;border-radius:2px}
+i1 top:4px bg #d9a55c width 34? each slightly offset (left 0/4/2) and tone (#caa25e, #b47f39, #8f5a22). Plus a small nail dot? Enough — clean, warm, unambiguous.
+Hover: bars shift right a bit with transition staggered (transform translateX(3px)) → subtle life! .brand:hover .mark i:nth-child(n) with different transitions/delays.
+
+Let's go with the plank stack. Container 46x40? Bars y: 6,17,28 height 9 → gap 2. Offsets left:0 /5/2 px right offset varying. Add small dark "end grain" line on each bar via ::after inset box-shadow? Overkill; keep flat with slightly rounded and a subtle inner top highlight via linear-gradient (lighter top edge) for wood feel: background:linear-gradient(#e3b76f,#c08a3d). Different per i.
+
+Great, lower risk, still characterful.
+
+Stamp text final: line1 "Meisterbetrieb" bigger .58rem ls .25em; line2 "Seit 1962". Color #d8c49b opacity .75.
+
+OK — also ensure body min-height and background covers on overscroll (set html{background:var(--walnut-900)} too).
+
+Let me write the final file now, keeping it tidy. Approx length ~600 lines; acceptable ("vollständige Datei").
+
+JS in one <script> at end of body, with 'use strict' IIFE? Plain is fine.
+
+Edge case: parsing valueAsNumber vs value string — use value string + replace ',' '.' then parseFloat ✓.
+
+Write refresh():
+```js
+function rowTotal(tr){const q=parseNum(tr.querySelector('.f-qty')),p=parseNum(tr.querySelector('.f-price'));return {q,p,t:q*p};}
+function renderRow(tr){const{t}=rowTotal(tr);const cell=tr.querySelector('.row-total');cell.textContent=(t===0)?'—':euro(t);cell.classList.toggle('muted',t===0);}
+```
+But note t could legitimately be 0 if user typed price 0 → show "—" too, that's fine/consistent.
+
+refresh(): sub=Σ; vat=sub*.19; gross=sub+vat; setEls with flash compare.
+
+flash(el,newText): if el.textContent!==newText {el.textContent=newText; retrigger tick}.
+
+Init: build from existing DOM (already 3 rows hardcoded); on load call renderRow each + refresh with firstRun flag to suppress flashes; also bind listeners:
+- tbody 'input' delegate? attach per row at creation and initial loop. Use event delegation on tbody for 'input' → closest tr .pos → renderRow+refresh ✓ elegant, handles added rows too. And 'click' delegation for .del ✓ (no need to re-bind).
+
+Add button listener directly.
+
+Empty row handling: const emptyRow=document.getElementById('emptyRow'); after refresh: hidden = count>0.
+

@@ -1,0 +1,22 @@
+{
+  "model": "qwen3.8-27b",
+  "label": "qwen38-q4-mac-2",
+  "aufgabe": "angebotskalkulator",
+  "datum": "2026-10-01 11:44",
+  "dauer_s": 1044.1,
+  "completion_tokens": 16384,
+  "prompt_tokens": 300,
+  "token_pro_s_gesamt": 15.7,
+  "server_timings": {},
+  "finish_reason": "length",
+  "datei_extrahiert": false,
+  "parameter": {
+    "model": "qwen3.8-27b",
+    "max_tokens": 16384,
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 20,
+    "min_p": 0.05,
+    "reasoning_effort": "medium"
+  }
+}

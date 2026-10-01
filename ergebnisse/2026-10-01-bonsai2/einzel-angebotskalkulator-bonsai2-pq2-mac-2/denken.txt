@@ -1,0 +1,74 @@
+The user is asking for a complete HTML file for a quote (Angebotskalkulator / quote calculator) for a fictional carpentry shop (Schreinerei / woodworking shop) called "Werkstatt Eiche & Sohn". Requirements:
+- Only HTML, CSS, and JS in a single file, no external resources or images, German text, responsive
+- A position (item) table with columns: Beschreibung (description), Menge (quantity), Einzelpreis (unit price) (€), Gesamt (total) (quantity × unit price)
+- Pre-entered with exactly three positions: Esstisch Eiche massiv (solid oak dining table), 1, 2450; Stuhl Modell Land (chair model Land), 6, 385; Lieferung und Montage (delivery and installation), 1 Pauschale (flat rate), 240
+- Below the table: Zwischensumme netto (net sub-total), Mehrwertsteuer 19% (VAT 19%), Gesamtbetrag brutto (total gross), with 2 decimal places, euro symbol
+- Editable quantity and unit price, recalculation on any change (input event)
+- A "Position hinzufügen" (add position) button adds an empty row
+- A single html code block
+
+I'll write clean code. Handle Pauschale (flat rate) — keep it editable. Use a function that recalculates on input. Format in de-DE locale for euro display, or format manually. Use Intl.NumberFormat for the display of amounts.
+
+Let me create a nice-looking responsive design with CSS. Use a table with min-width and horizontal scroll on narrow screens, or make it responsive. Simplest is: wrap the table in an overflow-x auto container.
+
+Amount formatting: € with 2 decimal places, comma as the decimal separator — German style. Use Intl.NumberFormat('de-DE', {style:'currency', currency:'EUR'}).
+
+Let me write the code:
+
+```html
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Angebotskalkulator – Werkstatt Eiche & Sohn</title>
+<style>...</style>
+</head>
+<body>
+<header>...</header>
+<main>
+  <section class="calculator">
+    <table id="positions">
+      <thead>... headers ...</thead>
+      <tbody id="tableBody">
+        <tr><td><input text description></td><td><input type number qty></td><td><input price></td><td class="total">…</td></tr>
+        ...
+      </tbody>
+    </table>
+    <button id="addBtn">+ Position hinzufügen</button>
+  </section>
+  <section class="sums">
+    <div><strong>Zwischensumme netto:</strong> <span class="amount" id="netto"></span></div>
+    <div><strong>Mehrwertsteuer (19 %):</strong> ...</div>
+    <div><strong>Gesamtbetrag brutto:</strong> ...</div>
+  </section>
+</main>
+<script>...</script>
+</body>
+</html>
+```
+
+Add event listeners to each qty/price input (input event), recalculate per row and totals. The description field is also an editable input (not strictly required but nice to have). Add button: create a tr with empty inputs, bind listeners.
+
+JS:
+
+```js
+const fmt = new Intl.NumberFormat('de-DE', {style:'currency', currency:'EUR'});
+function recalcRow(tr){
+  const qty = parseFloat(tr.querySelector('.qty').value)||0;
+  const price = parseFloat(tr.querySelector('.price').value)||0;
+  tr.querySelector('.total').textContent = fmt.format(qty*price);
+}
+function recalcAll(){
+  let sum=0;
+  document.querySelectorAll('#tableBody tr').forEach(tr=>{
+    recalcRow(tr);
+    sum += (parseFloat(...)||0)*(...);
+  });
+  ...
+}
+```
+
+CSS: wood-tone, warm colors (browns), a simple serif font stack. Responsive: media queries, on small screens stack the amount labels above the values? Keep the table with overflow auto.
+
+Let me write the final version.

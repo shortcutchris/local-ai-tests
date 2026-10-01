@@ -1,0 +1,32 @@
+{
+  "model": "bonsai2",
+  "label": "bonsai2-pq2-mac-3",
+  "aufgabe": "angebotskalkulator",
+  "datum": "2026-10-01 11:08",
+  "dauer_s": 165.9,
+  "completion_tokens": 3933,
+  "prompt_tokens": 258,
+  "token_pro_s_gesamt": 23.7,
+  "server_timings": {
+    "cache_n": 254,
+    "prompt_n": 4,
+    "prompt_ms": 141.505,
+    "prompt_per_token_ms": 35.37625,
+    "prompt_per_second": 28.26755238330801,
+    "predicted_n": 3933,
+    "predicted_ms": 165711.735,
+    "predicted_per_token_ms": 42.14438835198372,
+    "predicted_per_second": 23.72795143325245
+  },
+  "finish_reason": "stop",
+  "datei_extrahiert": true,
+  "parameter": {
+    "model": "bonsai2",
+    "max_tokens": 16384,
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 20,
+    "min_p": 0.05,
+    "reasoning_effort": "medium"
+  }
+}

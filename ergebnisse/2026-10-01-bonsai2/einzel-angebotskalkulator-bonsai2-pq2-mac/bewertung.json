@@ -1,0 +1,18 @@
+{
+ "datei": "ergebnisse/2026-10-01-bonsai2/einzel-angebotskalkulator-bonsai2-pq2-mac/kalkulator.html",
+ "punkte": 3,
+ "max": 5,
+ "k1_geruest_positionen": true,
+ "k2_startsummen": {
+  "netto_5000": false,
+  "mwst_950": false,
+  "brutto_5950": false
+ },
+ "k2_ok": false,
+ "k3_nach_aenderung": {
+  "gefunden": false
+ },
+ "k3_ok": false,
+ "k4_mobil": true,
+ "k5_selbststaendig": true
+}

@@ -1,0 +1,9 @@
+The user is asking for a single-file HTML calculator. German, responsive, no external resources. Create it carefully.
+
+Columns: Beschreibung, Menge, Einzelpreis, Gesamt. Prefilled with 3 positions. Totals: Zwischensumme netto, MwSt 19%, Gesamtbetrag brutto. Editable Mengen/Einzelpreise, immediate recalculation. "Position hinzufügen" button adds an empty row.
+
+Use toLocaleString('de-DE') for formatting. Quantity should be numeric (allow decimals too? keep it simple with number input, step 1, min 0, or allow any). Price number input, step 0.01. Gesamt is auto-computed, not editable.
+
+Responsive: table in a horizontal-scroll container on small screens, or a card layout. Make the table inside a div with overflow-x:auto.
+
+Write clean CSS. German text: "Werkstatt Eiche & Sohn — Angebotskalkulator".
