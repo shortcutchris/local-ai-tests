@@ -1,0 +1,37 @@
+WEBVTT
+
+00:00:00.450 --> 00:00:04.507
+Kann Qwen4-35B unser Arbeitspferd Qwen3.8 lokal ablösen?
+
+00:00:04.507 --> 00:00:07.695
+Die echten Live-Beispiele direkt im Browser.
+
+00:00:08.095 --> 00:00:12.394
+Aufgabe 1: Eine 3D-Windkraft-Gondel in 86 Sekunden.
+
+00:00:12.394 --> 00:00:18.126
+Per Klick öffnet sich die Schnittansicht mit Getriebe und Generator.
+
+00:00:18.576 --> 00:00:23.329
+Aufgabe 2: Aus einer Handskizze baut Vision in 87 Sekunden
+
+00:00:23.329 --> 00:00:26.935
+ein fertiges Auftragsboard mit Live-Filtern.
+
+00:00:27.385 --> 00:00:33.028
+Aufgabe 3: Der Angebotskalkulator in 41 Sekunden.
+
+00:00:33.028 --> 00:00:38.902
+Stühle live von 6 auf 8 → sofort 6.866,30 € brutto.
+
+00:00:39.352 --> 00:00:44.795
+Wendepunkt bei 62.000 Tokens Kontext auf 24 GB VRAM:
+
+00:00:44.795 --> 00:00:52.123
+Qwen3.8 fällt auf 16,5 tok/s — Qwen4 hält 57,8 tok/s (3,5× schneller).
+
+00:00:52.573 --> 00:00:53.991
+24 von 24 Punkten.
+
+00:00:53.991 --> 00:00:58.796
+Alle Live-Demos & der Quellcode liegen frei auf GitHub Pages.

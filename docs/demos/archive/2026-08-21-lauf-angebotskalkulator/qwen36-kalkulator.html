@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Angebot – Werkstatt Eiche &amp; Sohn</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: #f4f1ec;
+      color: #3b2f20;
+      line-height: 1.5;
+      padding: 1.5rem;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      background: #fffdf9;
+      border: 1px solid #d6cfc4;
+      border-radius: 8px;
+      box-shadow: 0 2px 12px rgba(59, 47, 32, 0.08);
+      padding: 2rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 2px solid #8b6f47;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      color: #5a3e1b;
+      margin-bottom: 0.25rem;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      color: #7a6a55;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1.5rem;
+    }
+
+    thead th {
+      background: #5a3e1b;
+      color: #fff;
+      padding: 0.65rem 0.75rem;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.9rem;
+      letter-spacing: 0.02em;
+    }
+
+    thead th:nth-child(2),
+    thead th:nth-child(3),
+    thead th:nth-child(4) {
+      text-align: right;
+    }
+
+    tbody td {
+      padding: 0.5rem 0.75rem;
+      border-bottom: 1px solid #e8e0d4;
+      vertical-align: middle;
+    }
+
+    tbody tr:hover {
+      background: #faf6f0;
+    }
+
+    tbody td input {
+      width: 100%;
+      padding: 0.4rem 0.5rem;
+      border: 1px solid #d6cfc4;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      color: #3b2f20;
+      background: #fffdf9;
+      transition: border-color 0.2s;
+    }
+
+    tbody td input:focus {
+      outline: none;
+      border-color: #8b6f47;
+      box-shadow: 0 0 0 2px rgba(139, 111, 71, 0.15);
+    }
+
+    tbody td input[type="number"] {
+      text-align: right;
+    }
+
+    .sp-beschreibung {
+      min-width: 220px;
+    }
+
+    .sp-menge {
+      width: 90px;
+    }
+
+    .sp-einzelpreis {
+      width: 140px;
+    }
+
+    .sp-gesamt {
+      width: 140px;
+      text-align: right;
+      font-weight: 600;
+      color: #5a3e1b;
+    }
+
+    .btn-zeile {
+      margin-bottom: 1.5rem;
+    }
+
+    .btn-zeile button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.55rem 1.2rem;
+      background: #5a3e1b;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-zeile button:hover {
+      background: #7a5a2e;
+    }
+
+    .btn-zeile button .icon {
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+
+    .totals {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.4rem;
+      padding: 1rem 0;
+      border-top: 2px solid #8b6f47;
+    }
+
+    .totals-row {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      width: 100%;
+      max-width: 360px;
+      padding: 0.35rem 0;
+    }
+
+    .totals-row .label {
+      font-size: 0.95rem;
+      color: #5a3e1b;
+      margin-right: 1rem;
+    }
+
+    .totals-row .value {
+      font-size: 0.95rem;
+      color: #3b2f20;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .totals-row.brutto {
+      border-top: 1px solid #d6cfc4;
+      padding-top: 0.6rem;
+      margin-top: 0.3rem;
+    }
+
+    .totals-row.brutto .label {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #3b2f20;
+    }
+
+    .totals-row.brutto .value {
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: #3b2f20;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid #e8e0d4;
+      font-size: 0.8rem;
+      color: #9a8b75;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 0.75rem;
+      }
+
+      .container {
+        padding: 1rem;
+      }
+
+      header h1 {
+        font-size: 1.3rem;
+      }
+
+      thead th,
+      tbody td {
+        padding: 0.4rem 0.35rem;
+        font-size: 0.85rem;
+      }
+
+      .sp-beschreibung {
+        min-width: 140px;
+      }
+
+      .sp-menge {
+        width: 65px;
+      }
+
+      .sp-einzelpreis {
+        width: 110px;
+      }
+
+      .sp-gesamt {
+        width: 110px;
+      }
+
+      .totals-row {
+        flex-direction: row;
+        justify-content: space-between;
+      }
+
+      .totals-row .label {
+        margin-right: 0;
+        flex: 1;
+      }
+
+      .totals-row .value {
+        text-align: right;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Werkstatt Eiche &amp; Sohn</h1>
+      <p>Angebot – Kalkulation</p>
+    </header>
+
+    <table id="kalkulator">
+      <thead>
+        <tr>
+          <th class="sp-beschreibung">Beschreibung</th>
+          <th class="sp-menge">Menge</th>
+          <th class="sp-einzelpreis">Einzelpreis (€)</th>
+          <th class="sp-gesamt">Gesamt (€)</th>
+        </tr>
+      </thead>
+      <tbody id="positionen">
+        <tr data-id="1">
+          <td class="sp-beschreibung"><input type="text" value="Esstisch Eiche massiv"></td>
+          <td class="sp-menge"><input type="number" value="1" min="0" step="1"></td>
+          <td class="sp-einzelpreis"><input type="number" value="2450" min="0" step="0.01"></td>
+          <td class="sp-gesamt">2.450,00 €</td>
+        </tr>
+        <tr data-id="2">
+          <td class="sp-beschreibung"><input type="text" value="Stuhl Modell Land"></td>
+          <td class="sp-menge"><input type="number" value="6" min="0" step="1"></td>
+          <td class="sp-einzelpreis"><input type="number" value="385" min="0" step="0.01"></td>
+          <td class="sp-gesamt">2.310,00 €</td>
+        </tr>
+        <tr data-id="3">
+          <td class="sp-beschreibung"><input type="text" value="Lieferung und Montage"></td>
+          <td class="sp-menge"><input type="number" value="1" min="0" step="1"></td>
+          <td class="sp-einzelpreis"><input type="number" value="240" min="0" step="0.01"></td>
+          <td class="sp-gesamt">240,00 €</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="btn-zeile">
+      <button id="btn-hinzufuegen"><span class="icon">+</span> Position hinzufügen</button>
+    </div>
+
+    <div class="totals">
+      <div class="totals-row">
+        <span class="label">Zwischensumme netto:</span>
+        <span class="value" id="netto">5.000,00 €</span>
+      </div>
+      <div class="totals-row">
+        <span class="label">Mehrwertsteuer (19 %):</span>
+        <span class="value" id="mwst">950,00 €</span>
+      </div>
+      <div class="totals-row brutto">
+        <span class="label">Gesamtbetrag brutto:</span>
+        <span class="value" id="brutto">5.950,00 €</span>
+      </div>
+    </div>
+
+    <footer>
+      <p>Alle Preise in Euro inkl. gesetzlicher MwSt.</p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var tbody = document.getElementById("positionen");
+      var nettoEl = document.getElementById("netto");
+      var mwstEl = document.getElementById("mwst");
+      var bruttoEl = document.getElementById("brutto");
+      var nextId = 4;
+
+      function formatEuro(amount) {
+        var abs = Math.abs(amount);
+        var rounded = Math.round(abs * 100) / 100;
+        var parts = rounded.toFixed(2).split(".");
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        return (amount < 0 ? "-" : "") + parts[0] + "," + parts[1] + " €";
+      }
+
+      function recalc() {
+        var rows = tbody.querySelectorAll("tr");
+        var netto = 0;
+
+        for (var i = 0; i < rows.length; i++) {
+          var inputs = rows[i].querySelectorAll("input");
+          var menge = parseFloat(inputs[1].value) || 0;
+          var einzelpreis = parseFloat(inputs[2].value) || 0;
+          var gesamt = menge * einzelpreis;
+          rows[i].querySelector(".sp-gesamt").textContent = formatEuro(gesamt);
+          netto += gesamt;
+        }
+
+        var mwst = netto * 0.19;
+        var brutto = netto + mwst;
+
+        nettoEl.textContent = formatEuro(netto);
+        mwstEl.textContent = formatEuro(mwst);
+        bruttoEl.textContent = formatEuro(brutto);
+      }
+
+      function addRow() {
+        var tr = document.createElement("tr");
+        tr.setAttribute("data-id", nextId++);
+        tr.innerHTML =
+          '<td class="sp-beschreibung"><input type="text" value=""></td>' +
+          '<td class="sp-menge"><input type="number" value="1" min="0" step="1"></td>' +
+          '<td class="sp-einzelpreis"><input type="number" value="0" min="0" step="0.01"></td>' +
+          '<td class="sp-gesamt">0,00 €</td>';
+        tbody.appendChild(tr);
+
+        var inputs = tr.querySelectorAll("input");
+        inputs[0].addEventListener("input", recalc);
+        inputs[1].addEventListener("input", recalc);
+        inputs[2].addEventListener("input", recalc);
+
+        recalc();
+      }
+
+      var btn = document.getElementById("btn-hinzufuegen");
+      btn.addEventListener("click", addRow);
+
+      var origInputs = tbody.querySelectorAll("input");
+      for (var i = 0; i < origInputs.length; i++) {
+        origInputs[i].addEventListener("input", recalc);
+      }
+
+      recalc();
+    })();
+  </script>
+</body>
+</html>

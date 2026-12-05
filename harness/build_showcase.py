@@ -36,12 +36,95 @@ def fmt_de(val, decimals=1):
     return f"{val:,.{decimals}f}".replace(",", "_").replace(".", ",").replace("_", ".")
 
 
+VIDEO_WORK = REPO / "_video_work" / "2026-12-05-qwen4-showdown"
+
+ARCHIVED_RUNS = [
+    {
+        "id": "2026-10-01-bonsai2",
+        "date": "2026-10-01",
+        "date_de": "01.10.2026",
+        "title": "Bonsai2 1-Bit (PQ2) vs. Qwen3.8 (Q4)",
+        "subtitle": "3× Wiederholungslauf Angebotskalkulator auf Mac Studio (llama-server)",
+        "hardware": "Mac Studio · 64 GB M1 Ultra",
+        "models": ["Bonsai2 PQ2 (1-Bit)", "Qwen3.8 Q4"],
+        "badge": "1-Bit vs. Q4",
+        "summary": "Prüft Konstanz über 3 Einzelläufe: Qwen3.8 Q4 schafft 3× 5/5, Bonsai2 1-Bit schafft 2× 5/5 und 1× 3/5 (Rechenfehler im 1. Lauf).",
+        "demos": [
+            {"label": "Bonsai2 PQ2 · Lauf 2", "model": "Bonsai2 PQ2", "task": "Angebotskalkulator", "score": "5/5", "src": "ergebnisse/2026-10-01-bonsai2/einzel-angebotskalkulator-bonsai2-pq2-mac-2/kalkulator.html", "dst": "demos/archive/2026-10-01-bonsai2/bonsai2-lauf-2.html"},
+            {"label": "Bonsai2 PQ2 · Lauf 3", "model": "Bonsai2 PQ2", "task": "Angebotskalkulator", "score": "5/5", "src": "ergebnisse/2026-10-01-bonsai2/einzel-angebotskalkulator-bonsai2-pq2-mac-3/kalkulator.html", "dst": "demos/archive/2026-10-01-bonsai2/bonsai2-lauf-3.html"},
+            {"label": "Bonsai2 PQ2 · Lauf 1 (Patzer)", "model": "Bonsai2 PQ2", "task": "Angebotskalkulator", "score": "3/5", "src": "ergebnisse/2026-10-01-bonsai2/einzel-angebotskalkulator-bonsai2-pq2-mac/kalkulator.html", "dst": "demos/archive/2026-10-01-bonsai2/bonsai2-lauf-1.html"},
+            {"label": "Qwen3.8 Q4 · Lauf 1", "model": "Qwen3.8 Q4", "task": "Angebotskalkulator", "score": "5/5", "src": "ergebnisse/2026-10-01-bonsai2/einzel-angebotskalkulator-qwen38-q4-llamaserver-mac-1/kalkulator.html", "dst": "demos/archive/2026-10-01-bonsai2/qwen38-lauf-1.html"},
+            {"label": "Qwen3.8 Q4 · Lauf 2", "model": "Qwen3.8 Q4", "task": "Angebotskalkulator", "score": "5/5", "src": "ergebnisse/2026-10-01-bonsai2/einzel-angebotskalkulator-qwen38-q4-llamaserver-mac-2/kalkulator.html", "dst": "demos/archive/2026-10-01-bonsai2/qwen38-lauf-2.html"},
+            {"label": "Qwen3.8 Q4 · Lauf 3", "model": "Qwen3.8 Q4", "task": "Angebotskalkulator", "score": "5/5", "src": "ergebnisse/2026-10-01-bonsai2/einzel-angebotskalkulator-qwen38-q4-llamaserver-mac-3/kalkulator.html", "dst": "demos/archive/2026-10-01-bonsai2/qwen38-lauf-3.html"},
+        ],
+    },
+    {
+        "id": "2026-08-21-lauf-angebotskalkulator",
+        "date": "2026-08-21",
+        "date_de": "21.08.2026",
+        "title": "Ausgabe 02 · Angebotskalkulator (3 Modelle)",
+        "subtitle": "Gemma 3.1 vs. Qwen3.6-35B-A3B vs. Qwen3.8-27B · Live-Rechenlogik",
+        "hardware": "MacBook Pro M4 Max · 128 GB (LM Studio)",
+        "models": ["Gemma 3.1", "Qwen3.6-35B-A3B", "Qwen3.8-27B"],
+        "badge": "Ausgabe 02",
+        "summary": "Alle drei Modelle erzeugen einen funktionierenden Angebotskalkulator für Werkstatt Eiche & Sohn (je 5/5 Punkte) — spannend im direkten Design- und Code-Vergleich.",
+        "demos": [
+            {"label": "Gemma 3.1 · Kalkulator", "model": "Gemma 3.1", "task": "Angebotskalkulator", "score": "5/5", "src": "ergebnisse/2026-08-21-lauf-angebotskalkulator/run-angebotskalkulator-gemma31/kalkulator.html", "dst": "demos/archive/2026-08-21-lauf-angebotskalkulator/gemma31-kalkulator.html"},
+            {"label": "Qwen3.6-35B-A3B · Kalkulator", "model": "Qwen3.6-35B-A3B", "task": "Angebotskalkulator", "score": "5/5", "src": "ergebnisse/2026-08-21-lauf-angebotskalkulator/run-angebotskalkulator-qwen36/kalkulator.html", "dst": "demos/archive/2026-08-21-lauf-angebotskalkulator/qwen36-kalkulator.html"},
+            {"label": "Qwen3.8-27B · Kalkulator", "model": "Qwen3.8-27B", "task": "Angebotskalkulator", "score": "5/5", "src": "ergebnisse/2026-08-21-lauf-angebotskalkulator/run-angebotskalkulator-qwen38/kalkulator.html", "dst": "demos/archive/2026-08-21-lauf-angebotskalkulator/qwen38-kalkulator.html"},
+        ],
+    },
+    {
+        "id": "2026-08-20-ausgabe-02",
+        "date": "2026-08-20",
+        "date_de": "20.08.2026",
+        "title": "Ausgabe 02 · Monats-Geschäftsinfo August 2026",
+        "subtitle": "Gemma 3.1 vs. Qwen3.6-35B-A3B vs. Qwen3.8-27B · Kennzahlen-HTML",
+        "hardware": "MacBook Pro M4 Max · 128 GB (LM Studio)",
+        "models": ["Gemma 3.1", "Qwen3.6-35B-A3B", "Qwen3.8-27B"],
+        "badge": "Ausgabe 02",
+        "summary": "Erster öffentlicher Local-AI-Praxistest: Qwen3.8-27B holt 5/5 (in 16,5 min), Qwen3.6-35B-A3B und Gemma 3.1 holen je 4/5.",
+        "demos": [
+            {"label": "Qwen3.8-27B · Geschäftsinfo", "model": "Qwen3.8-27B", "task": "Geschäftsinfo", "score": "5/5", "src": "ergebnisse/2026-08-20-ausgabe-02/bericht-qwen38.html", "dst": "demos/archive/2026-08-20-ausgabe-02/qwen38-bericht.html"},
+            {"label": "Qwen3.6-35B-A3B · Geschäftsinfo", "model": "Qwen3.6-35B-A3B", "task": "Geschäftsinfo", "score": "4/5", "src": "ergebnisse/2026-08-20-ausgabe-02/bericht-qwen36.html", "dst": "demos/archive/2026-08-20-ausgabe-02/qwen36-bericht.html"},
+            {"label": "Gemma 3.1 · Geschäftsinfo", "model": "Gemma 3.1", "task": "Geschäftsinfo", "score": "4/5", "src": "ergebnisse/2026-08-20-ausgabe-02/bericht-gemma31.html", "dst": "demos/archive/2026-08-20-ausgabe-02/gemma31-bericht.html"},
+        ],
+    },
+]
+
+
 def copy_assets():
+    saved_media = None
+    media_dir = DOCS / "media"
+    if media_dir.exists() and not (VIDEO_WORK / "showdown-qwen4-16x9.mp4").exists():
+        saved_media = REPO / "_tmp_saved_media"
+        if saved_media.exists():
+            shutil.rmtree(saved_media)
+        shutil.copytree(media_dir, saved_media)
+
     if DOCS.exists():
         shutil.rmtree(DOCS)
     (DOCS / "demos").mkdir(parents=True, exist_ok=True)
     (DOCS / "assets").mkdir(parents=True, exist_ok=True)
+    (DOCS / "media").mkdir(parents=True, exist_ok=True)
     (DOCS / ".nojekyll").write_text("", encoding="utf-8")
+
+    if saved_media and saved_media.exists():
+        shutil.rmtree(DOCS / "media")
+        shutil.move(str(saved_media), str(DOCS / "media"))
+
+    for fname in ["showdown-qwen4-16x9.mp4", "poster-16x9.jpg", "showdown-qwen4.vtt"]:
+        src_f = VIDEO_WORK / fname
+        if src_f.exists():
+            shutil.copy2(src_f, DOCS / "media" / fname)
+
+    for run in ARCHIVED_RUNS:
+        for d in run["demos"]:
+            sf = REPO / d["src"]
+            if sf.exists():
+                df = DOCS / d["dst"]
+                df.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(sf, df)
 
     # Copy original sketch
     shutil.copy2(REPO / "aufgaben" / "skizze-zu-app" / "skizze-werkstatt.png", DOCS / "assets" / "skizze-werkstatt.png")
@@ -201,6 +284,71 @@ def build():
             "pdf_answer": pdf_answers.get(lbl, ""),
         })
 
+    # Build canonical runs.json catalog covering ALL 4 test runs (28 live interactive HTML demos!)
+    qwen4_demos_list = []
+    q4_task_files = [
+        ("3d-windkraft-gondel", "3D-Windkraft-Gondel", "windkraft.html"),
+        ("skizze-zu-app", "Skizze → Auftragsboard", "board.html"),
+        ("angebotskalkulator", "Angebotskalkulator", "kalkulator.html"),
+        ("geschaeftsinfo", "Geschäftsinfo", "bericht.html"),
+    ]
+    for m in demo_meta:
+        for tkey, tlabel, fname in q4_task_files:
+            qwen4_demos_list.append({
+                "label": f"{m['title']} · {tlabel}",
+                "model": m["title"],
+                "task": tlabel,
+                "score": m["scores"][tkey],
+                "time": m["times"][tkey],
+                "tps": m["tps"][tkey],
+                "url": f"demos/{m['id']}/{fname}",
+            })
+
+    runs_catalog = [
+        {
+            "id": "2026-12-05-qwen4-vs-qwen38",
+            "date": "2026-12-05",
+            "date_de": "05.12.2026",
+            "title": "Qwen4-35B-A3B vs. Qwen3.8-27B (4-Wege-Showdown)",
+            "subtitle": "5 Praxis-Aufgaben + 62k-Kontext-Kliff auf 24 GB VRAM & 64 GB Apple Silicon",
+            "hardware": "Hetzner GEX45 (24 GB VRAM) & Mac Studio M1 Ultra (64 GB)",
+            "models": ["Qwen4-35B-A3B (MoE)", "Qwen3.8-27B (Dicht)"],
+            "badge": "Aktuell · mit Demo-Film",
+            "video": {
+                "mp4": "media/showdown-qwen4-16x9.mp4",
+                "poster": "media/poster-16x9.jpg",
+                "vtt": "media/showdown-qwen4.vtt",
+                "duration_s": 59.8,
+            },
+            "summary": "Qwen4-35B-A3B holt 24/24 Punkte auf beiden Maschinen, bleibt bei 62k Kontext auf 24 GB VRAM 3,5× schneller (57,8 vs. 16,5 tok/s) und halbiert die Laufzeit auf dem Mac Studio (373 s vs. 752 s).",
+            "demos": qwen4_demos_list,
+        }
+    ]
+    for ar in ARCHIVED_RUNS:
+        runs_catalog.append({
+            "id": ar["id"],
+            "date": ar["date"],
+            "date_de": ar["date_de"],
+            "title": ar["title"],
+            "subtitle": ar["subtitle"],
+            "hardware": ar["hardware"],
+            "models": ar["models"],
+            "badge": ar["badge"],
+            "summary": ar["summary"],
+            "demos": [
+                {
+                    "label": d["label"],
+                    "model": d["model"],
+                    "task": d["task"],
+                    "score": d["score"],
+                    "url": d["dst"],
+                }
+                for d in ar["demos"]
+            ],
+        })
+    (DOCS / "runs.json").write_text(json.dumps({"updated_at": "2026-12-05", "runs": runs_catalog}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    total_live_demos = sum(len(r["demos"]) for r in runs_catalog)
+
     switcher_btns_3d = "\n".join(
         f'<button type="button" class="chip{" active" if i == 0 else ""}" data-group="3d" data-model="{m["id"]}">{html.escape(m["title"])}</button>'
         for i, m in enumerate(demo_meta)
@@ -305,13 +453,13 @@ h3 {{ margin: 0 0 8px; font-size: 16px; }}
 
 /* Zero-Layout-Shift Tab Bar */
 .tabs {{
-  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: 20px;
   padding: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
 }}
 .tab-btn {{
   appearance: none; border: 1px solid transparent; background: transparent; color: var(--muted);
-  font-family: var(--font); font-size: 14px; font-weight: 600; padding: 9px 14px; border-radius: 8px;
-  cursor: pointer; white-space: nowrap; min-width: 148px; text-align: center;
+  font-family: var(--font); font-size: 13px; font-weight: 600; padding: 9px 8px; border-radius: 8px;
+  cursor: pointer; white-space: nowrap; text-align: center; overflow: hidden; text-overflow: ellipsis;
   transition: background .15s, color .15s, border-color .15s;
 }}
 .tab-btn:hover {{ color: var(--text); background: rgba(255,255,255,.04); }}
@@ -388,10 +536,57 @@ pre.code {{
   color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
 }}
 
+.video-card {{
+  background: linear-gradient(155deg, #13131A 0%, #17141F 100%);
+  border: 1px solid rgba(230,57,70,.42); border-radius: 14px;
+  padding: 20px 22px; margin-bottom: 18px;
+}}
+.video-head {{
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px;
+  margin-bottom: 12px;
+}}
+.video-shell {{
+  position: relative; width: 100%; aspect-ratio: 16 / 9; background: #07070A;
+  border-radius: 10px; overflow: hidden; border: 1px solid var(--border);
+}}
+.video-shell video {{ width: 100%; height: 100%; display: block; object-fit: contain; background: #07070A; }}
+.chapters {{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }}
+.chap-btn {{
+  appearance: none; border: 1px solid var(--border); background: var(--surface-2); color: #D4D4DF;
+  font-family: var(--mono); font-size: 12px; font-weight: 600; padding: 7px 11px; border-radius: 8px;
+  cursor: pointer; white-space: nowrap; min-width: 144px; text-align: center;
+  transition: border-color .15s, background .15s, color .15s;
+}}
+.chap-btn:hover {{ border-color: var(--accent); color: #fff; background: rgba(230,57,70,.14); }}
+.gallery-filters {{ display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }}
+.gal-filter {{
+  appearance: none; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+  font-family: var(--mono); font-size: 12px; font-weight: 600; padding: 8px 13px; border-radius: 8px;
+  cursor: pointer; white-space: nowrap; min-width: 168px; text-align: center;
+}}
+.gal-filter:hover {{ color: var(--text); border-color: #464660; }}
+.gal-filter.active {{ background: var(--accent); color: #fff; border-color: var(--accent); }}
+.run-card {{
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+  padding: 16px 18px; margin-bottom: 14px;
+}}
+.run-head {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }}
+.run-demos {{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }}
+.gal-demo-btn {{
+  appearance: none; border: 1px solid var(--border); background: #101018; color: #E2E2EC;
+  font-family: var(--font); font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 8px;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 8px; text-align: left;
+  transition: border-color .15s, background .15s;
+}}
+.gal-demo-btn:hover {{ border-color: var(--accent); background: rgba(230,57,70,.12); }}
+.gal-demo-btn.active {{ border-color: var(--accent); background: var(--accent); color: #fff; }}
+.gal-demo-btn .sc {{ font-family: var(--mono); font-size: 11px; opacity: .88; }}
+
 @media (max-width: 900px) {{
   .kpi-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
   .grid-2, .grid-3 {{ grid-template-columns: 1fr; }}
-  .tab-btn {{ min-width: 0; flex: 1 1 46%; font-size: 13px; }}
+  .tabs {{ display: flex; flex-wrap: wrap; }}
+  .tab-btn {{ min-width: 0; flex: 1 1 46%; font-size: 13px; padding: 9px 10px; }}
   .chip {{ min-width: 0; flex: 1 1 46%; }}
   .demo-frame {{ height: 500px; }}
 }}
@@ -445,16 +640,42 @@ pre.code {{
   </section>
 
   <nav class="tabs" role="tablist" aria-label="Benchmark-Bereiche">
-    <button type="button" class="tab-btn active" data-tab="overview">1. Überblick &amp; Speed</button>
+    <button type="button" class="tab-btn active" data-tab="overview">1. Video &amp; Überblick</button>
     <button type="button" class="tab-btn" data-tab="demo3d">2. 3D-Duell (Live)</button>
     <button type="button" class="tab-btn" data-tab="skizze">3. Skizze → App</button>
     <button type="button" class="tab-btn" data-tab="klassiker">4. Kalkulator &amp; Bericht</button>
     <button type="button" class="tab-btn" data-tab="vision">5. PDF-Vision &amp; 262k</button>
     <button type="button" class="tab-btn" data-tab="limits">6. Grenzen &amp; Nachbau</button>
+    <button type="button" class="tab-btn" data-tab="galerie">7. Alle Tests ({len(runs_catalog)})</button>
   </nav>
 
   <!-- TAB 1: OVERVIEW -->
   <section id="tab-overview" class="panel active">
+    <div class="video-card">
+      <div class="video-head">
+        <div>
+          <div class="eyebrow" style="margin-bottom:4px">Demo-Film · 60 Sekunden · Echte Browser-Aufnahmen</div>
+          <h2 style="margin:0">Qwen4-35B-A3B vs. Qwen3.8-27B live in Aktion</h2>
+        </div>
+        <span class="mono muted" style="font-size:12.5px">1920×1080 · DE-Vertonung &amp; Untertitel (.vtt)</span>
+      </div>
+      <div class="video-shell">
+        <video id="showcase-video" controls preload="metadata" playsinline poster="media/poster-16x9.jpg">
+          <source src="media/showdown-qwen4-16x9.mp4" type="video/mp4">
+          <track kind="subtitles" srclang="de" label="Deutsch" src="media/showdown-qwen4.vtt">
+          Dein Browser unterstützt das HTML5-Video-Element nicht. <a href="media/showdown-qwen4-16x9.mp4">MP4 direkt herunterladen</a>.
+        </video>
+      </div>
+      <div class="chapters" aria-label="Videokapitel direkt anspringen">
+        <button type="button" class="chap-btn" data-seek="0">0:00 Setup</button>
+        <button type="button" class="chap-btn" data-seek="8.1">0:08 3D-Windkraft</button>
+        <button type="button" class="chap-btn" data-seek="18.6">0:18 Skizze → App</button>
+        <button type="button" class="chap-btn" data-seek="27.4">0:27 Kalkulator live</button>
+        <button type="button" class="chap-btn" data-seek="39.4">0:39 62k-Kliff</button>
+        <button type="button" class="chap-btn" data-seek="52.6">0:52 Fazit &amp; Code</button>
+      </div>
+    </div>
+
     <div class="card">
       <h2>Das 4-Wege-Duell auf einen Blick</h2>
       <p class="muted">Identische Prompts, identisches Ollama 0.40.21, <code>temperature: 0</code>, <code>think: "medium"</code> auf allen 5 Aufgaben (Durchsatz-Basis &amp; Kontextmessung bei <code>think: false</code>).</p>
@@ -729,6 +950,28 @@ python3 harness/eval_showdown.py ./ergebnisse/mein-lauf qwen4</pre>
     </div>
   </section>
 
+  <!-- TAB 7: ALLE TESTS & BEISPIEL-GALERIE -->
+  <section id="tab-galerie" class="panel">
+    <div class="card">
+      <div class="eyebrow">Wachsende Beispiel-Galerie · {len(runs_catalog)} Modell-Tests · {total_live_demos} interaktive Live-Demos</div>
+      <h2>Alle getesteten Modelle &amp; gebauten Beispiele direkt ausprobieren</h2>
+      <p class="muted">
+        Jeder lokale Modell-Test aus dem Newsletter „Local AI — KI, die das Haus nicht verlässt“ landet mit allen gebauten
+        Web- und 3D-Beispielen hier in der offenen Galerie (<code>runs.json</code>). Klicke auf ein beliebiges Beispiel, um es direkt unten im Browser zu testen.
+      </p>
+      <div class="gallery-filters" id="gal-filters"></div>
+      <div id="gal-runs"></div>
+    </div>
+
+    <div class="card">
+      <div class="demo-bar">
+        <span id="meta-gal" class="mono">Beispiel wählen …</span>
+        <a id="open-gal" href="demos/gex45-qwen4/windkraft.html" target="_blank" rel="noopener">Im neuen Tab öffnen ↗</a>
+      </div>
+      <iframe id="frame-gal" class="demo-frame tall" title="Live-Vorschau Beispiel-Galerie" loading="lazy"></iframe>
+    </div>
+  </section>
+
   <footer class="footer">
     <span>Christian Hubmann · LinkedIn-Newsletter „Local AI — KI, die das Haus nicht verlässt“</span>
     <span>Quellcode, Prompts &amp; Roh-Logs (MIT): <a href="https://github.com/shortcutchris/local-ai-tests" target="_blank" rel="noopener">shortcutchris/local-ai-tests</a></span>
@@ -739,15 +982,7 @@ python3 harness/eval_showdown.py ./ergebnisse/mein-lauf qwen4</pre>
 const DEMOS = {json.dumps(demo_meta, ensure_ascii=False)};
 const byId = Object.fromEntries(DEMOS.map(d => [d.id, d]));
 
-document.querySelectorAll('.tab-btn').forEach(btn => {{
-  btn.addEventListener('click', () => {{
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
-    const p = document.getElementById('tab-' + btn.dataset.tab);
-    if (p) p.classList.add('active');
-  }});
-}});
+
 
 const GROUP_CFG = {{
   '3d': {{ file: 'windkraft.html', task: '3d-windkraft-gondel', frame: 'frame-3d', meta: 'meta-3d', open: 'open-3d' }},
@@ -774,8 +1009,112 @@ document.querySelectorAll('.chip').forEach(c => {{
   c.addEventListener('click', () => selectDemo(c.dataset.group, c.dataset.model));
 }});
 
+const RUNS_CATALOG = {json.dumps(runs_catalog, ensure_ascii=False)};
+
+function activateTab(tabId) {{
+  const btn = document.querySelector('.tab-btn[data-tab="' + tabId + '"]');
+  const panel = document.getElementById('tab-' + tabId);
+  if (!btn || !panel) return;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  panel.classList.add('active');
+}}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {{
+  btn.addEventListener('click', () => {{
+    activateTab(btn.dataset.tab);
+    history.replaceState(null, '', '#' + btn.dataset.tab);
+  }});
+}});
+
+if (location.hash) {{
+  const h = location.hash.slice(1);
+  if (document.getElementById('tab-' + h)) activateTab(h);
+}}
+
+document.querySelectorAll('.chap-btn').forEach(btn => {{
+  btn.addEventListener('click', () => {{
+    const v = document.getElementById('showcase-video');
+    if (!v) return;
+    v.currentTime = parseFloat(btn.dataset.seek || '0');
+    v.play().catch(() => {{}});
+  }});
+}});
+
+let activeGalRun = 'all';
+let activeGalUrl = '';
+
+function openGalDemo(runTitle, demo) {{
+  activeGalUrl = demo.url;
+  const fr = document.getElementById('frame-gal');
+  const op = document.getElementById('open-gal');
+  const mt = document.getElementById('meta-gal');
+  if (fr) fr.src = demo.url;
+  if (op) op.href = demo.url;
+  if (mt) mt.textContent = runTitle + ' · ' + demo.label + ' · Score ' + demo.score + (demo.time ? ' · ' + demo.time : '');
+  document.querySelectorAll('.gal-demo-btn').forEach(b => {{
+    b.classList.toggle('active', b.dataset.url === demo.url);
+  }});
+}}
+
+function renderGallery() {{
+  const fWrap = document.getElementById('gal-filters');
+  const rWrap = document.getElementById('gal-runs');
+  if (!fWrap || !rWrap) return;
+
+  const filterDefs = [{{ id: 'all', label: 'Alle Läufe (' + RUNS_CATALOG.length + ')' }}].concat(
+    RUNS_CATALOG.map(r => ({{ id: r.id, label: r.date_de + ' (' + r.demos.length + ')' }}))
+  );
+  fWrap.innerHTML = '';
+  filterDefs.forEach(f => {{
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'gal-filter' + (activeGalRun === f.id ? ' active' : '');
+    b.textContent = f.label;
+    b.addEventListener('click', () => {{
+      activeGalRun = f.id;
+      renderGallery();
+    }});
+    fWrap.appendChild(b);
+  }});
+
+  rWrap.innerHTML = '';
+  const visibleRuns = activeGalRun === 'all' ? RUNS_CATALOG : RUNS_CATALOG.filter(r => r.id === activeGalRun);
+  visibleRuns.forEach(run => {{
+    const card = document.createElement('div');
+    card.className = 'run-card';
+    card.innerHTML =
+      '<div class="run-head">' +
+        '<div><span class="badge ' + (run.id.includes('qwen4') ? 'badge-q4' : 'badge-q38') + '">' + run.date_de + ' · ' + run.badge + '</span> ' +
+        '<b style="margin-left:6px">' + run.title + '</b></div>' +
+        '<span class="mono muted" style="font-size:12px">' + run.hardware + '</span>' +
+      '</div>' +
+      '<p class="muted" style="margin:4px 0 0;font-size:13.5px">' + run.summary + '</p>';
+    const btnRow = document.createElement('div');
+    btnRow.className = 'run-demos';
+    run.demos.forEach(demo => {{
+      const db = document.createElement('button');
+      db.type = 'button';
+      db.className = 'gal-demo-btn' + (activeGalUrl === demo.url ? ' active' : '');
+      db.dataset.url = demo.url;
+      db.innerHTML = '<span>' + demo.label + '</span><span class="sc">' + demo.score + '</span>';
+      db.addEventListener('click', () => openGalDemo(run.title, demo));
+      btnRow.appendChild(db);
+    }});
+    card.appendChild(btnRow);
+    rWrap.appendChild(card);
+  }});
+}}
+
 if (DEMOS.length) {{
   ['3d', 'sk', 'ak', 'gi'].forEach(g => selectDemo(g, DEMOS[0].id));
+}}
+if (RUNS_CATALOG.length) {{
+  const firstArchive = RUNS_CATALOG.find(r => r.id !== '2026-12-05-qwen4-vs-qwen38') || RUNS_CATALOG[0];
+  activeGalUrl = firstArchive.demos[0].url;
+  renderGallery();
+  openGalDemo(firstArchive.title, firstArchive.demos[0]);
 }}
 </script>
 </body>

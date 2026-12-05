@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monats-Geschäftsinfo August 2026 – Werkstatt Eiche &amp; Sohn</title>
+<style>
+  :root {
+    --holz: #8b5e3c;
+    --holz-dunkel: #5f4128;
+    --hintergrund: #f3ede4;
+    --karte: #fffdf9;
+    --text: #2b211a;
+    --text-soft: #6d5c4e;
+    --linie: #e2d7c8;
+    --rot: #a4442f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    background: var(--hintergrund);
+    color: var(--text);
+    line-height: 1.55;
+    padding: 24px 16px;
+  }
+  .seite {
+    max-width: 760px;
+    margin: 0 auto;
+    background: var(--karte);
+    border: 1px solid var(--linie);
+    border-top: 8px solid var(--holz);
+    border-radius: 10px;
+    box-shadow: 0 2px 14px rgba(60, 40, 20, 0.12);
+    overflow: hidden;
+  }
+
+  /* Kopfzeile */
+  header { padding: 28px 32px 20px; border-bottom: 1px solid var(--linie); }
+  .firma {
+    font-size: 0.95rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--holz-dunkel);
+    font-weight: 600;
+  }
+  h1 { font-size: clamp(1.5rem, 4vw, 2rem); margin-top: 4px; }
+  .monat { margin-top: 6px; color: var(--text-soft); font-size: 1rem; }
+
+  /* Kennzahlen-Kacheln */
+  .kacheln {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    padding: 22px 32px 6px;
+  }
+  .kachel {
+    background: #faf5ec;
+    border: 1px solid var(--linie);
+    border-left: 4px solid var(--holz);
+    border-radius: 8px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .kachel-titel {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-soft);
+    font-weight: 600;
+  }
+  .kachel-wert { font-size: clamp(1.35rem, 3.4vw, 1.7rem); line-height: 1.2; }
+  .kachel-sub { font-size: 0.85rem; color: var(--text-soft); }
+  .abwaerts { color: var(--rot); font-weight: 600; }
+
+  /* Inhalt */
+  .inhalt { padding: 20px 32px; }
+  h2 {
+    font-size: 1.05rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--holz-dunkel);
+    margin-bottom: 12px;
+  }
+
+  /* Monatstabelle */
+  .tabelle { width: 100%; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  th, td { padding: 9px 12px; text-align: right; border-bottom: 1px solid var(--linie); }
+  thead th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-soft);
+    background: #f7f1e6;
+  }
+  tbody th[scope="row"] { text-align: left; font-weight: 600; }
+  tr.summe td, tr.summe th {
+    border-bottom: none;
+    border-top: 2px solid var(--holz);
+    background: #f7f1e6;
+    font-weight: 700;
+  }
+  .aktuell { color: var(--holz-dunkel); font-weight: 700; }
+  .hinweis { margin-top: 10px; font-size: 0.85rem; color: var(--text-soft); }
+
+  /* Einordnung */
+  p.einordnung + p.einordnung { margin-top: 12px; }
+
+  /* Fußzeile */
+  footer {
+    border-top: 1px solid var(--linie);
+    background: #f7f1e6;
+    padding: 14px 32px;
+    font-size: 0.8rem;
+    color: var(--text-soft);
+    text-align: center;
+  }
+
+  /* Responsiv */
+  @media (max-width: 640px) {
+    body { padding: 12px 8px; }
+    header, .kacheln, .inhalt, footer { padding-left: 18px; padding-right: 18px; }
+    .kacheln { grid-template-columns: 1fr; }
+    th, td { padding: 8px 9px; font-size: 0.88rem; }
+  }
+</style>
+</head>
+<body>
+<div class="seite">
+
+  <header>
+    <p class="firma">Werkstatt Eiche &amp; Sohn · Schreinerei</p>
+    <h1>Monats-Geschäftsinfo</h1>
+    <p class="monat">August 2026</p>
+  </header>
+
+  <section class="kacheln" aria-label="Kennzahlen August 2026">
+    <div class="kachel">
+      <span class="kachel-titel">Umsatz August</span>
+      <strong class="kachel-wert">88.200&nbsp;€</strong>
+      <span class="kachel-sub abwaerts">−3,8&nbsp;% ggü. Juli</span>
+    </div>
+    <div class="kachel">
+      <span class="kachel-titel">Rohertrag August</span>
+      <strong class="kachel-wert">17.800&nbsp;€</strong>
+      <span class="kachel-sub">Umsatz − Material- und Personalkosten</span>
+    </div>
+    <div class="kachel">
+      <span class="kachel-titel">Auftragseingang August</span>
+      <strong class="kachel-wert">14 Aufträge</strong>
+      <span class="kachel-sub">6 Möbel nach Maß · 5 Innenausbau · 3 Restaurierung</span>
+    </div>
+  </section>
+
+  <section class="inhalt" aria-label="Monatsübersicht">
+    <h2>Monatsübersicht</h2>
+    <div class="tabelle">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col"></th>
+            <th scope="col">Juni 2026</th>
+            <th scope="col">Juli 2026</th>
+            <th scope="col">August 2026</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Umsatz (€)</th>
+            <td>84.300</td>
+            <td>91.700</td>
+            <td class="aktuell">88.200</td>
+          </tr>
+          <tr>
+            <th scope="row">Materialkosten (€)</th>
+            <td>–</td>
+            <td>–</td>
+            <td>31.500</td>
+          </tr>
+          <tr>
+            <th scope="row">Personalkosten (€)</th>
+            <td>–</td>
+            <td>–</td>
+            <td>38.900</td>
+          </tr>
+          <tr class="summe">
+            <th scope="row">Quartalsumsatz Juni–August (€)</th>
+            <td colspan="3" class="aktuell">264.200</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="hinweis">Umsatzveränderung August gegenüber Juli: −3,8&nbsp;% · Rohertrag August (88.200&nbsp;€ − 31.500&nbsp;€ − 38.900&nbsp;€): 17.800&nbsp;€</p>
+  </section>
+
+  <section class="inhalt" aria-label="Einordnung">
+    <h2>Einordnung</h2>
+    <p class="einordnung">Der Umsatz im August lag mit 88.200 Euro leicht unter dem Juliwert von 91.700 Euro (−3,8&nbsp;%), übertraf jedoch das Juni-Niveau deutlich. Damit summiert sich der Quartalsumsatz von Juni bis August auf 264.200 Euro – ein solides Ergebnis für die zweite Jahreshälfte.</p>
+    <p class="einordnung">Der Auftragseingang mit 14 Aufträgen – darunter sechs Möbel nach Maß, fünf Innenausbauten und drei Restaurierungen – zeigt eine ausgewogene Nachfrage über alle Sparten. Der Rohertrag von 17.800 Euro liegt damit auf einem stabilen Niveau; die Kostenentwicklung bleibt auch im September weiter im Blick.</p>
+  </section>
+
+  <footer>
+    Werkstatt Eiche &amp; Sohn · Monats-Geschäftsinfo August 2026 · Alle Angaben fiktiv, ohne Gewähr.
+  </footer>
+
+</div>
+</body>
+</html>

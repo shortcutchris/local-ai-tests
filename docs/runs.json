@@ -1,0 +1,305 @@
+{
+  "updated_at": "2026-12-05",
+  "runs": [
+    {
+      "id": "2026-12-05-qwen4-vs-qwen38",
+      "date": "2026-12-05",
+      "date_de": "05.12.2026",
+      "title": "Qwen4-35B-A3B vs. Qwen3.8-27B (4-Wege-Showdown)",
+      "subtitle": "5 Praxis-Aufgaben + 62k-Kontext-Kliff auf 24 GB VRAM & 64 GB Apple Silicon",
+      "hardware": "Hetzner GEX45 (24 GB VRAM) & Mac Studio M1 Ultra (64 GB)",
+      "models": [
+        "Qwen4-35B-A3B (MoE)",
+        "Qwen3.8-27B (Dicht)"
+      ],
+      "badge": "Aktuell · mit Demo-Film",
+      "video": {
+        "mp4": "media/showdown-qwen4-16x9.mp4",
+        "poster": "media/poster-16x9.jpg",
+        "vtt": "media/showdown-qwen4.vtt",
+        "duration_s": 59.8
+      },
+      "summary": "Qwen4-35B-A3B holt 24/24 Punkte auf beiden Maschinen, bleibt bei 62k Kontext auf 24 GB VRAM 3,5× schneller (57,8 vs. 16,5 tok/s) und halbiert die Laufzeit auf dem Mac Studio (373 s vs. 752 s).",
+      "demos": [
+        {
+          "label": "GEX45 · Qwen4-35B-A3B · 3D-Windkraft-Gondel",
+          "model": "GEX45 · Qwen4-35B-A3B",
+          "task": "3D-Windkraft-Gondel",
+          "score": "5/5",
+          "time": "85,9 s",
+          "tps": "72,8 tok/s",
+          "url": "demos/gex45-qwen4/windkraft.html"
+        },
+        {
+          "label": "GEX45 · Qwen4-35B-A3B · Skizze → Auftragsboard",
+          "model": "GEX45 · Qwen4-35B-A3B",
+          "task": "Skizze → Auftragsboard",
+          "score": "5/5",
+          "time": "87,4 s",
+          "tps": "75,0 tok/s",
+          "url": "demos/gex45-qwen4/board.html"
+        },
+        {
+          "label": "GEX45 · Qwen4-35B-A3B · Angebotskalkulator",
+          "model": "GEX45 · Qwen4-35B-A3B",
+          "task": "Angebotskalkulator",
+          "score": "5/5",
+          "time": "40,6 s",
+          "tps": "81,0 tok/s",
+          "url": "demos/gex45-qwen4/kalkulator.html"
+        },
+        {
+          "label": "GEX45 · Qwen4-35B-A3B · Geschäftsinfo",
+          "model": "GEX45 · Qwen4-35B-A3B",
+          "task": "Geschäftsinfo",
+          "score": "5/5",
+          "time": "37,7 s",
+          "tps": "77,9 tok/s",
+          "url": "demos/gex45-qwen4/bericht.html"
+        },
+        {
+          "label": "GEX45 · Qwen3.8-27B · 3D-Windkraft-Gondel",
+          "model": "GEX45 · Qwen3.8-27B",
+          "task": "3D-Windkraft-Gondel",
+          "score": "5/5",
+          "time": "97,0 s",
+          "tps": "59,9 tok/s",
+          "url": "demos/gex45-qwen38/windkraft.html"
+        },
+        {
+          "label": "GEX45 · Qwen3.8-27B · Skizze → Auftragsboard",
+          "model": "GEX45 · Qwen3.8-27B",
+          "task": "Skizze → Auftragsboard",
+          "score": "5/5",
+          "time": "106,5 s",
+          "tps": "62,5 tok/s",
+          "url": "demos/gex45-qwen38/board.html"
+        },
+        {
+          "label": "GEX45 · Qwen3.8-27B · Angebotskalkulator",
+          "model": "GEX45 · Qwen3.8-27B",
+          "task": "Angebotskalkulator",
+          "score": "5/5",
+          "time": "41,4 s",
+          "tps": "68,3 tok/s",
+          "url": "demos/gex45-qwen38/kalkulator.html"
+        },
+        {
+          "label": "GEX45 · Qwen3.8-27B · Geschäftsinfo",
+          "model": "GEX45 · Qwen3.8-27B",
+          "task": "Geschäftsinfo",
+          "score": "5/5",
+          "time": "42,4 s",
+          "tps": "65,9 tok/s",
+          "url": "demos/gex45-qwen38/bericht.html"
+        },
+        {
+          "label": "Mac Studio · Qwen4-35B-A3B · 3D-Windkraft-Gondel",
+          "model": "Mac Studio · Qwen4-35B-A3B",
+          "task": "3D-Windkraft-Gondel",
+          "score": "5/5",
+          "time": "143,4 s",
+          "tps": "57,1 tok/s",
+          "url": "demos/mac-qwen4/windkraft.html"
+        },
+        {
+          "label": "Mac Studio · Qwen4-35B-A3B · Skizze → Auftragsboard",
+          "model": "Mac Studio · Qwen4-35B-A3B",
+          "task": "Skizze → Auftragsboard",
+          "score": "5/5",
+          "time": "89,4 s",
+          "tps": "57,4 tok/s",
+          "url": "demos/mac-qwen4/board.html"
+        },
+        {
+          "label": "Mac Studio · Qwen4-35B-A3B · Angebotskalkulator",
+          "model": "Mac Studio · Qwen4-35B-A3B",
+          "task": "Angebotskalkulator",
+          "score": "5/5",
+          "time": "56,5 s",
+          "tps": "59,6 tok/s",
+          "url": "demos/mac-qwen4/kalkulator.html"
+        },
+        {
+          "label": "Mac Studio · Qwen4-35B-A3B · Geschäftsinfo",
+          "model": "Mac Studio · Qwen4-35B-A3B",
+          "task": "Geschäftsinfo",
+          "score": "5/5",
+          "time": "53,4 s",
+          "tps": "57,1 tok/s",
+          "url": "demos/mac-qwen4/bericht.html"
+        },
+        {
+          "label": "Mac Studio · Qwen3.8-27B · 3D-Windkraft-Gondel",
+          "model": "Mac Studio · Qwen3.8-27B",
+          "task": "3D-Windkraft-Gondel",
+          "score": "3/5",
+          "time": "400,3 s",
+          "tps": "41,1 tok/s",
+          "url": "demos/mac-qwen38/windkraft.html"
+        },
+        {
+          "label": "Mac Studio · Qwen3.8-27B · Skizze → Auftragsboard",
+          "model": "Mac Studio · Qwen3.8-27B",
+          "task": "Skizze → Auftragsboard",
+          "score": "5/5",
+          "time": "128,5 s",
+          "tps": "54,5 tok/s",
+          "url": "demos/mac-qwen38/board.html"
+        },
+        {
+          "label": "Mac Studio · Qwen3.8-27B · Angebotskalkulator",
+          "model": "Mac Studio · Qwen3.8-27B",
+          "task": "Angebotskalkulator",
+          "score": "5/5",
+          "time": "90,0 s",
+          "tps": "55,3 tok/s",
+          "url": "demos/mac-qwen38/kalkulator.html"
+        },
+        {
+          "label": "Mac Studio · Qwen3.8-27B · Geschäftsinfo",
+          "model": "Mac Studio · Qwen3.8-27B",
+          "task": "Geschäftsinfo",
+          "score": "5/5",
+          "time": "76,9 s",
+          "tps": "49,6 tok/s",
+          "url": "demos/mac-qwen38/bericht.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-10-01-bonsai2",
+      "date": "2026-10-01",
+      "date_de": "01.10.2026",
+      "title": "Bonsai2 1-Bit (PQ2) vs. Qwen3.8 (Q4)",
+      "subtitle": "3× Wiederholungslauf Angebotskalkulator auf Mac Studio (llama-server)",
+      "hardware": "Mac Studio · 64 GB M1 Ultra",
+      "models": [
+        "Bonsai2 PQ2 (1-Bit)",
+        "Qwen3.8 Q4"
+      ],
+      "badge": "1-Bit vs. Q4",
+      "summary": "Prüft Konstanz über 3 Einzelläufe: Qwen3.8 Q4 schafft 3× 5/5, Bonsai2 1-Bit schafft 2× 5/5 und 1× 3/5 (Rechenfehler im 1. Lauf).",
+      "demos": [
+        {
+          "label": "Bonsai2 PQ2 · Lauf 2",
+          "model": "Bonsai2 PQ2",
+          "task": "Angebotskalkulator",
+          "score": "5/5",
+          "url": "demos/archive/2026-10-01-bonsai2/bonsai2-lauf-2.html"
+        },
+        {
+          "label": "Bonsai2 PQ2 · Lauf 3",
+          "model": "Bonsai2 PQ2",
+          "task": "Angebotskalkulator",
+          "score": "5/5",
+          "url": "demos/archive/2026-10-01-bonsai2/bonsai2-lauf-3.html"
+        },
+        {
+          "label": "Bonsai2 PQ2 · Lauf 1 (Patzer)",
+          "model": "Bonsai2 PQ2",
+          "task": "Angebotskalkulator",
+          "score": "3/5",
+          "url": "demos/archive/2026-10-01-bonsai2/bonsai2-lauf-1.html"
+        },
+        {
+          "label": "Qwen3.8 Q4 · Lauf 1",
+          "model": "Qwen3.8 Q4",
+          "task": "Angebotskalkulator",
+          "score": "5/5",
+          "url": "demos/archive/2026-10-01-bonsai2/qwen38-lauf-1.html"
+        },
+        {
+          "label": "Qwen3.8 Q4 · Lauf 2",
+          "model": "Qwen3.8 Q4",
+          "task": "Angebotskalkulator",
+          "score": "5/5",
+          "url": "demos/archive/2026-10-01-bonsai2/qwen38-lauf-2.html"
+        },
+        {
+          "label": "Qwen3.8 Q4 · Lauf 3",
+          "model": "Qwen3.8 Q4",
+          "task": "Angebotskalkulator",
+          "score": "5/5",
+          "url": "demos/archive/2026-10-01-bonsai2/qwen38-lauf-3.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-08-21-lauf-angebotskalkulator",
+      "date": "2026-08-21",
+      "date_de": "21.08.2026",
+      "title": "Ausgabe 02 · Angebotskalkulator (3 Modelle)",
+      "subtitle": "Gemma 3.1 vs. Qwen3.6-35B-A3B vs. Qwen3.8-27B · Live-Rechenlogik",
+      "hardware": "MacBook Pro M4 Max · 128 GB (LM Studio)",
+      "models": [
+        "Gemma 3.1",
+        "Qwen3.6-35B-A3B",
+        "Qwen3.8-27B"
+      ],
+      "badge": "Ausgabe 02",
+      "summary": "Alle drei Modelle erzeugen einen funktionierenden Angebotskalkulator für Werkstatt Eiche & Sohn (je 5/5 Punkte) — spannend im direkten Design- und Code-Vergleich.",
+      "demos": [
+        {
+          "label": "Gemma 3.1 · Kalkulator",
+          "model": "Gemma 3.1",
+          "task": "Angebotskalkulator",
+          "score": "5/5",
+          "url": "demos/archive/2026-08-21-lauf-angebotskalkulator/gemma31-kalkulator.html"
+        },
+        {
+          "label": "Qwen3.6-35B-A3B · Kalkulator",
+          "model": "Qwen3.6-35B-A3B",
+          "task": "Angebotskalkulator",
+          "score": "5/5",
+          "url": "demos/archive/2026-08-21-lauf-angebotskalkulator/qwen36-kalkulator.html"
+        },
+        {
+          "label": "Qwen3.8-27B · Kalkulator",
+          "model": "Qwen3.8-27B",
+          "task": "Angebotskalkulator",
+          "score": "5/5",
+          "url": "demos/archive/2026-08-21-lauf-angebotskalkulator/qwen38-kalkulator.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-08-20-ausgabe-02",
+      "date": "2026-08-20",
+      "date_de": "20.08.2026",
+      "title": "Ausgabe 02 · Monats-Geschäftsinfo August 2026",
+      "subtitle": "Gemma 3.1 vs. Qwen3.6-35B-A3B vs. Qwen3.8-27B · Kennzahlen-HTML",
+      "hardware": "MacBook Pro M4 Max · 128 GB (LM Studio)",
+      "models": [
+        "Gemma 3.1",
+        "Qwen3.6-35B-A3B",
+        "Qwen3.8-27B"
+      ],
+      "badge": "Ausgabe 02",
+      "summary": "Erster öffentlicher Local-AI-Praxistest: Qwen3.8-27B holt 5/5 (in 16,5 min), Qwen3.6-35B-A3B und Gemma 3.1 holen je 4/5.",
+      "demos": [
+        {
+          "label": "Qwen3.8-27B · Geschäftsinfo",
+          "model": "Qwen3.8-27B",
+          "task": "Geschäftsinfo",
+          "score": "5/5",
+          "url": "demos/archive/2026-08-20-ausgabe-02/qwen38-bericht.html"
+        },
+        {
+          "label": "Qwen3.6-35B-A3B · Geschäftsinfo",
+          "model": "Qwen3.6-35B-A3B",
+          "task": "Geschäftsinfo",
+          "score": "4/5",
+          "url": "demos/archive/2026-08-20-ausgabe-02/qwen36-bericht.html"
+        },
+        {
+          "label": "Gemma 3.1 · Geschäftsinfo",
+          "model": "Gemma 3.1",
+          "task": "Geschäftsinfo",
+          "score": "4/5",
+          "url": "demos/archive/2026-08-20-ausgabe-02/gemma31-bericht.html"
+        }
+      ]
+    }
+  ]
+}
