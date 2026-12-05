@@ -1,0 +1,15 @@
+{
+  "aufgabe": "3d-windkraft-gondel",
+  "label": "mac-qwen38",
+  "wall_s": 400.27,
+  "total_s": 400.26,
+  "load_s": 0.01,
+  "prompt_tokens": 375,
+  "prompt_tok_s": 253.7,
+  "eval_tokens": 16384,
+  "eval_tok_s": 41.1,
+  "done_reason": "length",
+  "think": "medium",
+  "html_bytes": 11374,
+  "thinking_chars": 42059
+}

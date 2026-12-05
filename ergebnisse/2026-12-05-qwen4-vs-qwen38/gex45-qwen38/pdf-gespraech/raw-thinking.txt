@@ -1,0 +1,13 @@
+Der Nutzer stellt vier Fragen zu einem dreiseitigen Geschäftsbericht, der als PNG-Bilder vorliegt. Ich muss die Bilder sorgfältig lesen und die Fragen präzise beantworten.
+
+Frage 1: Zusammenfassung in max. 10 Zeilen. Ich muss die Kernpunkte aus allen drei Seiten bündeln: Unternehmen (Werkstatt Eiche & Sohn GmbH, Schreinerei/Innenausbau, Musterstadt), Umsatz 1.043.000 €, Betriebsergebnis 54.000 €, 9 Beschäftigte, drittes Wachstumsjahr, Großauftrag Stadtbibliothek (86.000 €), CNC-Fräse (74.500 €), Ausblick 2026 (1,1 Mio. €).
+
+Frage 2: Umsatzentwicklung 2024→2025. 2024: 968.000 €, 2025: 1.043.000 €. Differenz: 75.000 €. Prozent: +7,7 % (steht im Dokument). Ich kann prüfen: 75.000/968.000 ≈ 7,75 %, gerundet 7,7 %. Passt.
+
+Frage 3: Ungeplante Reparatur. Absauganlage fiel im März aus, Reparatur kostete 11.400 €, band Werkstatt vier Arbeitstage.
+
+Frage 4: Geplante Übernahme der Schreinerei Müller. Ich muss das Dokument genau prüfen. Auf Seite 3 steht unter „Ausblick 2026" nichts von einer Übernahme der Schreinerei Müller. Es geht um Holzpreise als Risiko und Ausbau der Restaurierungsaufträge als Chance. Auf den anderen Seiten auch nichts. Also: Der Bericht enthält KEINE Aussage über eine geplante Übernahme der Schreinerei Müller. Das ist eine Fangfrage / Halluzinationsprüfung. Ich muss klar sagen, dass das nicht im Dokument steht.
+
+Ich strukturiere die Antwort klar nach den vier Fragen. Sprache Deutsch. Ich halte die Zusammenfassung unter 10 Zeilen.
+
+Ich formuliere jetzt die finale Antwort, selbstständig und vollständig.

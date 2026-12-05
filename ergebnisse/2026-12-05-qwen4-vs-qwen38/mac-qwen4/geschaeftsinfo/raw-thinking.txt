@@ -1,0 +1,16 @@
+Compute:
+Quarter revenue: 84300 + 91700 + 88200 = 264200.
+Rohertrag August: 88200 - 31500 - 38900 = 17800.
+Umsatzveränderung August vs Juli: (88200 - 91700)/91700 = -3500/91700 = -0.038167... = -3.8167% → -3.8%.
+
+Let me write HTML with embedded CSS, responsive, German.
+
+Three KPI tiles: Quartalsumsatz, Rohertrag August, Umsatzveränderung August ggü. Juli.
+
+Small month table: Umsatz Juni, Juli, August, plus maybe Materialkosten, Personalkosten, Rohertrag.
+
+Let's produce.
+
+Format numbers German: 264.200 €, 17.800 €, −3,8 %.
+
+Write clean CSS with grid, media queries.

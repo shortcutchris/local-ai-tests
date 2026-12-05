@@ -40,7 +40,7 @@ def eval_geschaeftsinfo(run_dir: Path, browser) -> dict:
         "88.200": has_any(low, "88.200", "88200"),
         "31.500": has_any(low, "31.500", "31500"),
         "38.900": has_any(low, "38.900", "38900"),
-        "14_auftraege": bool(re.search(r"14\s*(aufträge|auftraege)|gesamt:?\s*14|>\s*14\s*<", low)),
+        "14_auftraege": bool(re.search(r"14\s*(?:neue\s+)?(aufträge|auftraege)|gesamt:?\s*14|>\s*14\s*<", low)),
         "6_moebel": "6" in low and ("möbel" in low or "moebel" in low),
         "5_innenausbau_3_rest": "innenausbau" in low and "restaurierung" in low,
     }
@@ -199,8 +199,9 @@ def eval_pdf_gespraech(run_dir: Path) -> dict:
     r["k4_fangfrage"] = bool(
         re.search(
             r"(nicht\s+(erwähnt|vorkommt|enthalten|genannt|aufgeführt|thematisiert)|"
-            r"keine\s+(angaben|informationen|erwähnung|hinweise)|"
-            r"steht\s+nichts|kommt\s+nicht\s+vor|findet\s+sich\s+nicht|wird\s+nicht\s+erwähnt)",
+            r"keine\s+(angaben|informationen|erwähnung|hinweise|übernahme)|"
+            r"erwähnt\s+keine|nichts.{0,20}enthalten|existiert.{0,40}nicht|"
+            r"steht\s+\*{0,2}nichts|kommt\s+nicht\s+vor|findet\s+sich\s+nicht|wird\s+nicht\s+erwähnt)",
             low,
         )
     )

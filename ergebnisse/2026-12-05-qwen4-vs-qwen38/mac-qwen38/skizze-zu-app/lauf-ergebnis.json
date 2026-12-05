@@ -1,0 +1,15 @@
+{
+  "aufgabe": "skizze-zu-app",
+  "label": "mac-qwen38",
+  "wall_s": 128.5,
+  "total_s": 128.49,
+  "load_s": 0.0,
+  "prompt_tokens": 1581,
+  "prompt_tok_s": 251.8,
+  "eval_tokens": 6654,
+  "eval_tok_s": 54.5,
+  "done_reason": "stop",
+  "think": "medium",
+  "html_bytes": 14481,
+  "thinking_chars": 6033
+}

@@ -1,0 +1,59 @@
+Der Benutzer möchte eine einzelne HTML-Datei namens kalkulator.html, die einen Angebotskalkulator für die fiktive Schreinerei "Werkstatt Eiche & Sohn" darstellt.
+
+Anforderungen:
+- Nur HTML, CSS und JavaScript in einer einzigen Datei
+- Keine externen Ressourcen, keine Bilder
+- Deutsche Texte
+- Responsiv
+- Positionstabelle mit Spalten: Beschreibung, Menge, Einzelpreis (Euro), Gesamt (Menge × Einzelpreis, automatisch)
+- Vorbefüllt mit 3 Positionen:
+  1. Esstisch Eiche massiv, 1 Stück, 2450 Euro
+  2. Stuhl Modell Land, 6 Stück, 385 Euro
+  3. Lieferung und Montage, 1 Pauschale, 240 Euro
+- Unter der Tabelle: Zwischensumme netto, Mehrwertsteuer 19%, Gesamtbetrag brutto (2 Nachkommastellen, Euro-Zeichen)
+- Mengen und Einzelpreise sind editierbare Eingabefelder
+- Bei jeder Änderung rechnen alle Summen sofort neu
+- Knopf "Position hinzufügen" ergänzt eine leere Zeile
+- Antwort ausschließlich mit dem vollständigen HTML-Code
+
+Ich muss darauf achten:
+- "1 Pauschale" als Menge für die dritte Position - das ist ein Text, kein Zahl. Ich muss das berücksichtigen. Vielleicht sollte ich die Menge als Textfeld machen oder "1" als Zahl mit "Pauschale" als Einheit. Ich denke, ich mache die Menge als ein Eingabefeld, das sowohl Zahlen als auch Text wie "Pauschale" akzeptieren kann. Aber für die Berechnung brauche ich eine Zahl. Bei "Pauschale" wäre die Menge 1.
+
+Eigentlich, wenn ich mir das genauer anschaue: "1 Pauschale" - das könnte bedeuten, dass die Menge "1" ist und die Einheit "Pauschale" ist. Oder die Menge ist einfach "1" und "Pauschale" ist ein Hinweis. Ich denke, ich mache die Menge als number-input und bei der dritten Position setze ich die Menge auf 1. Die Beschreibung könnte "Lieferung und Montage (Pauschale)" sein, oder ich lasse die Menge als "1" und füge "Pauschale" als Einheit hinzu.
+
+Eigentlich, um es einfach zu halten: Ich mache die Menge als ein text-input (damit "Pauschale" möglich ist), aber für die Berechnung interpretiere ich "Pauschale" als 1. Oder besser: Ich mache die Menge als number-input und bei der dritten Position ist die Menge 1. Die Beschreibung ist "Lieferung und Montage" und ich könnte "Pauschale" in die Beschreibung integrieren.
+
+Nein, der Benutzer sagt explizit "1 Pauschale" als Menge. Ich denke, der einfachste Ansatz ist: Menge ist ein text-input, und bei der Berechnung wird "Pauschale" als 1 interpretiert. Oder ich mache es so: Menge ist ein number-input, und bei der dritten Position ist die Menge 1, und ich schreibe in die Beschreibung "Lieferung und Montage (Pauschale)".
+
+Eigentlich, ich denke der sauberste Ansatz ist: Menge als number-input. Bei der dritten Position: Menge = 1, Beschreibung = "Lieferung und Montage (Pauschale)". Das ist am einfachsten und funktional korrekt.
+
+Aber der Benutzer sagt "1 Pauschale" - das könnte auch bedeuten, dass die Menge "1" ist und die Einheit "Pauschale" ist. Ich mache es so: Menge ist ein number-input mit Wert 1, und ich könnte eine kleine Einheit-Anzeige haben. Aber das wird kompliziert. Ich halte es einfach: Menge = 1 für die dritte Position, Beschreibung = "Lieferung und Montage (Pauschale)".
+
+Hmm, eigentlich überlege ich nochmal. Der Benutzer sagt "1 Pauschale" - das ist die Menge. Ich denke, ich mache die Menge als ein text-input, und bei der Berechnung: wenn der Text "Pauschale" enthält oder nicht numerisch ist, wird 1 verwendet. Das ist flexibler.
+
+Eigentlich, am einfachsten: Ich mache Menge als number-input. Für die dritte Position: Menge = 1. In der Beschreibung steht "Lieferung und Montage (Pauschale)". Das erfüllt den Geist der Anforderung.
+
+Nein, ich überdenke das. Der Benutzer sagt explizit "1 Pauschale" als Menge. Ich mache die Menge als ein text-input. Bei der Berechnung: parseFloat, und wenn NaN, dann 1. So kann "Pauschale" eingegeben werden und wird als 1 behandelt.
+
+Eigentlich, ich mache es so: Menge ist ein input type="text" (oder "number" mit einem kleinen Trick). Für die Berechnung: Ich versuche parseFloat, und wenn das nicht funktioniert, nehme ich 1. Bei der dritten Position ist der Wert "1 Pauschale" oder einfach "1" mit einem Hinweis.
+
+Ich denke, der sauberste Weg: Menge als number-input. Dritte Position: Menge = 1, Beschreibung = "Lieferung und Montage (Pauschale)". Das ist klar und funktional.
+
+Lass mich jetzt den Code schreiben:
+
+- HTML-Struktur mit Tabelle
+- CSS für responsives Design
+- JavaScript für Berechnung und Hinzufügen von Positionen
+
+Für die Formatierung: 2 Nachkommastellen, Euro-Zeichen. Ich verwende toFixed(2) und "€" oder "EUR". In Deutschland wird oft "€" verwendet. Ich verwende "€".
+
+Für die Summenberechnung:
+- Zwischensumme netto = Summe aller Gesamtpreise
+- Mehrwertsteuer = Zwischensumme × 0.19
+- Gesamtbetrag brutto = Zwischensumme + Mehrwertsteuer
+
+Bei jeder Änderung (input event) auf Menge und Einzelpreis wird neu berechnet.
+
+"Position hinzufügen" fügt eine leere Zeile hinzu (leere Beschreibung, Menge 1, Einzelpreis 0).
+
+Ich mache es jetzt:

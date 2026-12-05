@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Windkraftanlage – Interaktives 3D-Erklärmodell</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0e1420; font-family: "Segoe UI", Arial, sans-serif; }
+  #canvas-container { position: absolute; inset: 0; }
+  #ui {
+    position: absolute; top: 14px; left: 14px; width: 290px;
+    background: rgba(15, 22, 34, 0.88); color: #e8eef6;
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 12px;
+    padding: 16px 18px; backdrop-filter: blur(6px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.45);
+  }
+  #ui h1 { font-size: 16px; font-weight: 600; margin-bottom: 4px; color: #ffffff; }
+  #ui .sub { font-size: 11px; color: #9fb0c4; margin-bottom: 12px; }
+  .legend { margin-bottom: 14px; }
+  .legend h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #8fa3ba; margin-bottom: 6px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 12.5px; margin: 3px 0; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.35); }
+  .controls { border-top: 1px solid rgba(255,255,255,0.12); padding-top: 12px; }
+  button {
+    width: 100%; padding: 9px 12px; border: none; border-radius: 8px;
+    background: #2f7df6; color: #fff; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: background 0.15s;
+  }
+  button:hover { background: #4a90ff; }
+  button.active { background: #e67e22; }
+  .slider-row { margin-top: 12px; }
+  .slider-row label { font-size: 12.5px; display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .slider-row label span { color: #7fc4ff; font-weight: 600; }
+  input[type=range] { width: 100%; accent-color: #2f7df6; cursor: pointer; }
+  .readout { display: flex; gap: 10px; margin-top: 12px; }
+  .readout .box {
+    flex: 1; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px; padding: 8px 10px; text-align: center;
+  }
+  .readout .box .val { font-size: 17px; font-weight: 700; color: #7fc4ff; }
+  .readout .box .lbl { font-size: 10.5px; color: #9fb0c4; margin-top: 2px; }
+  #hint { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+    color: rgba(255,255,255,0.55); font-size: 12px; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="canvas-container"></div>
+
+<div id="ui">
+  <h1>🌬️ Windkraftanlage</h1>
+  <div class="sub">Interaktives 3D-Erklärmodell · 3-MW-Anlage</div>
+
+  <div class="legend">
+    <h2>Bauteile-Legende</h2>
+    <div class="legend-item"><span class="dot" style="background:#e8e8e8"></span> Turm (Stahl, konisch)</div>
+    <div class="legend-item"><span class="dot" style="background:#f5f5f5"></span> Rotorblätter &amp; Nabe</div>
+    <div class="legend-item"><span class="dot" style="background:#e67e22"></span> Hauptwelle</div>
+    <div class="legend-item"><span class="dot" style="background:#f1c40f"></span> Getriebe</div>
+    <div class="legend-item"><span class="dot" style="background:#2ecc71"></span> Generator</div>
+    <div class="legend-item"><span class="dot" style="background:#3498db"></span> Azimut-Antrieb</div>
+    <div class="legend-item"><span class="dot" style="background:#95a5a6"></span> Fundament</div>
+  </div>
+
+  <div class="controls">
+    <button id="btnCut">Schnittansicht</button>
+    <div class="slider-row">
+      <label>Windgeschwindigkeit <span id="windVal">10.0 m/s</span></label>
+      <input type="range" id="windSlider" min="0" max="25" step="0.5" value="10">
+    </div>
+    <div class="readout">
+      <div class="box"><div class="val" id="rpmVal">0.0</div><div class="lbl">Drehzahl (U/min)</div></div>
+      <div class="box"><div class="val" id="pwrVal">0</div><div class="lbl">Leistung (kW)</div></div>
+    </div>
+  </div>
+</div>
+
+<div id="hint">Maus ziehen: drehen · Scrollen: zoomen · Rechte-Taste: verschieben</div>
+
+<script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ---------- Renderer / Szene / Kamera ----------
+const container = document.getElementById('canvas-container');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+container.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9fc4e8);
+scene.fog = new THREE.Fog(0x9fc4e8, 180, 420);
+
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 1000);
+camera.position.set(55, 55, 95);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 48, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 15;
+controls.maxDistance = 300;
+controls.maxPolarAngle = Math.PI * 0.495;
+
+// ---------- Licht ----------
+const hemi = new THREE.HemisphereLight(0xcfe4ff, 0x6a7a5a, 0.55);
+scene.add(hemi);
+
+const sun = new THREE.DirectionalLight(0xfff4e0, 2.2);
+sun.position.set(70, 110, 60);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -90;
+sun.shadow.camera.right = 90;
+sun.shadow.camera.top = 120;
+sun.shadow.camera.bottom = -40;
+sun.shadow.camera.far = 350;
+sun.shadow.bias = -0.0004;
+scene.add(sun);
+
+// ---------- Boden ----------
+const ground = new THREE.Mesh(
+  new THREE.CircleGeometry(200, 64),
+  new THREE.MeshStandardMaterial({ color: 0x7d9b6a, roughness: 1 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// dezenter Beton-Kreis um das Fundament
+const pad = new THREE.Mesh(
+  new THREE.CircleGeometry(9, 48),
+  new THREE.MeshStandardMaterial({ color: 0xb9bcbf, roughness: 0.95 })
+);
+pad.rotation.x = -Math.PI / 2;
+pad.position.y = 0.02;
+pad.receiveShadow = true;
+scene.add(pad);
+
+// ---------- Fundament ----------
+const foundation = new THREE.Mesh(
+  new THREE.CylinderGeometry(4.2, 4.6, 1.6, 40),
+  new THREE.MeshStandardMaterial({ color: 0x95a5a6, roughness: 0.9 })
+);
+foundation.position.y = 0.8;
+foundation.castShadow = true;
+foundation.receiveShadow = true;
+scene.add(foundation);
+
+// ---------- Turm (leicht konisch) ----------
+const TOWER_H = 78;
+const towerMat = new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.45, metalness: 0.15 });
+const tower = new THREE.Mesh(
+  new THREE.CylinderGeometry(1.5, 2.7, TOWER_H, 32),
+  towerMat
+);
+tower.position.y = 1.6 + TOWER_H / 2;
+tower.castShadow = true;
+tower.receiveShadow = true;
+scene.add(tower);
+
+// Turm-Tor (Tür am Sockel)
+const door = new THREE.Mesh(
+  new THREE.BoxGeometry(1.1, 2, 0.15),
+  new THREE.MeshStandardMaterial({ color: 0x5a6672, roughness: 0.6 })
+);
+door.position.set(0, 2.7, 2.62);
+scene.add(door);
+
+// ---------- Gondel-Gruppe ----------
+const nacelle = new THREE.Group();
+nacelle.position.y = 1.6 + TOWER_H;
+scene.add(nacelle);
+
+// Gondel-Basisplatte / Azimut-Flansch
+const yawRing = new THREE.Mesh(
+  new THREE.CylinderGeometry(1.7, 1.7, 0.5, 32),
+  new THREE.MeshStandardMaterial({ color: 0x3498db, roughness: 0.5, metalness: 0.4 })
+);
+yawRing.position.y = 0.1;
+yawRing.castShadow = true;
+nacelle.add(yawRing);
+
+// Azimut-Antriebsmotoren (kleine Motoren am Ring)
+const yawMotorMat = new THREE.MeshStandardMaterial({ color: 0x3498db, roughness: 0.4, metalness: 0.5 });
+for (const sx of [-1, 1]) {
+  const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.9, 16), yawMotorMat);
+  motor.position.set(sx * 1.35, 0.75, 0.9);
+  motor.castShadow = true;
+  nacelle.add(motor);
+  const gear = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.35, 12), yawMotorMat);
+  gear.position.set(sx * 1.35, 0.35, 0.9);
+  nacelle.add(gear);
+}
+
+// --- Gehäuse (abschaltbar transparent) ---
+const housingMat = new THREE.MeshStandardMaterial({
+  color: 0xe9edf0, roughness: 0.35, metalness: 0.2,
+  transparent: true, opacity: 1
+});
+const housingParts = [];
+
+// Hauptkörper: abgerundeter Zylinder entlang z
+const body = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 10, 28), housingMat);
+body.rotation.x = Math.PI / 2;
+body.position.set(0, 2.6, -1.5);
+body.castShadow = true;
+housingParts.push(body);
+nacelle.add(body);
+
+// Heckkappe
+const tail = new THREE.Mesh(new THREE.SphereGeometry(2.5, 28, 18, 0, Math.PI * 2, 0, Math.PI / 2), housingMat);
+tail.rotation.x = Math.PI / 2;
+tail.position.set(0, 2.6, -6.5);
+tail.castShadow = true;
+housingParts.push(tail);
+nacelle.add(tail);
+
+// Frontkegel (Nabengehäuse)
+const nose = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 2.5, 2.2, 28), housingMat);
+nose.rotation.x = -Math.PI / 2;
+nose.position.set(0, 2.6, 4.6);
+nose.castShadow = true;
+housingParts.push(nose);
+nacelle.add(nose);
+
+// Kühler auf dem Dach
+const cooler = new THREE.Mesh(
+  new THREE.BoxGeometry(2.2, 0.7, 3.4),
+  new THREE.MeshStandardMaterial({ color: 0xcfd6db, roughness: 0.6 })
+);
+cooler.position.set(0, 5.35, -3);
+cooler.castShadow = true;
+housingParts.push(cooler);
+nacelle.add(cooler);
+
+// Anemometer-Mast auf dem Heck
+const anemoMast = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.06, 0.06, 1.6, 8),
+  new THREE.MeshStandardMaterial({ color: 0x888888 })
+);
+anemoMast.position.set(0, 5.8, -6);
+housingParts.push(anemoMast);
+nacelle.add(anemoMast);
+const anemoHub = new THREE.Group();
+anemoHub.position.set(0, 6.6, -6);
+nacelle.add(anemoHub);
+for (let i = 0; i < 3; i++) {
+  const cup = new THREE.Mesh(
+    new THREE.SphereGeometry(0.16, 10, 8, 0, Math.PI),
+    new THREE.MeshStandardMaterial({ color: 0x333333 })
+  );
+  const a = (i / 3) * Math.PI * 2;
+  cup.position.set(Math.cos(a) * 0.35, 0, Math.sin(a) * 0.35);
+  cup.rotation.y = -a;
+  anemoHub.add(cup);
+}
+
+// --- Innere Komponenten (sichtbar im Schnittmodus) ---
+// Hauptwelle
+const mainShaft = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.55, 0.55, 4.2, 20),
+  new THREE.MeshStandardMaterial({ color: 0xe67e22, roughness: 0.35, metalness: 0.7 })
+);
+mainShaft.rotation.x = Math.PI / 2;
+mainShaft.position.set(0, 2.6, 2.2);
+mainShaft.castShadow = true;
+nacelle.add(mainShaft);
+
+// Lagerhäuser der Hauptwelle
+const bearingMat = new THREE.MeshStandardMaterial({ color: 0x7f8c8d, metalness: 0.6, roughness: 0.4 });
+for (const z of [1.0, 3.4]) {
+  const brg = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.6, 20), bearingMat);
+  brg.rotation.x = Math.PI / 2;
+  brg.position.set(0, 2.6, z);
+  nacelle.add(brg);
+}
+
+// Getriebe
+const gearbox = new THREE.Mesh(
+  new THREE.BoxGeometry(2.3, 2.3, 2.6),
+  new THREE.MeshStandardMaterial({ color: 0xf1c40f, roughness: 0.4, metalness: 0.5 })
+);
+gearbox.position.set(0, 2.5, -1.2);
+gearbox.castShadow = true;
+nacelle.add(gearbox);
+// Getriebeinnere angedeutet (Zahnräder)
+const gearMat = new THREE.MeshStandardMaterial({ color: 0xd4ac0d, metalness: 0.8, roughness: 0.3 });
+const gear1 = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.3, 24), gearMat);
+gear1.rotation.x = Math.PI / 2; gear1.position.set(0, 2.9, -1.2);
+nacelle.add(gear1);
+const gear2 = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.3, 18), gearMat);
+gear2.rotation.x = Math.PI / 2; gear2.position.set(0, 1.9, -1.2);
+nacelle.add(gear2);
+
+// High-Speed-Well
+const hsShaft = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.18, 0.18, 1.6, 12),
+  new THREE.MeshStandardMaterial({ color: 0xbdc3c7, metalness: 0.8, roughness: 0.3 })
+);
+hsShaft.rotation.x = Math.PI / 2;
+hsShaft.position.set(0, 2.5, -3.1);
+nacelle.add(hsShaft);
+
+// Generator
+const generator = new THREE.Mesh(
+  new THREE.CylinderGeometry(1.25, 1.25, 3.0, 24),
+  new THREE.MeshStandardMaterial({ color: 0x2ecc71, roughness: 0.4, metalness: 0.5 })
+);
+generator.rotation.x = Math.PI / 2;
+generator.position.set(0, 2.5, -4.9);
+generator.castShadow = true;
+nacelle.add(generator);
+// Generator-Kühlrippen
+for (let i = 0; i < 3; i++) {
+  const rib = new THREE.Mesh(
+    new THREE.TorusGeometry(1.28, 0.05, 8, 28),
+    new THREE.MeshStandardMaterial({ color: 0x27ae60, metalness: 0.5, roughness: 0.4 })
+  );
+  rib.position.set(0, 2.5, -4.0 - i * 0.9);
+  nacelle.add(rib);
+}
+
+// Schaltschrank / Steuerung
+const cabinet = new THREE.Mesh(
+  new THREE.BoxGeometry(1.0, 1.4, 0.8),
+  new THREE.MeshStandardMaterial({ color: 0x8e9aa5, roughness: 0.6 })
+);
+cabinet.position.set(1.4, 2.2, -2.5);
+nacelle.add(cabinet);
+
+// Brems Scheibe an der Hauptwelle
+const brakeDisc = new THREE.Mesh(
+  new THREE.CylinderGeometry(1.0, 1.0, 0.12, 28),
+  new THREE.MeshStandardMaterial({ color: 0x99a3ab, metalness: 0.8, roughness: 0.25 })
+);
+brakeDisc.rotation.x = Math.PI / 2;
+brakeDisc.position.set(0, 2.6, 0.2);
+nacelle.add(brakeDisc);
+
+// ---------- Rotor ----------
+const rotor = new THREE.Group();
+rotor.position.set(0, 2.6, 6.0);
+nacelle.add(rotor);
+
+// Nabe
+const hub = new THREE.Mesh(
+  new THREE.SphereGeometry(1.15, 24, 18),
+  new THREE.MeshStandardMaterial({ color: 0xf5f5f5, roughness: 0.35 })
+);
+hub.castShadow = true;
+rotor.add(hub);
+
+// Spinner
+const spinner = new THREE.Mesh(
+  new THREE.ConeGeometry(1.15, 1.6, 24),
+  new THREE.MeshStandardMaterial({ color: 0xf5f5f5, roughness: 0.3 })
+);
+spinner.rotation.x = Math.PI / 2;
+spinner.position.z = 1.4;
+spinner.castShadow = true;
+rotor.add(spinner);
+
+// Rotorblatt-Geometrie (verjüngt + verdrillt)
+function createBladeGeometry() {
+  const LEN = 26;
+  const geo = new THREE.BoxGeometry(1.7, LEN, 0.55, 4, 26, 1);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const t = THREE.MathUtils.clamp((y + LEN / 2) / LEN, 0, 1); // 0=Wurzel, 1=Spitze
+    // Wurzelrundung + Verjüngung
+    const rootRound = 0.35 + 0.65 * Math.min(1, t * 5);
+    const taper = 1 - 0.72 * t;
+    x *= rootRound * taper;
+    z *= (0.5 + 0.5 * Math.min(1, t * 3)) * (1 - 0.5 * t);
+    // Verdrillung (Pitch-Verlauf)
+    const twist = THREE.MathUtils.lerp(0.42, 0.03, t);
+    const nx = x * Math.cos(twist) - z * Math.sin(twist);
+    const nz = x * Math.sin(twist) + z * Math.cos(twist);
+    pos.setX(i, nx);
+    pos.setZ(i, nz);
+  }
+  geo.computeVertexNormals();
+  geo.translate(0, LEN / 2 + 0.9, 0); // Wurzel an Nabe
+  return geo;
+}
+
+const bladeGeo = createBladeGeometry();
+const bladeMat = new THREE.MeshStandardMaterial({ color: 0xfafafa, roughness: 0.3, metalness: 0.05 });
+
+for (let i = 0; i < 3; i++) {
+  const bladeGroup = new THREE.Group();
+  const blade = new THREE.Mesh(bladeGeo, bladeMat);
+  blade.castShadow = true;
+  blade.rotation.y = THREE.MathUtils.degToRad(12); // leicht angestellt (Pitch)
+  bladeGroup.add(blade);
+  bladeGroup.rotation.z = (i / 3) * Math.PI * 2;
+  rotor.add(bladeGroup);
+}
+
+// ---------- Physik / Anzeige ----------
+const windSlider = document.getElementById('windSlider');
+const windVal = document.getElementById('windVal');
+const rpmVal = document.getElementById('rpmVal');
+const pwrVal = document.getElementById('pwrVal');
+
+let windSpeed = parseFloat(windSlider.value);
+let rotorRPM = 0;
+
+function computeRPM(v) {
+  if (v < 3) return 0;                 // Einschaltdrehzahl
+  return Math.min(12.5, (v - 3) * 1.55); // Nennbetrieb ~12,5 U/min
+}
+function computePower(v) {
+  if (v < 3) return 0;
+  const p = 1.9 * Math.pow(v - 3, 3);  // kubische Leistungskurve
+  return Math.min(3000, p);            // Nennleistung 3 MW
+}
+
+windSlider.addEventListener('input', () => {
+  windSpeed = parseFloat(windSlider.value);
+  windVal.textContent = windSpeed.toFixed(1) + ' m/s';
+});
+
+// ---------- Schnittansicht ----------
+const btnCut = document.getElementById('btnCut');
+let cutaway = false;
+btnCut.addEventListener('click', () => {
+  cutaway = !cutaway;
+  btnCut.classList.toggle('active', cutaway);
+  btnCut.textContent = cutaway ? 'Schnittansicht: AN' : 'Schnittansicht';
+  for (const part of housingParts) {
+    part.material = cutaway ? housingMat : housingMat;
+  }
+  housingMat.opacity = cutaway ? 0.18 : 1.0;
+  housingMat.depthWrite = !cutaway;
+  housingMat.needsUpdate = true;
+});
+
+// ---------- Animation ----------
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+
+  // Drehzahl weich nachstellen
+  const targetRPM = computeRPM(windSpeed);
+  rotorRPM += (targetRPM - rotorRPM) * Math.min(1, dt * 1.5);
+  rotor.rotation.z -= THREE.MathUtils.degToRad(rotorRPM) * dt * 6; // rad/s
+
+  // Anemometer dreht mit dem Wind
+  anemoHub.rotation.y += windSpeed * 0.4 * dt;
+
+  // Anzeige
+  rpmVal.textContent = rotorRPM.toFixed(1);
+  pwrVal.textContent = Math.round(computePower(windSpeed));
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+// ---------- Resize ----------
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>

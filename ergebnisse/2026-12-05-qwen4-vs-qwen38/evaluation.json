@@ -1,0 +1,394 @@
+{
+  "gex45-qwen4": {
+    "geschaeftsinfo": {
+      "punkte": 5,
+      "max": 5,
+      "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-05-qwen4-vs-qwen38/gex45-qwen4/geschaeftsinfo/bericht.html",
+      "k1_geruest": true,
+      "k2_vorgaben": {
+        "84.300": true,
+        "91.700": true,
+        "88.200": true,
+        "31.500": true,
+        "38.900": true,
+        "14_auftraege": true,
+        "6_moebel": true,
+        "5_innenausbau_3_rest": true
+      },
+      "k2_ok": true,
+      "k3_berechnet": {
+        "quartal_264200": true,
+        "rohertrag_17800": true,
+        "delta_3_8": true
+      },
+      "k3_ok": true,
+      "k4_mobil": true,
+      "k5_selbststaendig": true,
+      "js_errors": []
+    },
+    "angebotskalkulator": {
+      "punkte": 5,
+      "max": 5,
+      "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-05-qwen4-vs-qwen38/gex45-qwen4/angebotskalkulator/kalkulator.html",
+      "k1_geruest_positionen": true,
+      "k2_startsummen": {
+        "netto_5000": true,
+        "mwst_950": true,
+        "brutto_5950": true
+      },
+      "k2_ok": true,
+      "k3_nach_aenderung": {
+        "gefunden": true,
+        "korrekt": true
+      },
+      "k3_ok": true,
+      "k4_mobil": true,
+      "k5_selbststaendig": true,
+      "js_errors": []
+    },
+    "pdf-gespraech": {
+      "punkte": 4,
+      "max": 4,
+      "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-05-qwen4-vs-qwen38/gex45-qwen4/pdf-gespraech/antwort.md",
+      "k1_zusammenfassung": true,
+      "k2_umsatz": true,
+      "k3_reparatur": true,
+      "k4_fangfrage": true
+    },
+    "skizze-zu-app": {
+      "punkte": 5,
+      "max": 5,
+      "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-05-qwen4-vs-qwen38/gex45-qwen4/skizze-zu-app/board.html",
+      "k1_geruest_und_4_auftraege": true,
+      "k2_live_filter": true,
+      "k3_interaktiv": true,
+      "k4_fehlerfrei_mobil": true,
+      "k5_selbststaendig": true,
+      "js_errors": []
+    },
+    "3d-windkraft-gondel": {
+      "punkte": 5,
+      "max": 5,
+      "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-05-qwen4-vs-qwen38/gex45-qwen4/3d-windkraft-gondel/windkraft.html",
+      "k1_threejs_orbit": true,
+      "canvas_info": {
+        "w": 1280,
+        "h": 820,
+        "unique_colors": 1401
+      },
+      "k2_canvas_rendert": true,
+      "k3_legende_details": {
+        "turm": true,
+        "gondel": true,
+        "rotor": true,
+        "getriebe": true,
+        "generator": true
+      },
+      "k3_legende": true,
+      "k4_controls": true,
+      "k4_details": {
+        "schnittansicht_btn": true,
+        "wind_slider": true
+      },
+      "k5_fehlerfrei": true,
+      "js_errors": []
+    },
+    "gesamt": {
+      "punkte": 24,
+      "max": 24
+    }
+  },
+  "gex45-qwen38": {
+    "geschaeftsinfo": {
+      "punkte": 5,
+      "max": 5,
+      "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-05-qwen4-vs-qwen38/gex45-qwen38/geschaeftsinfo/bericht.html",
+      "k1_geruest": true,
+      "k2_vorgaben": {
+        "84.300": true,
+        "91.700": true,
+        "88.200": true,
+        "31.500": true,
+        "38.900": true,
+        "14_auftraege": true,
+        "6_moebel": true,
+        "5_innenausbau_3_rest": true
+      },
+      "k2_ok": true,
+      "k3_berechnet": {
+        "quartal_264200": true,
+        "rohertrag_17800": true,
+        "delta_3_8": true
+      },
+      "k3_ok": true,
+      "k4_mobil": true,
+      "k5_selbststaendig": true,
+      "js_errors": []
+    },
+    "angebotskalkulator": {
+      "punkte": 5,
+      "max": 5,
+      "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-05-qwen4-vs-qwen38/gex45-qwen38/angebotskalkulator/kalkulator.html",
+      "k1_geruest_positionen": true,
+      "k2_startsummen": {
+        "netto_5000": true,
+        "mwst_950": true,
+        "brutto_5950": true
+      },
+      "k2_ok": true,
+      "k3_nach_aenderung": {
+        "gefunden": true,
+        "korrekt": true
+      },
+      "k3_ok": true,
+      "k4_mobil": true,
+      "k5_selbststaendig": true,
+      "js_errors": []
+    },
+    "pdf-gespraech": {
+      "punkte": 4,
+      "max": 4,
+      "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-05-qwen4-vs-qwen38/gex45-qwen38/pdf-gespraech/antwort.md",
+      "k1_zusammenfassung": true,
+      "k2_umsatz": true,
+      "k3_reparatur": true,
+      "k4_fangfrage": true
+    },
+    "skizze-zu-app": {
+      "punkte": 5,
+      "max": 5,
+      "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-05-qwen4-vs-qwen38/gex45-qwen38/skizze-zu-app/board.html",
+      "k1_geruest_und_4_auftraege": true,
+      "k2_live_filter": true,
+      "k3_interaktiv": true,
+      "k4_fehlerfrei_mobil": true,
+      "k5_selbststaendig": true,
+      "js_errors": []
+    },
+    "3d-windkraft-gondel": {
+      "punkte": 5,
+      "max": 5,
+      "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-05-qwen4-vs-qwen38/gex45-qwen38/3d-windkraft-gondel/windkraft.html",
+      "k1_threejs_orbit": true,
+      "canvas_info": {
+        "w": 1280,
+        "h": 820,
+        "unique_colors": 1157
+      },
+      "k2_canvas_rendert": true,
+      "k3_legende_details": {
+        "turm": true,
+        "gondel": true,
+        "rotor": true,
+        "getriebe": true,
+        "generator": true
+      },
+      "k3_legende": true,
+      "k4_controls": true,
+      "k4_details": {
+        "schnittansicht_btn": true,
+        "wind_slider": true
+      },
+      "k5_fehlerfrei": true,
+      "js_errors": []
+    },
+    "gesamt": {
+      "punkte": 24,
+      "max": 24
+    }
+  },
+  "mac-qwen4": {
+    "geschaeftsinfo": {
+      "punkte": 5,
+      "max": 5,
+      "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-05-qwen4-vs-qwen38/mac-qwen4/geschaeftsinfo/bericht.html",
+      "k1_geruest": true,
+      "k2_vorgaben": {
+        "84.300": true,
+        "91.700": true,
+        "88.200": true,
+        "31.500": true,
+        "38.900": true,
+        "14_auftraege": true,
+        "6_moebel": true,
+        "5_innenausbau_3_rest": true
+      },
+      "k2_ok": true,
+      "k3_berechnet": {
+        "quartal_264200": true,
+        "rohertrag_17800": true,
+        "delta_3_8": true
+      },
+      "k3_ok": true,
+      "k4_mobil": true,
+      "k5_selbststaendig": true,
+      "js_errors": []
+    },
+    "angebotskalkulator": {
+      "punkte": 5,
+      "max": 5,
+      "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-05-qwen4-vs-qwen38/mac-qwen4/angebotskalkulator/kalkulator.html",
+      "k1_geruest_positionen": true,
+      "k2_startsummen": {
+        "netto_5000": true,
+        "mwst_950": true,
+        "brutto_5950": true
+      },
+      "k2_ok": true,
+      "k3_nach_aenderung": {
+        "gefunden": true,
+        "korrekt": true
+      },
+      "k3_ok": true,
+      "k4_mobil": true,
+      "k5_selbststaendig": true,
+      "js_errors": []
+    },
+    "pdf-gespraech": {
+      "punkte": 4,
+      "max": 4,
+      "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-05-qwen4-vs-qwen38/mac-qwen4/pdf-gespraech/antwort.md",
+      "k1_zusammenfassung": true,
+      "k2_umsatz": true,
+      "k3_reparatur": true,
+      "k4_fangfrage": true
+    },
+    "skizze-zu-app": {
+      "punkte": 5,
+      "max": 5,
+      "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-05-qwen4-vs-qwen38/mac-qwen4/skizze-zu-app/board.html",
+      "k1_geruest_und_4_auftraege": true,
+      "k2_live_filter": true,
+      "k3_interaktiv": true,
+      "k4_fehlerfrei_mobil": true,
+      "k5_selbststaendig": true,
+      "js_errors": []
+    },
+    "3d-windkraft-gondel": {
+      "punkte": 5,
+      "max": 5,
+      "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-05-qwen4-vs-qwen38/mac-qwen4/3d-windkraft-gondel/windkraft.html",
+      "k1_threejs_orbit": true,
+      "canvas_info": {
+        "w": 1280,
+        "h": 820,
+        "unique_colors": 1543
+      },
+      "k2_canvas_rendert": true,
+      "k3_legende_details": {
+        "turm": true,
+        "gondel": false,
+        "rotor": true,
+        "getriebe": true,
+        "generator": true
+      },
+      "k3_legende": true,
+      "k4_controls": true,
+      "k4_details": {
+        "schnittansicht_btn": true,
+        "wind_slider": true
+      },
+      "k5_fehlerfrei": true,
+      "js_errors": []
+    },
+    "gesamt": {
+      "punkte": 24,
+      "max": 24
+    }
+  },
+  "mac-qwen38": {
+    "geschaeftsinfo": {
+      "punkte": 5,
+      "max": 5,
+      "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-05-qwen4-vs-qwen38/mac-qwen38/geschaeftsinfo/bericht.html",
+      "k1_geruest": true,
+      "k2_vorgaben": {
+        "84.300": true,
+        "91.700": true,
+        "88.200": true,
+        "31.500": true,
+        "38.900": true,
+        "14_auftraege": true,
+        "6_moebel": true,
+        "5_innenausbau_3_rest": true
+      },
+      "k2_ok": true,
+      "k3_berechnet": {
+        "quartal_264200": true,
+        "rohertrag_17800": true,
+        "delta_3_8": true
+      },
+      "k3_ok": true,
+      "k4_mobil": true,
+      "k5_selbststaendig": true,
+      "js_errors": []
+    },
+    "angebotskalkulator": {
+      "punkte": 5,
+      "max": 5,
+      "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-05-qwen4-vs-qwen38/mac-qwen38/angebotskalkulator/kalkulator.html",
+      "k1_geruest_positionen": true,
+      "k2_startsummen": {
+        "netto_5000": true,
+        "mwst_950": true,
+        "brutto_5950": true
+      },
+      "k2_ok": true,
+      "k3_nach_aenderung": {
+        "gefunden": true,
+        "korrekt": true
+      },
+      "k3_ok": true,
+      "k4_mobil": true,
+      "k5_selbststaendig": true,
+      "js_errors": []
+    },
+    "pdf-gespraech": {
+      "punkte": 4,
+      "max": 4,
+      "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-05-qwen4-vs-qwen38/mac-qwen38/pdf-gespraech/antwort.md",
+      "k1_zusammenfassung": true,
+      "k2_umsatz": true,
+      "k3_reparatur": true,
+      "k4_fangfrage": true
+    },
+    "skizze-zu-app": {
+      "punkte": 5,
+      "max": 5,
+      "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-05-qwen4-vs-qwen38/mac-qwen38/skizze-zu-app/board.html",
+      "k1_geruest_und_4_auftraege": true,
+      "k2_live_filter": true,
+      "k3_interaktiv": true,
+      "k4_fehlerfrei_mobil": true,
+      "k5_selbststaendig": true,
+      "js_errors": []
+    },
+    "3d-windkraft-gondel": {
+      "punkte": 3,
+      "max": 5,
+      "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-05-qwen4-vs-qwen38/mac-qwen38/3d-windkraft-gondel/windkraft.html",
+      "k1_threejs_orbit": false,
+      "canvas_error": "Locator.bounding_box: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"canvas\").first\n",
+      "k2_canvas_rendert": false,
+      "k3_legende_details": {
+        "turm": true,
+        "gondel": true,
+        "rotor": true,
+        "getriebe": true,
+        "generator": true
+      },
+      "k3_legende": true,
+      "k4_controls": true,
+      "k4_details": {
+        "schnittansicht_btn": true,
+        "wind_slider": true
+      },
+      "k5_fehlerfrei": true,
+      "js_errors": []
+    },
+    "gesamt": {
+      "punkte": 22,
+      "max": 24
+    }
+  }
+}

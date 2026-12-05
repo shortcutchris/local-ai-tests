@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Windkraftanlage — Interaktives Erklärmodell</title>
+<style>
+  :root{
+    --accent:#2dd4bf;
+    --accent2:#38bdf8;
+    --panel:rgba(13,20,28,0.72);
+    --border:rgba(255,255,255,0.12);
+    --text:#e8eef4;
+    --muted:#9fb0c0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:#0b1118;
+    font-family:system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--text)}
+  canvas{display:block}
+  #ui{position:fixed;inset:0;pointer-events:none;z-index:10}
+  .panel{
+    position:absolute;pointer-events:auto;
+    background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border:1px solid var(--border);border-radius:16px;
+    box-shadow:0 18px 50px rgba(0,0,0,0.45);
+    padding:16px 18px;
+  }
+  .title-card{top:18px;left:18px;max-width:340px}
+  .title-card h1{font-size:19px;font-weight:700;letter-spacing:.2px;display:flex;align-items:center;gap:10px}
+  .title-card h1 .dot{width:11px;height:11px;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%,#7ff0dd,var(--accent));
+    box-shadow:0 0 14px var(--accent)}
+  .title-card p{margin-top:8px;font-size:12.5px;line-height:1.55;color:var(--muted)}
+  .title-card .hint{margin-top:10px;font-size:11px;color:#7f93a6;
+    border-top:1px solid var(--border);padding-top:9px}
+
+  .controls{bottom:18px;left:18px;width:320px}
+  .controls h2{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted);margin-bottom:12px}
+  .row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+  .row .lbl{font-size:13px;font-weight:600}
+  .row .val{font-size:13px;font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;
+    background:linear-gradient(90deg,var(--accent) 0%,var(--accent) var(--fill,40%),rgba(255,255,255,0.14) var(--fill,40%));
+    outline:none;margin:4px 0 16px;cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+    background:#fff;border:3px solid var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.4);cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;
+    border:3px solid var(--accent);cursor:pointer}
+  .readouts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .stat{background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:11px;padding:9px 11px}
+  .stat .k{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+  .stat .v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+  .stat .v small{font-size:11px;color:var(--muted);font-weight:500}
+  .status{font-size:12px;font-weight:600;padding:6px 10px;border-radius:9px;text-align:center;
+    background:rgba(45,212,191,0.14);color:var(--accent);border:1px solid rgba(45,212,191,0.3);margin-bottom:14px}
+  .btns{display:flex;gap:9px}
+  button{flex:1;pointer-events:auto;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:600;
+    color:var(--text);background:rgba(255,255,255,0.06);border:1px solid var(--border);
+    border-radius:10px;padding:10px 8px;transition:.18s}
+  button:hover{background:rgba(255,255,255,0.13)}
+  button.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04202a;
+    border-color:transparent;box-shadow:0 6px 18px rgba(45,212,191,0.35)}
+
+  .legend{top:18px;right:18px;width:210px}
+  .legend h2{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted);margin-bottom:12px}
+  .leg-item{display:flex;align-items:center;gap:10px;font-size:12.5px;margin-bottom:9px}
+  .leg-item .sw{width:15px;height:15px;border-radius:4px;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.35) inset}
+  .leg-item .sub{color:var(--muted);font-size:11px}
+
+  #labels{position:absolute;inset:0;pointer-events:none}
+  .label{position:absolute;top:0;left:0;transform:translate(-50%,-50%);
+    background:rgba(6,14,20,0.82);border:1px solid var(--accent);color:#eafffb;
+    font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;white-space:nowrap;
+    box-shadow:0 4px 14px rgba(0,0,0,.4);display:none}
+  .label::before{content:"";position:absolute;left:-6px;top:50%;width:6px;height:6px;
+    transform:translateY(-50%);border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+
+  @media (max-width:720px){
+    .legend{display:none}
+    .controls{width:calc(100% - 36px)}
+    .title-card{max-width:calc(100% - 36px)}
+  }
+</style>
+</head>
+<body>
+<div id="ui">
+  <div class="panel title-card">
+    <h1><span class="dot"></span>Windkraftanlage</h1>
+    <p>Interaktives 3D-Erklärmodell einer modernen Windenergieanlage.
+       Drehen, zoomen und die Gondel im Schnitt ansehen.</p>
+    <div class="hint">Ziehen zum Drehen · Scrollen zum Zoomen · Rechtsklick zum Verschieben</div>
+  </div>
+
+  <div class="panel controls">
+    <h2>Steuerung</h2>
+    <div class="row">
+      <span class="lbl">Windgeschwindigkeit</span>
+      <span class="val"><span id="windVal">6.0</span> m/s</span>
+    </div>
+    <input id="wind" type="range" min="0" max="25" step="0.1" value="6">
+    <div class="readouts">
+      <div class="stat"><div class="k">Drehzahl</div><div class="v"><span id="rpmVal">0.0</span> <small>U/min</small></div></div>
+      <div class="stat"><div class="k">Leistung</div><div class="v"><span id="powerVal">0.00</span> <small>MW</small></div></div>
+    </div>
+    <div class="status" id="status">Betrieb</div>
+    <div class="btns">
+      <button id="sectionBtn">Schnittansicht</button>
+      <button id="resetBtn">Ansicht zurücksetzen</button>
+    </div>
+  </div>
+
+  <div class="panel legend">
+    <h2>Bauteile-Legende</h2>
+    <div class="leg-item"><span class="sw" style="background:#b8bcc0"></span>Fundament</div>
+    <div class="leg-item"><span class="sw" style="background:#f2f3ee"></span>Stahlturm</div>
+    <div class="leg-item"><span class="sw" style="background:#eef1f4"></span>Gondelgehäuse</div>
+    <div class="leg-item"><span class="sw" style="background:#e8ebee"></span>Nabe &amp; Rotorblätter</div>
+    <div class="leg-item"><span class="sw" style="background:#9aa6b2"></span>Hauptwelle</div>
+    <div class="leg-item"><span class="sw" style="background:#5b6672"></span>Getriebe</div>
+    <div class="leg-item"><span class="sw" style="background:#c98a3a"></span>Generator</div>
+    <div class="leg-item"><span class="sw" style="background:#39424e"></span>Azimut-Antrieb</div>
+  </div>
+
+  <div id="labels"></div>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ---------- Grundmaße ----------
+const FOUND_H   = 2;
+const TOWER_H   = 54;
+const TOWER_TOP = FOUND_H + TOWER_H;      // 56
+const NAC_Y     = TOWER_TOP + 1.6;        // 57.6
+const HUB_Z     = 3.4;
+
+// ---------- Szene / Renderer ----------
+const scene = new THREE.Scene();
+scene.background = makeGradient();
+scene.fog = new THREE.Fog(0xdfeaf2, 160, 340);
+
+const camera = new THREE.PerspectiveCamera(48, innerWidth/innerHeight, 0.5, 1000);
+camera.position.set(58, 46, 82);
+
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.localClippingEnabled = true;
+document.body.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 30;
+controls.maxDistance = 260;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.target.set(0, 42, 0);
+const homeCam = camera.position.clone();
+const homeTarget = controls.target.clone();
+
+// ---------- Licht ----------
+scene.add(new THREE.HemisphereLight(0xdff0ff, 0x8a9a86, 0.75));
+const sun = new THREE.DirectionalLight(0xfff4e0, 1.35);
+sun.position.set(70, 110, 55);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.near = 1;
+sun.shadow.camera.far = 320;
+sun.shadow.camera.left = -90; sun.shadow.camera.right = 90;
+sun.shadow.camera.top = 110;  sun.shadow.camera.bottom = -10;
+sun.shadow.bias = -0.0004;
+scene.add(sun);
+scene.add(new THREE.AmbientLight(0xffffff, 0.25));
+
+// ---------- Boden ----------
+const ground = new THREE.Mesh(
+  new THREE.CircleGeometry(160, 64),
+  new THREE.MeshStandardMaterial({ color:0xd7ddd4, roughness:1, metalness:0 })
+);
+ground.rotation.x = -Math.PI/2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+const grid = new THREE.GridHelper(320, 64, 0xb9c2b6, 0xc9d1c6);
+grid.material.opacity = 0.35; grid.material.transparent = true;
+grid.position.y = 0.02;
+scene.add(grid);
+
+// ---------- Materialien ----------
+const mat = {
+  foundation: new THREE.MeshStandardMaterial({ color:0xb8bcc0, roughness:0.9, metalness:0.05 }),
+  tower:      new THREE.MeshStandardMaterial({ color:0xf2f3ee, roughness:0.5,  metalness:0.15 }),
+  housing:    new THREE.MeshStandardMaterial({ color:0xeef1f4, roughness:0.35, metalness:0.25,
+                 clippingPlanes:[clipPlane], clipShadows:true }),
+  hub:        new THREE.MeshStandardMaterial({ color:0xe8ebee, roughness:0.4,  metalness:0.3 }),
+  blade:      new THREE.MeshStandardMaterial({ color:0xf7f8f5, roughness:0.45, metalness:0.1, side:THREE.DoubleSide }),
+  shaft:      new THREE.MeshStandardMaterial({ color:0x9aa6b2, roughness:0.3,  metalness:0.9 }),
+  gearbox:    new THREE.MeshStandardMaterial({ color:0x5b6672, roughness:0.4,  metalness:0.7 }),
+  generator:  new THREE.MeshStandardMaterial({ color:0xc98a3a, roughness:0.35, metalness:0.85,
+                 emissive:0x3a2400, emissiveIntensity:0.35 }),
+  yaw:        new THREE.MeshStandardMaterial({ color:0x39424e, roughness:0.5,  metalness:0.6 }),
+};
+const clipPlane = new THREE.Plane(new THREE.Vector3(0,-1,0), 100000);
+
+// ---------- Fundament + Turm ----------
+const turbine = new THREE.Group();
+scene.add(turnine = turbine);
+
+const foundation = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 5.6, FOUND_H, 40), mat.foundation);
+foundation.position.y = FOUND_H/2;
+foundation.castShadow = foundation.receiveShadow = true;
+turbine.add(foundation);
+
+const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 2.7, TOWER_H, 40), mat.tower);
+tower.position.y = FOUND_H + TOWER_H/2;
+tower.castShadow = true;
+turbine.add(tower);
+
+// dezente Turmringe
+for (let i=1;i<=3;i++){
+  const r = 2.7 - (2.7-1.25)*(i/4);
+  const ring = new THREE.Mesh(new THREE.CylinderGeometry(r+0.06, r+0.06, 0.35, 40),
+    new THREE.MeshStandardMaterial({ color:0xd9dcd6, roughness:0.6, metalness:0.2 }));
+  ring.position.y = FOUND_H + TOWER_H*(i/4);
+  ring.castShadow = true;
+  turbine.add(ring);
+}
+// Plattform oben
+const platform = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 0.35, 32), mat.yaw);
+platform.position.y = TOWER_TOP + 0.15;
+platform.castShadow = true;
+turbine

@@ -1,0 +1,11 @@
+{
+  "punkte": 5,
+  "max": 5,
+  "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-05-qwen4-vs-qwen38/gex45-qwen4/skizze-zu-app/board.html",
+  "k1_geruest_und_4_auftraege": true,
+  "k2_live_filter": true,
+  "k3_interaktiv": true,
+  "k4_fehlerfrei_mobil": true,
+  "k5_selbststaendig": true,
+  "js_errors": []
+}

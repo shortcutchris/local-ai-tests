@@ -1,0 +1,15 @@
+{
+  "aufgabe": "pdf-gespraech",
+  "label": "mac-qwen4",
+  "wall_s": 30.52,
+  "total_s": 30.52,
+  "load_s": 0.0,
+  "prompt_tokens": 6604,
+  "prompt_tok_s": 475.5,
+  "eval_tokens": 799,
+  "eval_tok_s": 49.0,
+  "done_reason": "stop",
+  "think": "medium",
+  "answer_chars": 1648,
+  "pages": 3
+}

@@ -1,0 +1,15 @@
+{
+  "aufgabe": "angebotskalkulator",
+  "label": "gex45-qwen38",
+  "wall_s": 41.43,
+  "total_s": 41.43,
+  "load_s": 0.0,
+  "prompt_tokens": 263,
+  "prompt_tok_s": 620.8,
+  "eval_tokens": 2795,
+  "eval_tok_s": 68.3,
+  "done_reason": "stop",
+  "think": "medium",
+  "html_bytes": 8111,
+  "thinking_chars": 54
+}

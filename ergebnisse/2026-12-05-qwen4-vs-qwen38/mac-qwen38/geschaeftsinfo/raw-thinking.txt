@@ -1,0 +1,42 @@
+The user wants me to create a single HTML file with embedded CSS for a monthly business report for a fictional carpentry workshop "Werkstatt Eiche & Sohn" for August 2026.
+
+Let me calculate the required values:
+- Umsatz Juni: 84.300 €
+- Umsatz Juli: 91.700 €
+- Umsatz August: 88.200 €
+- Materialkosten August: 31.500 €
+- Personalkosten August: 38.900 €
+- Auftragseingang August: 14 Aufträge (6 Möbel nach Maß, 5 Innenausbau, 3 Restaurierung)
+
+Calculations:
+- Quartalsumsatz (Juni bis August): 84.300 + 91.700 + 88.200 = 264.200 €
+- Rohertrag August: 88.200 - 31.500 - 38.900 = 17.800 €
+- Umsatzveränderung August gegenüber Juli: (88.200 - 91.700) / 91.700 * 100 = -3.500 / 91.700 * 100 = -3.8168...% ≈ -3,8%
+
+Let me verify: -3500 / 91700 = -0.038168... * 100 = -3.8168...% → -3,8% (one decimal place)
+
+Structure:
+- Header with title and month
+- Three KPI tiles (Kennzahlen-Kacheln)
+- A small monthly table
+- Two short paragraphs for context/assessment
+- Footer
+
+Requirements:
+- Only HTML with embedded CSS
+- No external resources
+- No images
+- Responsive
+- German text
+- Single page
+
+Let me create a clean, professional design with embedded CSS. I'll use a wood/carpentry theme with warm colors.
+
+Let me structure the three KPI tiles - I'll pick the most important ones:
+1. Quartalsumsatz: 264.200 €
+2. Rohertrag August: 17.800 €
+3. Umsatzveränderung: -3,8%
+
+The table should show the monthly data (June, July, August) with revenue and maybe costs.
+
+Let me write the complete HTML now.

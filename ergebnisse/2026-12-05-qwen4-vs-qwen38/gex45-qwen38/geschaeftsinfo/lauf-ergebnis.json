@@ -1,0 +1,15 @@
+{
+  "aufgabe": "geschaeftsinfo",
+  "label": "gex45-qwen38",
+  "wall_s": 42.4,
+  "total_s": 42.4,
+  "load_s": 4.43,
+  "prompt_tokens": 278,
+  "prompt_tok_s": 494.7,
+  "eval_tokens": 2465,
+  "eval_tok_s": 65.9,
+  "done_reason": "stop",
+  "think": "medium",
+  "html_bytes": 6401,
+  "thinking_chars": 255
+}

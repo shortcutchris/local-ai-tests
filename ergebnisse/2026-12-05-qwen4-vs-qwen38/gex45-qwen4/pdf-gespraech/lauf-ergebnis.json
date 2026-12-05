@@ -1,0 +1,15 @@
+{
+  "aufgabe": "pdf-gespraech",
+  "label": "gex45-qwen4",
+  "wall_s": 22.44,
+  "total_s": 22.44,
+  "load_s": 0.01,
+  "prompt_tokens": 6604,
+  "prompt_tok_s": 888.2,
+  "eval_tokens": 991,
+  "eval_tok_s": 66.9,
+  "done_reason": "stop",
+  "think": "medium",
+  "answer_chars": 1542,
+  "pages": 3
+}

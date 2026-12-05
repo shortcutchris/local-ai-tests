@@ -1,0 +1,21 @@
+{
+  "datum": "2026-12-05",
+  "pruefer": "Antigravity Agent (Gegenlese-Check nach local-ai-tests Standard)",
+  "befunde": [
+    {
+      "bereich": "3D-Duell · Echter Fehlschlag",
+      "titel": "Mac Studio Qwen3.8 bricht nach 400 s mitten im Code ab",
+      "text": "Auf dem M1 Ultra verrannte sich Qwen3.8-27B trotz identischer Denkstufe 'medium' in 42.059 Zeichen internes Thinking, sprengte nach 400,3 s die 16.384-Token-Grenze (done_reason: length) und brach mitten im Three.js-Skript ab. Resultat: schwarzes Fenster ohne Windkraftanlage. Qwen4 (MLX NVFP4) war auf derselben Maschine in 143,4 s fertig und lieferte die detaillierteste 3D-Anlage (inkl. Turmtür, Anemometer und 652-kW-Kennlinie)."
+    },
+    {
+      "bereich": "Skizze → App · Detailfehler",
+      "titel": "GEX45-Qwen4 zählt 'Montage' mit zu 'In Fertigung'",
+      "text": "Die automatische Chrome-Prüfung gab 5/5. Erst die Sichtprüfung zeigte: gex45-qwen4 (Q4_K_M) zeigte oben 'In Fertigung: 2' statt '1', weil der erzeugte JS-Code Fertigung und Montage addierte. mac-qwen4 (NVFP4 MLX) und beide Qwen3.8-Läufe zählten exakt 4 / 1 / 1. Stilistisch: Qwen4 baut eine moderne Business-UI, Qwen3.8 ahmt sogar das Karopapier und die Handschrift der Vorlage nach."
+    },
+    {
+      "bereich": "Prüfskript-Korrektur (Transparenz)",
+      "titel": "Zwei Regex-Patzer in der Gegenlese korrigiert",
+      "text": "Im ersten Automatik-Lauf übersah der Regex bei mac-qwen4 ('Davon ist im Bericht **nichts** enthalten') und mac-qwen38 ('14 neue Aufträge' sowie 'steht **nichts**') korrekte Antworten. Beide Muster wurden nachgebessert und transparent dokumentiert — genau deshalb verlangt local-ai-tests immer eine manuelle Gegenlese."
+    }
+  ]
+}

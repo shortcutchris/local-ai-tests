@@ -1,0 +1,114 @@
+The user wants a single self-contained HTML file implementing a workshop order board ("Auftragsboard") based on a hand-drawn sketch. Let me carefully parse the sketch.
+
+Title: "Werkstatt Eiche & Sohn — Auftragsboard" with a red "+ Neuer Auftrag" button top right.
+
+Three KPI tiles:
+- "Aufträge gesamt" = 4 (light blue background)
+- "In Fertigung" = 1 (light yellow/cream background, orange number)
+- "Fertig" = 1 (light green background, green number)
+
+Filter buttons: Alle (active, blue), Planung, Fertigung, Montage, Fertig. Plus a search field "Suche: Kunde oder Nr...".
+
+Table columns: Nr. | Kunde & Projekt | Maschine / Bereich | Termin | Status (Klick)
+
+Rows:
+- A-204 | Bäckerei Lindner – Ladentheke Eiche | CNC-Fräse | 12.12.2026 | Fertigung
+- A-205 | Praxis Dr. Berg – Empfangstresen | Bankraum | 15.12.2026 | Planung
+- A-206 | Familie Kern – Einbauschrank Flur | Lackierkabine | 10.12.2026 | Montage
+- A-207 | Hotel Sonnenhof – 8 Esstische | CNC-Fräse | 08.12.2026 | Fertig
+
+Note: KPI "In Fertigung" = 1 matches A-204 (Fertigung). "Fertig" = 1 matches A-207. Good.
+
+Bottom hints (Hinweis für Umsetzung):
+- Filter-Buttons + Suchfeld filtern Tabelle live
+- Klick auf Status schaltet Planung -> Fertigung -> Montage -> Fertig
+- KPI-Kacheln oben zählen automatisch mit
+- '+ Neuer Auftrag' öffnet kurzes Formular und fügt neue Zeile ein
+
+Now design decisions. The sketch has a hand-drawn / sketchy aesthetic (rough borders, handwritten-ish font). I should reproduce that look: use a font like "Comic Sans MS" or a handwriting Google font? No external resources allowed. So use system fonts; maybe a cursive fallback. The sketch uses a monospace-ish handwritten look. I'll use a font stack like 'Comic Sans MS', 'Segoe Print', cursive for headings and a clean sans for body, or just keep the sketchy vibe with rough borders via CSS (border with slight irregularity is hard). I'll use box-shadow / border-radius variations to mimic hand-drawn. Actually a common trick: use `border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;` to create a wobbly hand-drawn border. That's nice and matches the sketch. I'll apply that to tiles, buttons, table container.
+
+Background: light grid paper look (the sketch has faint grid). I can do a CSS background with linear-gradients to make a grid pattern.
+
+Colors:
+- Title black.
+- + Neuer Auftrag button: red border, red text.
+- KPI tiles: blue tile bg #e8f0fe-ish, yellow tile #fdf6d8, green tile #e3f4e8.
+- Filter active button: blue border + light blue bg.
+- Status buttons: blue border, light blue bg, blue text.
+- Nr. column blue text.
+- Hint text red heading, black bullets.
+
+Functionality:
+- Data array of orders.
+- Render table from data, applying current filter (status) and search query.
+- Filter buttons set active filter; "Alle" shows all.
+- Search input filters by customer or number (case-insensitive).
+- Status click cycles through statuses array.
+- KPI recompute: total = data.length; inFertigung = count status==='Fertigung'; fertig = count status==='Fertig'.
+- New order form: a modal or inline form with fields Nr, Kunde & Projekt, Maschine/Bereich, Termin, Status (default Planung). On submit, push to data, re-render, close form. Auto-generate Nr if empty? The sketch says "fügt neue Zeile ein". I'll provide fields and auto-increment Nr if left blank.
+
+Let me make the form a simple modal overlay (no external). Keep it short.
+
+Responsiveness: table should scroll horizontally on small screens; KPI tiles wrap; filter row wraps.
+
+Let me write the code.
+
+Status cycle order: ['Planung','Fertigung','Montage','Fertig'].
+
+For status button styling, maybe color-code by status? Sketch shows all blue. I'll keep blue but maybe add subtle color per status for clarity? The sketch shows uniform blue boxes. I'll keep them blue to match, but maybe give a tiny left accent. Keep simple: blue.
+
+Actually to make it nicer and still match, I'll color the status text/border by status: Planung gray, Fertigung orange, Montage blue, Fertig green? The sketch shows all blue though. The instruction says "übernehme ... exakte ... Statuswerte". The visual style is sketchy blue. I'll keep blue boxes but it's fine. I'll add a small colored dot maybe. Hmm, keep faithful: blue boxes. I'll do blue.
+
+Let me ensure KPI "In Fertigung" counts only 'Fertigung' status (not Montage). Yes.
+
+Now the search placeholder "Suche: Kunde oder Nr...".
+
+Filter buttons: Alle, Planung, Fertigung, Montage, Fertig.
+
+Let me build render function that filters.
+
+Edge: when filter active and search, combine.
+
+New order form fields: Nr (optional), Kunde & Projekt, Maschine / Bereich, Termin (date input? sketch shows dd.mm.yyyy; I'll use text or date input; use date input and format to dd.mm.yyyy on display). Status select default Planung.
+
+I'll store termin as string dd.mm.yyyy. For new order use a date input and convert.
+
+Let's write.
+
+I'll add a modal with overlay.
+
+Now produce final HTML.
+
+Make sure no external resources. Use emoji? none needed.
+
+Let's write the CSS for hand-drawn borders via a class .sketch with the wobbly radius and a 2px solid #222 border, plus slight rotation? Keep minimal.
+
+I'll add a subtle paper grid background on body.
+
+Let's code now.
+
+For the table, on small screens wrap in a div with overflow-x:auto.
+
+Status button click: stopPropagation not needed.
+
+I'll attach event listeners via delegation or per-render. I'll re-render and attach onclick via addEventListener after building rows, or use data attributes and delegation. Delegation is cleaner.
+
+Let me implement render() that builds tbody innerHTML and then we rely on delegation on tbody for status clicks.
+
+Filter buttons: data-filter attribute.
+
+Search input: on input event.
+
+New order button: open modal.
+
+Modal form submit: read values, push, close, re-render, reset filter? keep filter.
+
+Auto Nr: find max numeric suffix among existing 'A-###' and +1, or just use provided.
+
+I'll generate default Nr like 'A-' + (208) etc. Compute max.
+
+Let's finalize.
+
+KPI numbers update in render.
+
+Write the code.

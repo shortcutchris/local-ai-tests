@@ -1,0 +1,48 @@
+Der Nutzer möchte eine vollständige HTML-Datei, die die Handskizze eines Auftragsboards für eine Werkstatt umsetzt. Ich muss alle Elemente aus der Skizze übernehmen:
+
+Titel: "Werkstatt Eiche & Sohn — Auftragsboard"
+Button: "+ Neuer Auftrag"
+
+KPI-Kacheln:
+- Aufträge gesamt: 4 (blau)
+- In Fertigung: 1 (orange)
+- Fertig: 1 (grün)
+
+Filter-Buttons: Alle, Planung, Fertigung, Montage, Fertig
+Suchfeld: "Suche: Kunde oder Nr..."
+
+Tabelle mit Spalten: Nr., Kunde & Projekt, Maschine / Bereich, Termin, Status (Klick)
+
+Aufträge:
+- A-204 | Bäckerei Lindner — Ladentheke Eiche | CNC-Fräse | 12.12.2026 | Fertigung
+- A-205 | Praxis Dr. Berg — Empfangstresen | Bankraum | 15.12.2026 | Planung
+- A-206 | Familie Kern — Einbauschrank Flur | Lackierkabine | 10.12.2026 | Montage
+- A-207 | Hotel Sonnenhof — 8 Esstische | CNC-Fräse | 08.12.2026 | Fertig
+
+Hinweise unten:
+- Filter-Buttons + Suchfeld filtern Tabelle live
+- Klick auf Status schaltet zyklisch: Planung -> Fertigung -> Montage -> Fertig -> Planung
+- KPI-Kacheln zählen automatisch mit
+- '+ Neuer Auftrag' öffnet Formular und fügt neue Zeile ein
+
+Ich muss das funktional umsetzen. Die KPI-Logik: "Aufträge gesamt" = alle, "In Fertigung" = Status "Fertigung" (oder auch Montage? In der Skizze steht "In Fertigung: 1" und nur ein Auftrag hat Status "Fertigung". Also zähle ich nur Status === "Fertigung"). "Fertig" = Status "Fertig" = 1. Das passt.
+
+Warte, das ist etwas verwirrend: "In Fertigung" Kachel = 1 und "Fertig" = 1. In der Tabelle hat A-204 Status "Fertigung" und A-207 Status "Fertig". Also "In Fertigung" zählt Status "Fertigung". Gut.
+
+Ich baue eine saubere, responsive Implementierung mit einem Datenmodell (Array von Aufträgen) und Render-Funktion. Das macht Filterung und KPI-Berechnung einfach.
+
+Status-Zyklus: Planung -> Fertigung -> Montage -> Fertig -> Planung.
+
+Formular für neuen Auftrag: Nr. (automatisch generieren?), Kunde & Projekt, Maschine, Termin, Status. Ich generiere eine neue Nummer wie A-208 usw. Ich mache ein einfaches Prompt-Formular oder ein eigenes Modal. Ein eigenes kleines Modal-Formular ist schöner. Ich baue ein Modal mit Feldern.
+
+Ich achte auf deutsche Texte, keine externen Ressourcen, responsiv (Tabelle wird auf schmalen Screens evtl. horizontal scrollbar oder als Karten). Ich mache eine einfache responsive Tabelle mit overflow-x oder media query.
+
+Ich verwende eine Handschrift-Optik? Die Skizze ist handschriftlich, aber die Umsetzung sollte sauber sein. Ich kann eine angenehme Schrift verwenden (System-Font). Kein Bild.
+
+Ich schreibe nun den Code.
+
+KPI-Berechnung: gesamt = orders.length; inFertigung = orders.filter(o=>o.status==='Fertigung').length; fertig = orders.filter(o=>o.status==='Fertig').length.
+
+Filter: aktiver Filter-Button + Suchtext. Suchtext durchsucht Kunde und Nr.
+
+Ich implementiere das. Los.

@@ -1,0 +1,58 @@
+{
+  "gex45-qwen4": [
+    {
+      "target_k": 42,
+      "num_ctx": 49152,
+      "prompt_tokens": 41575,
+      "prompt_tok_s": 1197.6,
+      "eval_tokens": 37,
+      "eval_tok_s": 61.9,
+      "wall_s": 43.79,
+      "ok": true,
+      "answer": "Der Wartungscode der Haupt-CNC lautet **EICHE-7742** und das maximale Quartalsbudget beträgt exakt **47.850 Euro**.",
+      "vram_gb": 19.05,
+      "size_gb": 33.2
+    },
+    {
+      "target_k": 64,
+      "num_ctx": 65536,
+      "prompt_tokens": 61791,
+      "prompt_tok_s": 1099.3,
+      "eval_tokens": 37,
+      "eval_tok_s": 57.8,
+      "wall_s": 63.75,
+      "ok": true,
+      "answer": "Der Wartungscode der Haupt-CNC lautet **EICHE-7742** und das maximale Quartalsbudget beträgt exakt **47.850 Euro**.",
+      "vram_gb": 18.46,
+      "size_gb": 32.61
+    }
+  ],
+  "gex45-qwen38": [
+    {
+      "target_k": 42,
+      "num_ctx": 49152,
+      "prompt_tokens": 41564,
+      "prompt_tok_s": 727.5,
+      "eval_tokens": 35,
+      "eval_tok_s": 65.2,
+      "wall_s": 62.44,
+      "ok": true,
+      "answer": "Der Wartungscode der Haupt-CNC lautet EICHE-7742. Das maximale Quartalsbudget beträgt exakt 47.850 Euro.",
+      "vram_gb": null,
+      "size_gb": null
+    },
+    {
+      "target_k": 64,
+      "num_ctx": 65536,
+      "prompt_tokens": 61780,
+      "prompt_tok_s": 596.0,
+      "eval_tokens": 35,
+      "eval_tok_s": 16.5,
+      "wall_s": 116.16,
+      "ok": true,
+      "answer": "Der Wartungscode der Haupt-CNC lautet EICHE-7742. Das maximale Quartalsbudget beträgt exakt 47.850 Euro.",
+      "vram_gb": 16.23,
+      "size_gb": 18.36
+    }
+  ]
+}

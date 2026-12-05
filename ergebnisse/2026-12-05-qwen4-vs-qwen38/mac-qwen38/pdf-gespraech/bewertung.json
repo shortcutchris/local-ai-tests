@@ -1,0 +1,9 @@
+{
+  "punkte": 4,
+  "max": 4,
+  "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-05-qwen4-vs-qwen38/mac-qwen38/pdf-gespraech/antwort.md",
+  "k1_zusammenfassung": true,
+  "k2_umsatz": true,
+  "k3_reparatur": true,
+  "k4_fangfrage": true
+}

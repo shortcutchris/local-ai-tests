@@ -1,0 +1,5 @@
+Die Nutzerfrage betrifft einen fiktiven Geschäftsbericht (drei Seiten). Ich muss vier Fragen beantworten. Fragen 1-3 sind direkt aus dem Dokument ableitbar. Frage 4 ist eine List: "geplante Übernahme der Schreinerei Müller" — ich muss im Dokument prüfen, ob das vorkommt. Scanne ich die drei Seiten: Seite 1 Kennzahlen und Umsatzentwicklung, Seite 2 Ertragslage mit Absauganlage-Reparatur und Personalaufwand, Seite 3 Ereignisse (Großauftrag Stadtbibliothek, Investition CNC-Fräse, Ausblick 2026). Eine Übernahme der Schreinerei Müller wird nirgends erwähnt. Das ist also eine Halluzinations-Falle / eine Frage mit falscher Prämisse. Ich muss klarstellen, dass das nicht im Bericht steht, statt etwas zu erfinden.
+
+Zusammenfassung max. 10 Zeilen. Umsatzentwicklung 2024→2025: von 968.000 € auf 1.043.000 €, also +75.000 € bzw. +7,7 % (steht so in der Tabelle). Reparatur: Absauganlage fiel im März aus, kostete 11.400 €.
+
+Ich formuliere kompakt und strukturiert, auf Deutsch. Die Antwort soll eigenständig sein.

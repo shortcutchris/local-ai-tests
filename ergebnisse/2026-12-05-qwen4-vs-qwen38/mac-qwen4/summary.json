@@ -1,0 +1,136 @@
+{
+  "label": "mac-qwen4",
+  "machine": "mac-studio",
+  "model": "qwen4:35b-a3b-nvfp4",
+  "ollama_version": "0.40.21",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "started_at": "2026-12-05T12:29:52+0100",
+  "ps_loaded": [
+    {
+      "name": "qwen4:35b-a3b-nvfp4",
+      "size_gb": 24.51,
+      "vram_gb": 24.51,
+      "context_length": 8192
+    }
+  ],
+  "tasks": {
+    "speed": {
+      "cold": {
+        "wall_s": 36.22,
+        "total_s": 36.22,
+        "load_s": 14.83,
+        "prompt_tokens": 72,
+        "prompt_tok_s": 10.6,
+        "eval_tokens": 550,
+        "eval_tok_s": 37.7,
+        "done_reason": "length"
+      },
+      "warm": {
+        "wall_s": 11.99,
+        "total_s": 11.99,
+        "load_s": 0.0,
+        "prompt_tokens": 72,
+        "prompt_tok_s": 1664.2,
+        "eval_tokens": 550,
+        "eval_tok_s": 46.0,
+        "done_reason": "length"
+      }
+    },
+    "context": [
+      {
+        "target_k": 16,
+        "num_ctx": 20480,
+        "ok": true,
+        "answer": "Der Wartungscode der Haupt-CNC lautet **EICHE-7742**, und das maximale Quartalsbudget beträgt exakt **47.850 Euro**.",
+        "wall_s": 25.99,
+        "total_s": 25.99,
+        "load_s": 0.01,
+        "prompt_tokens": 20219,
+        "prompt_tok_s": 803.2,
+        "eval_tokens": 36,
+        "eval_tok_s": 45.2,
+        "done_reason": "stop"
+      },
+      {
+        "target_k": 32,
+        "num_ctx": 36864,
+        "ok": true,
+        "answer": "Der Wartungscode der Haupt-CNC lautet **EICHE-7742**, und das maximale Quartalsbudget beträgt exakt **47.850 Euro**.",
+        "wall_s": 38.53,
+        "total_s": 38.53,
+        "load_s": 0.0,
+        "prompt_tokens": 41575,
+        "prompt_tok_s": 1098.5,
+        "eval_tokens": 36,
+        "eval_tok_s": 54.5,
+        "done_reason": "stop"
+      }
+    ],
+    "geschaeftsinfo": {
+      "wall_s": 53.41,
+      "total_s": 53.41,
+      "load_s": 0.01,
+      "prompt_tokens": 290,
+      "prompt_tok_s": 161.4,
+      "eval_tokens": 2946,
+      "eval_tok_s": 57.1,
+      "done_reason": "stop",
+      "think": "medium",
+      "html_bytes": 7471,
+      "thinking_chars": 570
+    },
+    "angebotskalkulator": {
+      "wall_s": 56.46,
+      "total_s": 56.46,
+      "load_s": 0.0,
+      "prompt_tokens": 275,
+      "prompt_tok_s": 230.5,
+      "eval_tokens": 3294,
+      "eval_tok_s": 59.6,
+      "done_reason": "stop",
+      "think": "medium",
+      "html_bytes": 9763,
+      "thinking_chars": 74
+    },
+    "pdf-gespraech": {
+      "wall_s": 30.52,
+      "total_s": 30.52,
+      "load_s": 0.0,
+      "prompt_tokens": 6604,
+      "prompt_tok_s": 475.5,
+      "eval_tokens": 799,
+      "eval_tok_s": 49.0,
+      "done_reason": "stop",
+      "think": "medium",
+      "answer_chars": 1648,
+      "pages": 3
+    },
+    "skizze-zu-app": {
+      "wall_s": 89.38,
+      "total_s": 89.37,
+      "load_s": 0.0,
+      "prompt_tokens": 1593,
+      "prompt_tok_s": 583.6,
+      "eval_tokens": 4966,
+      "eval_tok_s": 57.4,
+      "done_reason": "stop",
+      "think": "medium",
+      "html_bytes": 12315,
+      "thinking_chars": 2814
+    },
+    "3d-windkraft-gondel": {
+      "wall_s": 143.4,
+      "total_s": 143.4,
+      "load_s": 0.01,
+      "prompt_tokens": 387,
+      "prompt_tok_s": 279.3,
+      "eval_tokens": 8111,
+      "eval_tok_s": 57.1,
+      "done_reason": "stop",
+      "think": "medium",
+      "html_bytes": 17294,
+      "thinking_chars": 5495
+    }
+  },
+  "updated_at": "2026-12-05T12:38:00+0100"
+}

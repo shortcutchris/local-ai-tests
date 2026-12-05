@@ -1,0 +1,15 @@
+{
+  "aufgabe": "geschaeftsinfo",
+  "label": "mac-qwen38",
+  "wall_s": 76.92,
+  "total_s": 76.92,
+  "load_s": 0.06,
+  "prompt_tokens": 278,
+  "prompt_tok_s": 240.4,
+  "eval_tokens": 3756,
+  "eval_tok_s": 49.6,
+  "done_reason": "stop",
+  "think": "medium",
+  "html_bytes": 8316,
+  "thinking_chars": 1485
+}

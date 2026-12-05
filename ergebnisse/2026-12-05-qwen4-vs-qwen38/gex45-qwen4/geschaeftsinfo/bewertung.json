@@ -1,0 +1,26 @@
+{
+  "punkte": 5,
+  "max": 5,
+  "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-05-qwen4-vs-qwen38/gex45-qwen4/geschaeftsinfo/bericht.html",
+  "k1_geruest": true,
+  "k2_vorgaben": {
+    "84.300": true,
+    "91.700": true,
+    "88.200": true,
+    "31.500": true,
+    "38.900": true,
+    "14_auftraege": true,
+    "6_moebel": true,
+    "5_innenausbau_3_rest": true
+  },
+  "k2_ok": true,
+  "k3_berechnet": {
+    "quartal_264200": true,
+    "rohertrag_17800": true,
+    "delta_3_8": true
+  },
+  "k3_ok": true,
+  "k4_mobil": true,
+  "k5_selbststaendig": true,
+  "js_errors": []
+}

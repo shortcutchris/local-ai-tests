@@ -1,0 +1,20 @@
+{
+  "punkte": 5,
+  "max": 5,
+  "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-05-qwen4-vs-qwen38/gex45-qwen38/angebotskalkulator/kalkulator.html",
+  "k1_geruest_positionen": true,
+  "k2_startsummen": {
+    "netto_5000": true,
+    "mwst_950": true,
+    "brutto_5950": true
+  },
+  "k2_ok": true,
+  "k3_nach_aenderung": {
+    "gefunden": true,
+    "korrekt": true
+  },
+  "k3_ok": true,
+  "k4_mobil": true,
+  "k5_selbststaendig": true,
+  "js_errors": []
+}

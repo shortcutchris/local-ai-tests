@@ -1,0 +1,23 @@
+{
+  "punkte": 3,
+  "max": 5,
+  "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-05-qwen4-vs-qwen38/mac-qwen38/3d-windkraft-gondel/windkraft.html",
+  "k1_threejs_orbit": false,
+  "canvas_error": "Locator.bounding_box: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"canvas\").first\n",
+  "k2_canvas_rendert": false,
+  "k3_legende_details": {
+    "turm": true,
+    "gondel": true,
+    "rotor": true,
+    "getriebe": true,
+    "generator": true
+  },
+  "k3_legende": true,
+  "k4_controls": true,
+  "k4_details": {
+    "schnittansicht_btn": true,
+    "wind_slider": true
+  },
+  "k5_fehlerfrei": true,
+  "js_errors": []
+}

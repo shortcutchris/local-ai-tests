@@ -1,0 +1,101 @@
+Create a single HTML file using three.js. Wind turbine with tower, nacelle, cutaway view, rotating rotor, wind speed slider, power output display, shadows, OrbitControls, German legend.
+
+Let me write it carefully. Use importmap as specified. Build the scene:
+
+- Ground: circular plane, subtle green/gray.
+- Tower: tapered cylinder (CylinderGeometry with different top/bottom radii), white, height about 80.
+- Nacelle: group at the top. Housing: rounded box or capsule shape. Cutaway: toggle material transparency, or use clipping planes. Easier: toggle housing opacity to 0.25 and show internal components: main shaft (cylinder), gearbox (box), generator (cylinder), yaw drive (small motor).
+- Rotor: hub (sphere/cone spinner), 3 blades (tapered, twisted — use scaled box or lathe; easiest: create blade with a shape, or use a thin tapered box with slight twist via rotation). Blades slightly pitched (angestellt).
+- Rotation: rotor group rotates around z-axis (facing forward). Wind speed slider 0–25 m/s → RPM = windSpeed * factor, capped at rated. Power: cubic curve up to rated output (e.g., 3 MW at 12 m/s, cut-out at 25? Keep it simple: P = min(3, (v/12)^3 * 3) MW, 0 at v<3).
+- Lights: directional light with shadows, ambient/hemisphere.
+- UI: panel with legend, buttons, slider, readouts.
+
+Blade geometry: use a custom approach — create a blade with a series of segments? Easier: use CylinderGeometry with radialSegments, scale to flatten, taper. Or use LatheGeometry? Blade: create with BoxGeometry with many height segments, modify vertices to taper and twist. That's doable: BoxGeometry(1, length, 0.15, 1, 20, 1), then loop through vertices: taper width by y, twist rotation proportional to y.
+
+Yaw: could slowly rotate the whole nacelle+rotor? Not required. Keep it fixed.
+
+Cutaway: housing material transparent toggle; also could use clipping plane. Use opacity toggle plus hide half? "halbtransparent oder geöffnet" — opacity is enough.
+
+Let me write the code.
+
+Structure:
+
+```html
+<!DOCTYPE html>
+<html lang="de">
+<head>... styles ...</head>
+<body>
+<div id="ui">...</div>
+<script type="importmap">...</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+...
+</script>
+</body>
+</html>
+```
+
+Scene setup: renderer with shadows, ACES tone mapping. Camera position (60, 40, 90), looking at (0, 45, 0).
+
+Tower: height 80, base radius 2.5, top 1.5. Position y=40. Add foundation: cylinder radius 4, height 1, y=0.5, plus a ground disk radius 120.
+
+Nacelle group at y=80. Housing: use a group; main body: box with rounded look — use CylinderGeometry rotated? Use a combination: main box (BoxGeometry 14x4.5x4.5) with a nose cone. Or use a capsule-like shape: CylinderGeometry along x-axis with radius 2.4, length 10, plus a cone nose. Let's do this: housing = cylinder along z-axis? Nacelle axis is along z (rotor faces +z). Housing: CylinderGeometry(2.4, 2.4, 11, 24) rotated 90° on x-axis, plus a sphere/cone nose at the front. Tail slightly tapered.
+
+Internal components (visible in cutaway):
+- Main shaft: cylinder radius 0.5, length 4, along z-axis, front part.
+- Gearbox: box 2.5x2x2, behind the shaft.
+- Generator: cylinder radius 1.2, length 3, along z-axis, behind the gearbox.
+- Yaw drive: small ring at the bottom + small motor box.
+- Also a brake, controller cabinet.
+
+Rotor group at the front of the nacelle (z = +6): hub sphere radius 1.2, spinner cone, 3 blades at 120° intervals, each blade with pitch angle (rotation around its own long axis) about 10°.
+
+Blade creation function:
+
+```js
+function makeBlade(){
+  const geo = new THREE.BoxGeometry(1.6, 26, 0.5, 4, 24, 1);
+  const pos = geo.attributes.position;
+  for (let i=0;i<pos.count;i++){
+    let x=pos.getX(i), y=pos.getY(i), z=pos.getZ(i);
+    const t = (y+13)/26; // 0 root, 1 tip
+    // taper
+    const taper = 1 - 0.75*t; // width
+    x *= (0.4 + 0.6*Math.min(1, t*4)) * taper; // round root
+    // twist
+    const twist = THREE.MathUtils.lerp(0.35, 0.02, t);
+    const nx = x*Math.cos(twist) - z*Math.sin(twist);
+    const nz = x*Math.sin(twist) + z*Math.cos(twist);
+    pos.setX(i,nx); pos.setZ(i,nz);
+  }
+  geo.computeVertexNormals();
+  ...
+}
+```
+
+Blade mesh: translate so root is at y=0: geo.translate(0, 13+1, 0). Then blade group with pitch rotation.
+
+Rotor rotation: rotorGroup.rotation.z += rpm.
+
+Wind slider: input range 0–25, step 0.5. RPM: rated 12 rpm at 11 m/s; rpm = v<3 ? 0 : min(12, (v-3)*1.6). Power: v<3 → 0; v>25? Slider max is 25; cut-out at 25? Keep it: P = min(3600, 300*(v-3)^3) kW? At v=12: 300*729=218kW, too low. Use P = min(3000, 1.9*(v-3)^3) kW: at 12 → 1385; at 15 → 3249 → capped at 3000. Good enough.
+
+Display: Drehzahl U/min, Leistung kW.
+
+Cutaway button toggles housing material opacity between 1 and 0.22, transparent true, and maybe also hides the nose? Keep the nose transparent too. Also show internal labels? Legend is a static HTML list with colored dots matching component colors.
+
+Legend colors: Hauptwelle (orange), Getriebe (yellow), Generator (green), Azimut (blue), Rotorblätter (white), Turm (light gray).
+
+Shadows: directional light with shadow camera covering the scene.
+
+Also add a subtle sky: scene.background color, fog.
+
+Yaw drive: ring gear (torus) at the base of the nacelle + small motor.
+
+Let me write the complete code.
+
+UI panel top-left: title, legend, controls (button, slider, readouts). German labels.
+
+Also animate the yaw? Not required; skip.
+
+Write the final HTML.

@@ -1,0 +1,15 @@
+{
+  "aufgabe": "3d-windkraft-gondel",
+  "label": "gex45-qwen38",
+  "wall_s": 97.01,
+  "total_s": 97.0,
+  "load_s": 8.33,
+  "prompt_tokens": 375,
+  "prompt_tok_s": 573.1,
+  "eval_tokens": 5270,
+  "eval_tok_s": 59.9,
+  "done_reason": "stop",
+  "think": "medium",
+  "html_bytes": 11864,
+  "thinking_chars": 2967
+}

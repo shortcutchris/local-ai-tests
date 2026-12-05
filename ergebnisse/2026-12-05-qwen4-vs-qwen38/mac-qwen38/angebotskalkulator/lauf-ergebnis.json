@@ -1,0 +1,15 @@
+{
+  "aufgabe": "angebotskalkulator",
+  "label": "mac-qwen38",
+  "wall_s": 90.01,
+  "total_s": 90.0,
+  "load_s": 0.02,
+  "prompt_tokens": 263,
+  "prompt_tok_s": 226.2,
+  "eval_tokens": 4914,
+  "eval_tok_s": 55.3,
+  "done_reason": "stop",
+  "think": "medium",
+  "html_bytes": 9779,
+  "thinking_chars": 4934
+}

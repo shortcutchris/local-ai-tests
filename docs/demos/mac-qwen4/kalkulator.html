@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Angebotskalkulator – Werkstatt Eiche &amp; Sohn</title>
+<style>
+  :root {
+    --braun-dunkel: #4e342e;
+    --braun: #6d4c41;
+    --eiche: #c8a165;
+    --eiche-hell: #f3e7d3;
+    --hintergrund: #faf6ef;
+    --text: #33261d;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    background: var(--hintergrund);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 1rem;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    padding: 1.5rem 1rem;
+    background: var(--braun-dunkel);
+    color: var(--eiche-hell);
+    border-radius: 8px 8px 0 0;
+  }
+
+  header h1 {
+    font-size: 1.6rem;
+    letter-spacing: 0.05em;
+  }
+
+  header p {
+    font-size: 0.95rem;
+    color: var(--eiche);
+    margin-top: 0.3rem;
+  }
+
+  main {
+    background: #fff;
+    padding: 1.5rem;
+    border: 1px solid #e0d5c1;
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+  }
+
+  h2 {
+    font-size: 1.2rem;
+    color: var(--braun-dunkel);
+    margin-bottom: 1rem;
+    border-bottom: 2px solid var(--eiche);
+    padding-bottom: 0.4rem;
+  }
+
+  .tabelle-wrapper {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 560px;
+  }
+
+  th, td {
+    padding: 0.6rem 0.5rem;
+    text-align: left;
+    border-bottom: 1px solid #e8ddc9;
+    vertical-align: middle;
+  }
+
+  thead th {
+    background: var(--eiche-hell);
+    color: var(--braun-dunkel);
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  td.gesamt, th.gesamt {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  td input {
+    width: 100%;
+    padding: 0.45rem 0.5rem;
+    font-size: 1rem;
+    font-family: inherit;
+    border: 1px solid #cbbda0;
+    border-radius: 4px;
+    background: #fffdf8;
+    color: var(--text);
+  }
+
+  td input:focus {
+    outline: 2px solid var(--eiche);
+    border-color: var(--braun);
+  }
+
+  td input.menge {
+    max-width: 5.5rem;
+    text-align: right;
+  }
+
+  td input.preis {
+    max-width: 7.5rem;
+    text-align: right;
+  }
+
+  td input.beschreibung {
+    min-width: 10rem;
+  }
+
+  .zeile-entfernen {
+    background: transparent;
+    border: none;
+    color: #a0522d;
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+  }
+
+  .zeile-entfernen:hover {
+    background: var(--eiche-hell);
+  }
+
+  .aktionen {
+    margin-top: 1rem;
+  }
+
+  button.hinzufuegen {
+    background: var(--braun);
+    color: #fff;
+    border: none;
+    padding: 0.6rem 1.2rem;
+    font-size: 1rem;
+    font-family: inherit;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  button.hinzufuegen:hover {
+    background: var(--braun-dunkel);
+  }
+
+  .summen {
+    margin-top: 1.5rem;
+    margin-left: auto;
+    max-width: 340px;
+    background: var(--eiche-hell);
+    border-radius: 6px;
+    padding: 1rem;
+  }
+
+  .summen div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.3rem 0;
+  }
+
+  .summen .brutto {
+    border-top: 2px solid var(--braun);
+    margin-top: 0.4rem;
+    padding-top: 0.6rem;
+    font-weight: bold;
+    font-size: 1.15rem;
+    color: var(--braun-dunkel);
+  }
+
+  footer {
+    text-align: center;
+    font-size: 0.85rem;
+    color: #8a7a63;
+    padding: 1rem;
+  }
+
+  @media (max-width: 600px) {
+    body {
+      padding: 0.5rem;
+    }
+    main {
+      padding: 1rem;
+    }
+    header h1 {
+      font-size: 1.3rem;
+    }
+    .summen {
+      max-width: 100%;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Werkstatt Eiche &amp; Sohn</h1>
+    <p>Kunstschreinerei &middot; Angebotskalkulator</p>
+  </header>
+
+  <main>
+    <h2>Angebotspositionen</h2>
+
+    <div class="tabelle-wrapper">
+      <table id="positionen">
+        <thead>
+          <tr>
+            <th>Beschreibung</th>
+            <th>Menge</th>
+            <th>Einzelpreis (€)</th>
+            <th class="gesamt">Gesamt (€)</th>
+            <th aria-label="Aktionen"></th>
+          </tr>
+        </thead>
+        <tbody id="tbody">
+          <tr>
+            <td><input type="text" class="beschreibung" value="Esstisch Eiche massiv"></td>
+            <td><input type="number" class="menge" value="1" min="0" step="1"></td>
+            <td><input type="number" class="preis" value="2450" min="0" step="0.01"></td>
+            <td class="gesamt">0,00 €</td>
+            <td><button type="button" class="zeile-entfernen" title="Position entfernen">&times;</button></td>
+          </tr>
+          <tr>
+            <td><input type="text" class="beschreibung" value="Stuhl Modell Land"></td>
+            <td><input type="number" class="menge" value="6" min="0" step="1"></td>
+            <td><input type="number" class="preis" value="385" min="0" step="0.01"></td>
+            <td class="gesamt">0,00 €</td>
+            <td><button type="button" class="zeile-entfernen" title="Position entfernen">&times;</button></td>
+          </tr>
+          <tr>
+            <td><input type="text" class="beschreibung" value="Lieferung und Montage"></td>
+            <td><input type="number" class="menge" value="1" min="0" step="1"></td>
+            <td><input type="number" class="preis" value="240" min="0" step="0.01"></td>
+            <td class="gesamt">0,00 €</td>
+            <td><button type="button" class="zeile-entfernen" title="Position entfernen">&times;</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="aktionen">
+      <button type="button" class="hinzufuegen" id="btnHinzufuegen">+ Position hinzufügen</button>
+    </div>
+
+    <div class="summen" aria-live="polite">
+      <div>
+        <span>Zwischensumme netto</span>
+        <span id="summeNetto">0,00 €</span>
+      </div>
+      <div>
+        <span>Mehrwertsteuer (19 %)</span>
+        <span id="summeMwst">0,00 €</span>
+      </div>
+      <div class="brutto">
+        <span>Gesamtbetrag brutto</span>
+        <span id="summeBrutto">0,00 €</span>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Werkstatt Eiche &amp; Sohn &middot; Musterhandwerk seit 1962 &middot; Alle Preise inkl. Angaben gemäß Angebot
+  </footer>
+</div>
+
+<script>
+  (function () {
+    var tbody = document.getElementById('tbody');
+    var elNetto = document.getElementById('summeNetto');
+    var elMwst = document.getElementById('summeMwst');
+    var elBrutto = document.getElementById('summeBrutto');
+    var btnHinzufuegen = document.getElementById('btnHinzufuegen');
+
+    function formatEuro(wert) {
+      return wert.toLocaleString('de-DE', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) + ' €';
+    }
+
+    function parseZahl(input) {
+      var wert = parseFloat(String(input.value).replace(',', '.'));
+      return isNaN(wert) || wert < 0 ? 0 : wert;
+    }
+
+    function berechne() {
+      var netto = 0;
+      var zeilen = tbody.querySelectorAll('tr');
+      for (var i = 0; i < zeilen.length; i++) {
+        var menge = parseZahl(zeilen[i].querySelector('.menge'));
+        var preis = parseZahl(zeilen[i].querySelector('.preis'));
+        var gesamt = menge * preis;
+        netto += gesamt;
+        zeilen[i].querySelector('.gesamt').textContent = formatEuro(gesamt);
+      }
+      var mwst = netto * 0.19;
+      var brutto = netto + mwst;
+      elNetto.textContent = formatEuro(netto);
+      elMwst.textContent = formatEuro(mwst);
+      elBrutto.textContent = formatEuro(brutto);
+    }
+
+    function erstelleZeile() {
+      var tr = document.createElement('tr');
+
+      var tdBeschreibung = document.createElement('td');
+      var inputBeschreibung = document.createElement('input');
+      inputBeschreibung.type = 'text';
+      inputBeschreibung.className = 'beschreibung';
+      inputBeschreibung.placeholder = 'Bezeichnung der Position';
+      tdBeschreibung.appendChild(inputBeschreibung);
+
+      var tdMenge = document.createElement('td');
+      var inputMenge = document.createElement('input');
+      inputMenge.type = 'number';
+      inputMenge.className = 'menge';
+      inputMenge.value = '1';
+      inputMenge.min = '0';
+      inputMenge.step = '1';
+      tdMenge.appendChild(inputMenge);
+
+      var tdPreis = document.createElement('td');
+      var inputPreis = document.createElement('input');
+      inputPreis.type = 'number';
+      inputPreis.className = 'preis';
+      inputPreis.value = '0';
+      inputPreis.min = '0';
+      inputPreis.step = '0.01';
+      tdPreis.appendChild(inputPreis);
+
+      var tdGesamt = document.createElement('td');
+      tdGesamt.className = 'gesamt';
+      tdGesamt.textContent = '0,00 €';
+
+      var tdAktion = document.createElement('td');
+      var btnEntfernen = document.createElement('button');
+      btnEntfernen.type = 'button';
+      btnEntfernen.className = 'zeile-entfernen';
+      btnEntfernen.title = 'Position entfernen';
+      btnEntfernen.textContent = '\u00d7';
+      tdAktion.appendChild(btnEntfernen);
+
+      tr.appendChild(tdBeschreibung);
+      tr.appendChild(tdMenge);
+      tr.appendChild(tdPreis);
+      tr.appendChild(tdGesamt);
+      tr.appendChild(tdAktion);
+
+      return tr;
+    }
+
+    tbody.addEventListener('input', berechne);
+
+    tbody.addEventListener('click', function (e) {
+      var btn = e.target.closest('.zeile-entfernen');
+      if (btn) {
+        btn.closest('tr').remove();
+        berechne();
+      }
+    });
+
+    btnHinzufuegen.addEventListener('click', function () {
+      var tr = erstelleZeile();
+      tbody.appendChild(tr);
+      tr.querySelector('.beschreibung').focus();
+      berechne();
+    });
+
+    berechne();
+  })();
+</script>
+</body>
+</html>

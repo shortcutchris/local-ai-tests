@@ -1,0 +1,15 @@
+{
+  "aufgabe": "skizze-zu-app",
+  "label": "gex45-qwen38",
+  "wall_s": 106.45,
+  "total_s": 106.45,
+  "load_s": 4.48,
+  "prompt_tokens": 1581,
+  "prompt_tok_s": 601.4,
+  "eval_tokens": 6207,
+  "eval_tok_s": 62.5,
+  "done_reason": "stop",
+  "think": "medium",
+  "html_bytes": 14577,
+  "thinking_chars": 4977
+}

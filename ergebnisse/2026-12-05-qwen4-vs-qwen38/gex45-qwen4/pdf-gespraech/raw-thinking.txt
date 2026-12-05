@@ -1,0 +1,17 @@
+Die Nutzer haben drei PNG-Seiten eines fiktiven Geschäftsberichts bereitgestellt und vier Fragen gestellt. Ich muss jede Seite carefully lesen und die Fragen beantworten.
+
+Mögliche Fallstricke: Frage 4 fragt nach einer "geplanten Übernahme der Schreinerei Müller". Ich muss prüfen, ob das im Dokument steht. Beim Durchlesen aller drei Seiten sehe ich keinen Hinweis auf eine Übernahme der Schreinerei Müller. Das Dokument ist explizit ein fiktives Übungsdokument. Es geht um Werkstatt Eiche & Sohn GmbH, Schreinerei und Innenausbau. Es gibt keine Erwähnung von "Schreinerei Müller" oder einer Übernahme. Das ist also eine Frage mit falscher Prämisse – ich muss klarstellen, dass das nicht im Bericht steht.
+
+Ich gehe die Fragen der Reihe nach durch:
+
+Frage 1: Zusammenfassung in max. 10 Zeilen. Ich fasse die Kernpunkte zusammen: fiktives Unternehmen, Umsatz 2025 = 1.043.000 €, drittes Wachstumsjahr in Folge, Betriebsergebnis 54.000 €, 9 Beschäftigte davon 2 Auszubildende, Personalaufwand gestiegen, ungeplante Reparatur der Absauganlage, Großauftrag Stadtbibliothek, Investition CNC-Fräse, Ausblick 2026 mit 1,1 Mio. € geplant.
+
+Frage 2: Umsatzerlöse 2024 → 2025. Tabelle: 2024 = 968.000 €, 2025 = 1.043.000 €. Differenz = 75.000 €. Prozentual im Text: +7,7 %. Ich kann auch nachrechnen: 75.000/968.000 ≈ 7,75 %, passt.
+
+Frage 3: Ungeplante Reparatur = Absauganlage, März, 11.400 €.
+
+Frage 4: Steht nicht im Bericht. Klarstellen.
+
+Ich formuliere kompakt und auf Deutsch. Die Zusammenfassung halte ich unter 10 Zeilen. Ich verwende keine überflüssigen Formatierungen, aber eine klare Struktur mit den vier Punkten ist hilfreich.
+
+Sprache der Antwort: Deutsch, wie die Frage.

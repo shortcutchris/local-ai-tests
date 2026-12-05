@@ -1,0 +1,15 @@
+{
+  "aufgabe": "skizze-zu-app",
+  "label": "mac-qwen4",
+  "wall_s": 89.38,
+  "total_s": 89.37,
+  "load_s": 0.0,
+  "prompt_tokens": 1593,
+  "prompt_tok_s": 583.6,
+  "eval_tokens": 4966,
+  "eval_tok_s": 57.4,
+  "done_reason": "stop",
+  "think": "medium",
+  "html_bytes": 12315,
+  "thinking_chars": 2814
+}

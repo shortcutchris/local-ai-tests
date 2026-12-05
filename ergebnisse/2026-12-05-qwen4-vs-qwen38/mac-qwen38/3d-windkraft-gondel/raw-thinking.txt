@@ -1,0 +1,996 @@
+The user wants a single complete HTML file with three.js showing a modern wind turbine with detailed nacelle as an interactive 3D explanatory model. Let me build this carefully.
+
+Requirements:
+- Foundation and slightly conical white steel tower on a subtle ground plane.
+- Nacelle housing on top of tower with toggleable cross-section view (button 'Schnittansicht'): in cross-section mode the housing becomes semi-transparent or opens, so inside main shaft, gearbox, generator, and yaw drive are clearly visible.
+- Rotor at front of hub with three slim, slightly pitched rotor blades that rotate continuously.
+- A slider for wind speed (0-25 m/s) that controls rotor RPM live and shows current power/RPM.
+- Light with shadows, OrbitControls for rotating and zooming, and a compact German parts legend.
+- Load three.js with the exact importmap, import OrbitControls from "three/addons/controls/OrbitControls.js".
+- Everything in one file, no build step, no external models or textures, German UI labels.
+- Respond only with complete HTML code starting with <!DOCTYPE html>.
+
+Let me design this. I'll create a nice modern UI with a control panel. Let me think about the turbine geometry.
+
+Tower: cone (CylinderGeometry with different top/bottom radii), white steel.
+Foundation: a cylinder base.
+Nacelle: a box or rounded shape on top.
+Rotor: hub + 3 blades.
+Inside nacelle: main shaft, gearbox, generator, yaw drive.
+
+Let me build the geometry.
+
+I'll make the turbine tall. Tower height maybe 60 units. Let me use a scale.
+
+Let me set up:
+- Ground plane at y=0.
+- Foundation: cylinder radius 4, height 2, at y=1.
+- Tower: cone from radius 2.5 (bottom) to 1.2 (top), height 55, centered at y = 2 + 27.5 = 29.5.
+- Nacelle at top, y ~ 57.
+- Rotor hub at front of nacelle.
+
+Let me think about orientation. The rotor faces +Z (front). Nacelle is a horizontal box.
+
+Nacelle: a rounded box, length ~8 (along Z), width ~3, height ~3.5. Positioned at top of tower.
+
+Inside nacelle:
+- Main shaft: horizontal cylinder along Z axis, from gearbox to hub.
+- Gearbox: a box/cylinder.
+- Generator: a cylinder behind gearbox.
+- Yaw drive: a ring/cylinder at the base of nacelle connecting to tower.
+
+Cross-section mode: make nacelle housing semi-transparent.
+
+Let me write the code.
+
+For the rotor blades: slim, slightly pitched. I'll create a blade shape using a custom geometry or a tapered box. A blade could be a thin elongated shape. Let me use a BoxGeometry that's long and thin, tapered. Actually to make it look like a blade, I could use a LatheGeometry or a custom shape. Let me use a simple approach: a thin tapered box with slight twist.
+
+Actually, let me make blades from a shape extruded or a scaled geometry. A blade: length ~30, width ~1.5 at root tapering to ~0.3 at tip, thin. I'll use a custom BufferGeometry or just a scaled box with rotation for pitch.
+
+Let me use a tapered blade via CylinderGeometry with different radii? No, that's round. Better to use a box and taper by scaling vertices, or use a Shape + ExtrudeGeometry.
+
+Let me create a blade using a Shape (airfoil-ish profile) extruded along length, then taper. Actually simpler: use a thin box, and give it a slight pitch rotation. To make it tapered, I can build a custom geometry.
+
+Let me just make a blade from a flattened, tapered shape. I'll create a function that builds a blade mesh.
+
+I'll use a simple approach: a blade is a group with a box that's long (Z), thin (X), and has some width (Y). Give it a slight pitch. To taper, I can use a CylinderGeometry with 4 radial segments? Hmm.
+
+Let me use ExtrudeGeometry with a Shape that's an airfoil cross-section, extruded along the blade length, then scale the tip. Actually ExtrudeGeometry extrudes uniformly. To taper I'd need to modify.
+
+Simplest good-looking: use a LatheGeometry? No.
+
+Let me just build a blade as a tapered box by creating a custom BufferGeometry with 8 vertices (a box) where the far end is smaller. That gives a nice tapered blade. Then add pitch.
+
+Actually, let me make it cleaner. I'll create a blade shape:
+- Root at hub, tip far out.
+- Cross section: an airfoil-like ellipse.
+
+I'll build a parametric blade: for a set of stations along the length, define an airfoil cross-section (ellipse) with decreasing chord and increasing twist. Build the geometry by connecting rings. This gives a nice realistic blade.
+
+Let me do that. It's more work but looks great.
+
+Blade geometry function:
+```
+function makeBlade() {
+  const stations = 20;
+  const length = 32;
+  const positions = [];
+  const normals = [];
+  const indices = [];
+  const segments = 12; // around
+  for (let i = 0; i <= stations; i++) {
+    const t = i / stations;
+    const y = t * length; // along blade
+    // chord (width) tapers
+    const chord = 2.2 * Math.pow(1 - t, 0.5) + 0.15;
+    // thickness
+    const thick = chord * 0.18;
+    // twist
+    const twist = (1 - t) * 0.5; // radians
+    for (let j = 0; j <= segments; j++) {
+      const a = (j / segments) * Math.PI * 2;
+      // airfoil ellipse
+      let x = Math.cos(a) * chord * 0.5;
+      let z = Math.sin(a) * thick * 0.5;
+      // apply twist around y
+      const cx = x * Math.cos(twist) - z * Math.sin(twist);
+      const cz = x * Math.sin(twist) + z * Math.cos(twist);
+      positions.push(cx, y, cz);
+    }
+  }
+  // indices
+  ...
+}
+```
+
+This creates a blade along +Y. Then I rotate it to point outward from hub.
+
+Actually let me keep blade along Y and then position/rotate in the rotor group.
+
+Let me build the rotor:
+- Hub: a cone/sphere at center.
+- 3 blades at 120° apart, each rotated around the rotor axis (Z, pointing forward).
+
+The rotor axis is along Z (front of nacelle). Blades extend radially in the XY plane. So each blade points outward in XY plane. I'll create blade along Y, then for blade k, rotate around Z by k*120°.
+
+The rotor group rotates around Z (its local axis). The rotor group is positioned at the front of the nacelle, and the whole rotor spins.
+
+Let me set up the rotor group at the hub position, and rotate it around its local Z axis.
+
+Now the wind speed slider controls RPM. Power curve: below cut-in (3 m/s) no rotation, rated at ~12 m/s, cut-out at 25 m/s. Let me make a simple power curve.
+
+RPM: proportional to wind speed up to rated, then constant. Let me do:
+- windSpeed 0-3: 0 rpm
+- 3-12: ramp up to ~15 rpm
+- 12-25: constant ~15 rpm (or slight)
+- Actually cut-out at 25, so maybe stop. Let me keep it simple: rpm = f(wind).
+
+Power: P = 0.5 * rho * A * Cp * v^3, capped at rated power. Let me compute a plausible power in MW.
+
+Let me just make a nice power curve function.
+
+Let me define:
+```
+function powerFromWind(v) {
+  const cutIn = 3, rated = 12, cutOut = 25, ratedPower = 3.5; // MW
+  if (v < cutIn || v >= cutOut) return 0;
+  if (v >= rated) return ratedPower;
+  // cubic-ish
+  const p = ratedPower * Math.pow((v - cutIn) / (rated - cutIn), 3);
+  return p;
+}
+```
+
+RPM:
+```
+function rpmFromWind(v) {
+  const cutIn = 3, rated = 12, cutOut = 25, ratedRpm = 15;
+  if (v < cutIn || v >= cutOut) return 0;
+  if (v >= rated) return ratedRpm;
+  return ratedRpm * (v - cutIn) / (rated - cutIn);
+}
+```
+
+Rotation speed in the animation: rpm/60 * 2π rad/s. But that's too slow to see. Let me scale up for visual. Actually 15 rpm = 0.25 rev/s, that's visible. Let me use a visual multiplier maybe. Actually 15 rpm is fine, ~15 seconds per revolution. Hmm that's slow. Let me multiply by a factor for visual appeal, or just use real. Let me use a "visual speed" that's a bit faster. I'll multiply rpm by maybe 3 for visual. Actually let me keep it realistic-ish but add a small multiplier so it's engaging. I'll use rpm * 0.1 rad per frame... let me just compute angular velocity = rpm/60 * 2π and multiply by a demo factor of ~2.
+
+Let me just do: rotationSpeed = (rpm/60) * Math.PI * 2 * 0.5 (half speed for demo). Actually let me not overthink; I'll make it look good.
+
+Now the UI. I'll make a nice modern panel. German labels.
+
+Legend (Bauteile-Legende):
+- Turm (Tower)
+- Gondel (Nacelle)
+- Nabe (Hub)
+- Rotorblatt (Blade)
+- Hauptwelle (Main shaft)
+- Getriebe (Gearbox)
+- Generator
+- Azimut-Antrieb (Yaw drive)
+- Fundament (Foundation)
+
+I'll add a legend with color swatches.
+
+Let me also add a "Schnittansicht" toggle button.
+
+Let me design the visual style. Modern, clean. Dark background gradient sky. Ground subtle.
+
+Let me use a nice color scheme. Sky: light blue gradient. Ground: subtle green/gray.
+
+Let me use fog for depth.
+
+Let me write the full code now.
+
+Structure:
+- HTML with importmap
+- CSS for UI overlay
+- JS module
+
+Let me write.
+
+For the cross-section: I'll make the nacelle housing a group of meshes. In cross-section mode, set material.transparent = true, opacity = 0.15, and maybe show a "cut" by using clipping planes. Actually a nice effect: use a clipping plane to cut the nacelle in half, revealing internals. Let me use clipping planes for a real cross-section.
+
+Clipping: renderer.localClippingEnabled = true. Add a clipping plane to the nacelle housing material. When cross-section on, enable clipping plane that cuts the front half (or top half). Let me cut the top half so you can see inside from above, or cut the front.
+
+Actually a cross-section that removes the front half (facing camera) would reveal internals. Let me use a plane. But the camera orbits, so a fixed plane might not always reveal. Let me cut the top half (y > some value) so from above you see inside. Or make it semi-transparent which is simpler and always works.
+
+Let me do both: semi-transparent housing + a clipping plane that removes the top portion. Actually let me keep it robust: in cross-section mode, make housing semi-transparent (opacity 0.2) AND enable a clipping plane cutting the top. Hmm, combining might be confusing.
+
+Let me go with: cross-section mode makes the nacelle housing semi-transparent (opacity ~0.18) so internals are visible from any angle. That's the most robust. I'll also add a subtle "cut" look by using a clipping plane on the top half to make it look like a real cross-section. Let me use clipping plane cutting top half — this is a classic "Schnittansicht". Combined with slight transparency it looks good.
+
+Actually, let me use clipping plane to cut the top half of the nacelle housing only. This reveals the internals from above. And keep housing opaque but clipped. That's a clean cross-section. But if camera is at the side/below, you won't see inside. Let me combine: clip top half + make remaining semi-transparent. 
+
+I'll go with: cross-section = housing material opacity 0.25 transparent + clipping plane removing top half. This gives a clear "opened" look. Let me implement.
+
+Let me define the nacelle housing as a rounded box. I'll create it with a few parts: main body, and maybe a rounded front. Let me use a capsule or rounded box. Three.js doesn't have rounded box built-in easily; I can use a BoxGeometry with beveled look via a slightly scaled approach, or just use a box + cylinders. Let me use a simple approach: a box for the main body plus a cylinder cap. Or use a CapsuleGeometry (available in three 0.160). CapsuleGeometry exists. Let me use a capsule oriented horizontally for the nacelle — looks modern and smooth.
+
+Nacelle: CapsuleGeometry(radius=1.6, length=4, ...). Oriented along Z. Actually capsule is along Y by default. I'll rotate it.
+
+Let me make nacelle a group:
+- Main body: capsule along Z, radius 1.6, length 4.
+- A slightly larger front section.
+
+For clipping, I need the material to have clippingPlanes. I'll create the housing material and add a clipping plane.
+
+Let me define clipping plane: new THREE.Plane(new THREE.Vector3(0, -1, 0), 0.5) — this clips everything above y=0.5 in local... wait clipping planes are in world space by default. The nacelle is at y~57. So plane normal (0,-1,0) constant = 57 would clip top. Let me set plane = new THREE.Plane(new THREE.Vector3(0,-1,0), nacelleY + 0.3). This keeps y < nacelleY+0.3, removing the top. Good.
+
+Actually Plane(normal, constant): points where normal·point + constant > 0 are kept. For normal (0,-1,0): -y + constant > 0 → y < constant. So constant = nacelleY + 0.3 keeps below that. Good, removes top.
+
+Let me set the housing to be clipped. I'll apply clippingPlanes to the housing material only.
+
+Now internals: main shaft, gearbox, generator, yaw drive. These should NOT be clipped (or clipped too, doesn't matter). Let me not clip them.
+
+Let me position internals inside the nacelle:
+- Nacelle center at (0, nacelleY, 0). nacelleY = tower top.
+- Main shaft: cylinder along Z, from gearbox (z ~ -1) to hub (z ~ +3). radius 0.35.
+- Gearbox: a box or cylinder at z ~ -1, size ~1.5.
+- Generator: cylinder at z ~ -3, radius 0.7, length 1.5.
+- Yaw drive: a ring/cylinder at the base of nacelle (bottom), connecting to tower top. radius ~1.5, thin.
+
+Let me set nacelleY. Tower top at y = 2 (foundation) + 55 = 57. Nacelle sits on top, center at y = 57 + 1.6 = 58.6. Let me just place nacelle group at y = 58.
+
+Let me define constants:
+- foundationHeight = 2
+- towerHeight = 55
+- towerTop = foundationHeight + towerHeight = 57
+- nacelleY = towerTop + 1.5 = 58.5
+
+Rotor hub at front: z = nacelleZ + 3 (front). Let me put rotor at z = 4.5, y = nacelleY.
+
+Blades length 32. So tips reach y = 58.5 ± 32, i.e., from 26 to 90. That's fine, above ground.
+
+Let me scale the whole thing. Actually 90 units tall is fine. Camera positioned to see it.
+
+Let me set camera at (60, 45, 90) looking at (0, 45, 0).
+
+Let me now write the code.
+
+For shadows: directional light with shadow map. Ground receives shadow. Turbine casts shadow.
+
+Let me set up the scene.
+
+Let me also add a subtle grid or ground.
+
+Ground: a large circle or plane, subtle color. Let me use a CircleGeometry radius 120, color light gray-green.
+
+Let me add a subtle radial gradient background via CSS on the canvas container, or scene.background as a color + fog.
+
+Let me use scene.background = a light blue, and fog.
+
+Actually a gradient sky looks nicer. I can set the body background to a gradient and make the renderer alpha true so the canvas is transparent, showing the gradient. But then fog won't blend. Let me just use scene.background color and fog matching.
+
+Let me use a nice sky blue #cfe8f5 and fog.
+
+Hmm, for a modern look, maybe a soft gradient. Let me create a large sphere with a gradient shader as sky. That's more work. Let me keep it simple with a solid background + fog, and a CSS gradient behind. Actually let me do a gradient background using a canvas texture for scene.background. That's clean.
+
+Let me create a gradient texture:
+```
+function makeGradientTexture() {
+  const c = document.createElement('canvas');
+  c.width = 2; c.height = 256;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0,0,0,256);
+  g.addColorStop(0, '#bfe3f2');
+  g.addColorStop(0.5, '#e8f4fa');
+  g.addColorStop(1, '#f5f7f5');
+  ctx.fillStyle = g;
+  ctx.fillRect(0,0,2,256);
+  const tex = new THREE.CanvasTexture(c);
+  return tex;
+}
+scene.background = makeGradientTexture();
+```
+
+Good.
+
+Now UI. Let me create a control panel top-left or bottom. Modern glassmorphism.
+
+Elements:
+- Title
+- Wind speed slider (0-25 m/s) with value display
+- Power display (MW)
+- RPM display
+- Schnittansicht toggle button
+- Legend
+
+Let me put a panel on the left with controls, and a legend on the right or bottom.
+
+Let me design:
+- Top-left: title + subtitle
+- Bottom-left or a panel: controls (slider, button, readouts)
+- Right side: legend
+
+Let me make a single control panel bottom-center or left. I'll do a left panel with everything, and a legend at bottom-right.
+
+Let me write CSS for a clean modern look.
+
+Let me now write the full HTML.
+
+I'll add readouts: Windgeschwindigkeit, Drehzahl (U/min), Leistung (MW).
+
+Let me also add a small status: "Betrieb" / "Standby" / "Notabschaltung" based on wind.
+
+Let me code the animation loop:
+```
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = clock.getDelta();
+  const rpm = rpmFromWind(windSpeed);
+  const targetOmega = (rpm/60) * Math.PI * 2 * visualFactor;
+  // smooth
+  rotorOmega += (targetOmega - rotorOmega) * Math.min(1, dt*2);
+  rotor.rotation.z += rotorOmega * dt;
+  controls.update();
+  renderer.render(scene, camera);
+}
+```
+
+Wait, rotor rotates around its axis. If blades are in XY plane and rotor axis is Z, then rotor.rotation.z spins them. Good.
+
+But I need the rotor group's local Z to be the spin axis. If I build blades in XY plane and the rotor group is at the hub, rotating around Z spins them in XY plane. Good.
+
+Let me make sure the rotor group is oriented so Z points forward (+Z). Since I build blades in XY plane, the rotor group's Z is the axis. Good.
+
+Let me set rotor group position at (0, nacelleY, hubZ).
+
+Now let me handle the yaw drive — it's at the base of the nacelle, a ring. It could slowly rotate to "face the wind" but let me keep it static or add a subtle yaw. Let me keep static for clarity, maybe a small indicator.
+
+Let me also add a small anemometer or tail fin? Not required. Keep it clean.
+
+Let me add a tail fin (Ruder) for realism — a small vertical fin at the back of the nacelle. Optional. I'll add a small one.
+
+Now let me write everything.
+
+Let me define materials:
+- towerMat: white steel, MeshStandardMaterial color 0xf5f5f0, metalness 0.3, roughness 0.5.
+- housingMat: white, for cross-section.
+- bladeMat: white.
+- shaftMat: metallic gray.
+- gearboxMat: darker metal.
+- generatorMat: copper-ish or blue.
+- yawMat: dark.
+
+Legend colors should match.
+
+Let me assign distinct colors to internal parts for the legend:
+- Hauptwelle: steel gray #9aa3ad
+- Getriebe: #6b7280 (dark gray)
+- Generator: #c98a3a (copper) or #4a90d9
+- Azimut-Antrieb: #3a4a5a
+
+Let me make them distinct.
+
+Now let me write the code fully.
+
+For the tower being "leicht konisch" (slightly conical): CylinderGeometry(topRadius, bottomRadius, height). topRadius 1.2, bottomRadius 2.6.
+
+Foundation: a wider cylinder, radius 4, height 2, plus maybe a flared base. Let me add a slightly conical foundation too.
+
+Let me add tower segments look? Keep simple.
+
+Let me add a small platform/ring at top of tower where nacelle sits.
+
+Let me write.
+
+For the nacelle housing cross-section, I'll create the housing as a group of meshes sharing the housing material (with clipping). Let me make housing a single capsule plus a front cone (spinner area is the hub though). Let me make:
+- Main body: capsule along Z.
+- A rounded top? The capsule already rounded.
+
+Let me make nacelle body a capsule radius 1.7, length 3.5, oriented along Z. Plus a slightly tapered front.
+
+Actually let me make the nacelle a bit more detailed: a main box body with rounded edges. I'll use a capsule for smoothness.
+
+Let me also add a small "cooling" detail or vents? Keep minimal.
+
+Let me now also think: the hub (Nabe) is at the front, a cone pointing forward (spinner). Blades attach to it.
+
+Hub: a cone (ConeGeometry) pointing +Z, radius 1.2, height 2. Plus a small cylinder.
+
+Blades attach at radius ~1.2 from center.
+
+Let me build blade starting at y=1.2 (root) to y=1.2+32.
+
+Let me finalize blade geometry function.
+
+Let me write the blade:
+```
+function createBlade() {
+  const stations = 24;
+  const seg = 14;
+  const length = 30;
+  const rootR = 1.3;
+  const positions = [];
+  const indices = [];
+  for (let i = 0; i <= stations; i++) {
+    const t = i/stations;
+    const y = rootR + t*length;
+    // chord tapers from root to tip
+    const chord = 2.6 * Math.pow(1-t, 0.6) + 0.12;
+    const thick = chord * 0.16 + 0.05;
+    const twist = (1-t)*0.6;
+    for (let j = 0; j <= seg; j++) {
+      const a = (j/seg)*Math.PI*2;
+      let x = Math.cos(a)*chord*0.5;
+      let z = Math.sin(a)*thick*0.5;
+      // camber: shift
+      const cx = x*Math.cos(twist) - z*Math.sin(twist);
+      const cz = x*Math.sin(twist) + z*Math.cos(twist);
+      positions.push(cx, y, cz);
+    }
+  }
+  for (let i = 0; i < stations; i++) {
+    for (let j = 0; j < seg; j++) {
+      const a = i*(seg+1)+j;
+      const b = a + (seg+1);
+      indices.push(a, b, a+1);
+      indices.push(b, b+1, a+1);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+```
+
+This gives a blade along +Y. Good.
+
+Now the rotor group:
+```
+const rotor = new THREE.Group();
+// hub
+const hub = new THREE.Mesh(new THREE.ConeGeometry(1.3, 2.2, 24), hubMat);
+hub.rotation.x = Math.PI/2; // point +Z
+// position hub at front
+// blades
+for (let k=0;k<3;k++){
+  const blade = new THREE.Mesh(bladeGeo, bladeMat);
+  const pivot = new THREE.Group();
+  pivot.add(blade);
+  pivot.rotation.z = k * (Math.PI*2/3);
+  rotor.add(pivot);
+}
+```
+
+Wait, blade is along +Y. To distribute 3 blades at 120°, I rotate each around Z. pivot.rotation.z = k*120°. Good.
+
+The rotor group is placed at hub position and spins around Z.
+
+But the hub cone points +Z. The rotor group's Z axis is the spin axis. Good.
+
+Let me position rotor at (0, nacelleY, hubZ) where hubZ = nacelle front.
+
+Let me set nacelleZ = 0 (nacelle centered at origin x,z). Nacelle extends along Z from -1.75 to +1.75 (capsule length 3.5 + radius). Hub at z = 3.5. Rotor at z = 3.5.
+
+Let me set:
+- nacelleY = 58.5
+- rotor at (0, 58.5, 3.8)
+
+Blades reach y from 58.5-31 to 58.5+31 = 27.5 to 89.5. Good.
+
+Now internals inside nacelle (z from -1.75 to 1.75):
+- Main shaft: cylinder along Z from z=-1 to z=3.8 (to hub). radius 0.3.
+- Gearbox: at z=-0.5, a box 1.4x1.4x1.2.
+- Generator: at z=-1.5, cylinder radius 0.6, length 1.2 along Z.
+- Yaw drive: ring at bottom of nacelle, y = nacelleY - 1.7, radius 1.5, thin cylinder.
+
+Let me place these in a group "internals" that's a child of the nacelle group.
+
+Nacelle group at (0, nacelleY, 0).
+
+Let me build.
+
+Now cross-section: housing material gets clipping plane. Let me create:
+```
+const clipPlane = new THREE.Plane(new THREE.Vector3(0,-1,0), 0);
+```
+Set constant dynamically = nacelleY + 0.4 when active. Actually I'll set the plane constant to nacelleY + 0.5 and toggle by adding/removing from material.clippingPlanes.
+
+Let me store housing materials in an array and toggle.
+
+For cross-section, I'll:
+- Set housing material opacity to 0.22, transparent true.
+- Add clipPlane to housing materials.
+
+When off: opacity 1, transparent false, remove clipPlane.
+
+Let me implement toggle.
+
+Actually, combining transparency + clipping: the clipped top is removed, and the rest is semi-transparent. That reveals internals nicely. Good.
+
+Let me also make internals always visible (they're inside). When housing opaque, you can't see them. When cross-section, you can. Good.
+
+Let me also add labels/annotations? The legend is enough. Maybe add small floating labels for parts in cross-section mode. That's extra. Let me add optional HTML labels that appear in cross-section mode pointing to parts. That would be a nice touch but complex with projection. Let me add simple projected labels for the 4 internal parts when cross-section is on. Actually, let me keep it manageable but add it — it makes it a great "Erklärmodell".
+
+Let me add HTML label divs positioned via projecting 3D points to screen. I'll create labels for: Hauptwelle, Getriebe, Generator, Azimut-Antrieb. Show them only in cross-section mode.
+
+Let me implement a labels array with {el, position: Vector3}. In animate, project and set left/top.
+
+OK let me write it.
+
+Let me also make the legend interactive: hovering a legend item highlights the part? That's extra. Let me keep legend as static color reference. Maybe add a subtle highlight on hover. I'll keep it simple: static legend.
+
+Actually, let me add a nice touch: clicking a legend item could focus. Too much. Keep static.
+
+Let me finalize the UI layout:
+- Top-left panel: Title "Windkraftanlage — Interaktives Erklärmodell", subtitle.
+- Left panel below or a bottom panel: controls.
+- Right panel: legend.
+
+Let me do:
+- Top-left: title card.
+- Bottom-left: control panel (slider, readouts, button).
+- Top-right: legend.
+
+Let me write CSS.
+
+Let me use a font stack: system-ui, 'Segoe UI', sans-serif.
+
+Colors: dark translucent panels with blur, white text, accent color (a teal/green for wind/energy).
+
+Let me write.
+
+Now let me handle the slider: input range 0-25 step 0.1. On input, update windSpeed, update readouts.
+
+Readouts:
+- Wind: X.X m/s
+- Drehzahl: X U/min
+- Leistung: X.XX MW
+- Status: text
+
+Let me compute and update in the input handler and also show in animate (rpm changes smoothly). Let me update readouts in animate for rpm (smoothed) and power (based on target). Actually let me update readouts each frame with smoothed rpm and target power.
+
+Let me update the slider fill visually too (a gradient). I'll style the range input.
+
+Let me write the full code now.
+
+Let me also add a subtle rotation of the whole scene? No, OrbitControls with autoRotate off. Let me add a gentle auto-rotate that stops on interaction? Keep autoRotate off by default, maybe a toggle. Let me add autoRotate off.
+
+Let me add a "Ansicht zurücksetzen" button? Optional. Let me add a reset view button. Nice.
+
+Let me add buttons:
+- Schnittansicht (toggle)
+- Ansicht zurücksetzen
+
+Let me finalize.
+
+Let me also add a small wind direction indicator or anemometer. Skip.
+
+Let me write the code.
+
+One concern: clipping planes need renderer.localClippingEnabled = true.
+
+Let me set that.
+
+Let me also ensure shadows: directionalLight.castShadow = true, shadow map size 2048, shadow camera bounds covering the turbine.
+
+Shadow camera: orthographic, left/right/top/bottom = ±80, near 1, far 300. Position light at (60, 100, 40).
+
+Ground receiveShadow. Turbine parts castShadow.
+
+Let me set renderer.shadowMap.enabled = true, type PCFSoftShadowMap.
+
+Let me write.
+
+Let me also add ambient + hemisphere light for nice fill.
+
+Now, let me write the complete file.
+
+Let me be careful with the capsule orientation. CapsuleGeometry(radius, length, capSegments, radialSegments). It's along Y. To orient along Z, rotate x by 90°.
+
+Nacelle body: capsule radius 1.7, length 3.0 → total length 3+2*1.7 = 6.4 along Z. Centered at origin. Front at z=3.2. Hub at z=3.5.
+
+Let me set hubZ = 3.4.
+
+Let me also add a small transition cone from nacelle front to hub.
+
+Let me build nacelle group:
+- body: capsule, housing material.
+- front cone: from nacelle front to hub, housing material (part of housing, gets clipped).
+- tail fin: small, at back.
+- top small cap.
+
+Let me keep housing = body + front cone + tail fin, all housing material, all clipped.
+
+Internals separate.
+
+Let me write.
+
+Actually for the front, the hub (spinner) is usually a smooth cone. Let me make the hub a cone (spinner) that's part of the rotor (spins). And the nacelle front cone is housing.
+
+Let me structure:
+- nacelleGroup (static, at nacelleY):
+  - housing (body capsule, front cone, tail fin) — clipped in cross-section
+  - internals (shaft, gearbox, generator, yaw drive)
+- rotorGroup (spins, at hub position):
+  - hub cone (spinner)
+  - 3 blades
+
+The main shaft connects gearbox to hub. Since hub spins and gearbox is static, in reality the shaft spins. For the model, I'll put the main shaft in the rotor group so it spins with the rotor (from hub back to gearbox). Actually the shaft between gearbox and hub spins. Let me put a spinning shaft in rotor group and a static part in internals. Simpler: put the whole main shaft in the rotor group so it spins. It's a cylinder along Z, symmetric, so spinning looks fine.
+
+Let me put main shaft in rotor group.
+
+Let me define rotor group at (0, nacelleY, hubZ). Main shaft from z=0 (local, at hub) back to z = -(hubZ - gearboxZ). Hmm, let me just make shaft a cylinder in rotor group extending back.
+
+Let me set rotor group at (0, nacelleY, 3.4). Main shaft: cylinder along Z, length ~4, centered at local z = -2 (extending from z=0 to z=-4, i.e., world z=3.4 to -0.6). Gearbox at world z=-0.5. Good, shaft reaches gearbox.
+
+Let me build.
+
+Let me now also think about the yaw drive: a ring at the bottom of the nacelle connecting to tower top. It's a short cylinder (radius 1.6, height 0.4) at y = nacelleY - 1.7. Plus small motor boxes around it. Let me add a ring + a couple of small boxes (yaw motors).
+
+OK writing now.
+
+Let me define positions clearly:
+- foundationTop = 2
+- towerHeight = 54
+- towerTop = 56
+- nacelleY = 56 + 1.6 = 57.6 (nacelle body center). Let me set nacelleY = 57.5.
+- hubZ = 3.4
+- rotor at (0, 57.5, 3.4)
+
+Blades length 30, root at 1.3. Tips at 57.5 ± 31.3 → 26.2 to 88.8. Good.
+
+Camera: position (55, 45, 75), target (0, 45, 0). Let me set target at (0, 40, 0) to frame nicely. Actually the interesting part (nacelle) is at 57.5. Let me target (0, 45, 0) and let user zoom.
+
+Let me set camera far enough. Turbine ~89 tall. Camera at (60, 50, 90), target (0, 45, 0).
+
+Let me set OrbitControls minDistance 30, maxDistance 250, maxPolarAngle ~ Math.PI*0.49 (don't go below ground).
+
+Let me write.
+
+For the ground, a large circle radius 150, subtle. Add a faint grid? Let me add a subtle radial gradient ground via a circle with a canvas texture, or just a flat color with fog. Let me use a CircleGeometry with a soft color and add a subtle grid helper faint. Actually a grid might look techy. Let me add a very subtle grid.
+
+Let me use a large plane (or circle) color #dfe6e0, and a faint GridHelper.
+
+Let me finalize and write.
+
+Let me also add a subtle contact shadow / the directional shadow.
+
+Now writing the HTML.
+
+Let me make the readout panel show:
+- Windgeschwindigkeit: value m/s
+- Drehzahl: value U/min
+- Leistung: value MW
+- Status: text (Standby / Betrieb / Nennleistung / Notabschaltung)
+
+Status logic:
+- v < 3: "Standby (unter Cut-in)"
+- 3 <= v < 12: "Betrieb"
+- 12 <= v < 25: "Nennleistung"
+- v >= 25: "Notabschaltung (Cut-out)"
+
+Let me code.
+
+Let me write the CSS with a modern look. Panels: background rgba(15,23,32,0.72), backdrop-filter blur, border 1px rgba(255,255,255,0.1), border-radius 14px, padding, box-shadow.
+
+Accent color: #34d399 (emerald) for energy, or a sky blue. Let me use a teal #2dd4bf.
+
+Slider styling: custom.
+
+Let me write.
+
+Let me also add a small header with an icon (emoji or SVG). Use a small SVG turbine icon? Keep simple with text.
+
+Let me write the final code.
+
+I need to be careful the code is complete and works. Let me write it out.
+
+Let me also add pointer-events handling: panels have pointer-events auto, but the canvas gets orbit controls. Since panels are separate divs over the canvas, that's fine.
+
+Let me write.
+
+For labels (cross-section annotations), I'll create divs and update positions. Let me add them.
+
+Let me define label data:
+```
+const labels = [
+  { name: 'Hauptwelle', pos: new THREE.Vector3(0, 57.5, 1.5) },
+  { name: 'Getriebe', pos: new THREE.Vector3(0, 57.5, -0.5) },
+  { name: 'Generator', pos: new THREE.Vector3(0, 57.5, -1.6) },
+  { name: 'Azimut-Antrieb', pos: new THREE.Vector3(0, 55.8, 0) },
+];
+```
+These are world positions. Project to screen.
+
+Let me create the label divs dynamically and append to a container.
+
+In animate, for each label, project pos to NDC, convert to pixels, set style. Hide if behind camera (z > 1) or if cross-section off.
+
+Let me implement.
+
+OK, let me also make sure the labels don't overlap the panels too much. They'll float near the turbine. Fine.
+
+Let me write the complete file now.
+
+Let me double check CapsuleGeometry availability in three 0.160 — yes, added in r142. Good.
+
+Let me write.
+
+Final code:
+
+I'll structure the JS:
+1. imports
+2. scene, camera, renderer
+3. lights
+4. ground
+5. turbine build (foundation, tower, nacelle, internals, rotor)
+6. labels
+7. UI wiring
+8. animate
+
+Let me write it all.
+
+For the tower, add a subtle ring detail (a few bands). Optional. Let me add 2-3 thin rings for detail.
+
+Let me add a small platform at top of tower (a ring) where nacelle sits.
+
+Let me write.
+
+Let me also add a lightning rod / small mast on top? Skip.
+
+Let me write the code now, being thorough.
+
+I'll compute nacelleY etc. as constants.
+
+Let me write the blade material with slight sheen.
+
+Let me finalize colors:
+- towerMat: 0xf2f3ee, roughness 0.55, metalness 0.15
+- housingMat: 0xeef1f4, roughness 0.4, metalness 0.2
+- bladeMat: 0xf7f8f5, roughness 0.5
+- hubMat: 0xe8ebee
+- shaftMat: 0x9aa6b2, metalness 0.9, roughness 0.3
+- gearboxMat: 0x5b6672, metalness 0.7, roughness 0.4
+- generatorMat: 0xc98a3a (copper), metalness 0.8, roughness 0.35
+- yawMat: 0x39424e, metalness 0.6, roughness 0.5
+- foundationMat: 0xb8bcc0 (concrete)
+
+Legend items with these colors.
+
+Let me write.
+
+Now, the cross-section: I'll collect housing materials. Since I use one housingMat for all housing parts, I just toggle that one material. But clipping plane on a shared material affects all — good.
+
+But wait, if I make housingMat transparent and clipped, the front cone and body all become transparent. Good.
+
+Let me set housingMat.clippingPlanes = [clipPlane] always, but toggle clipPlane.constant or enable via renderer? Actually clipping planes are always active if assigned. To toggle, I can set clipPlane.constant to a huge value (no clipping) when off, and to nacelleY+0.5 when on. Or add/remove from array. Let me toggle by setting material.clippingPlanes = on ? [clipPlane] : null. And set material.needsUpdate.
+
+Actually simpler: keep clipPlane assigned, and toggle its constant. When off, set constant = 1000 (keeps everything, since -y + 1000 > 0 always true for y<1000). When on, constant = nacelleY + 0.5.
+
+But also I want transparency toggle. Let me do both in the toggle function.
+
+Let me write toggleCrossSection(on):
+```
+function setCrossSection(on) {
+  crossSection = on;
+  housingMat.transparent = on;
+  housingMat.opacity = on ? 0.18 : 1.0;
+  housingMat.needsUpdate = true;
+  clipPlane.constant = on ? (nacelleY + 0.6) : 100000;
+  // labels
+  labelEls.forEach(el => el.style.display = on ? 'block' : 'none');
+  button text update
+}
+```
+
+Wait, clipPlane normal (0,-1,0), constant c: keeps -y + c > 0 → y < c. When on, c = nacelleY+0.6 keeps below nacelle top, removing the top cap. Good. When off, c=100000 keeps all. Good.
+
+But the housing body center is at nacelleY, radius 1.7, so top at nacelleY+1.7. c = nacelleY+0.6 removes the top ~1.1 units. That reveals internals from above. Good.
+
+Hmm, but if camera is at the side, the semi-transparency reveals internals anyway. Good combination.
+
+Let me also make internals slightly emissive or brighter so they're visible. They're metallic, fine.
+
+Let me write.
+
+Now let me also ensure the main shaft (in rotor group) is visible in cross-section. It's inside, so yes.
+
+Let me write the full thing.
+
+Let me also add a subtle "wind" visualization? Like small particles moving? Could be nice but adds complexity. Let me add a few subtle wind streaks (thin lines) that move, controlled by wind speed. Optional. Let me add a light particle system of small dots drifting in +X direction, speed based on wind. This makes the wind speed slider feel alive. Let me add it — a nice touch.
+
+Wind particles: a Points cloud of ~300 points in a box around the turbine, moving in +X (wind direction), wrapping around. Speed proportional to windSpeed. Color light, small.
+
+Let me add.
+
+Actually, let me keep it but subtle. Points with size ~0.4, color white, opacity 0.5.
+
+Let me implement:
+```
+const windCount = 400;
+const windGeo = new THREE.BufferGeometry();
+const windPos = new Float32Array(windCount*3);
+for (...) random in box x[-60,60], y[0,100], z[-60,60]
+windGeo.setAttribute('position', ...)
+const windMat = new THREE.PointsMaterial({size:0.5, color:0xffffff, transparent:true, opacity:0.35});
+const windPoints = new THREE.Points(windGeo, windMat);
+```
+In animate, move x += windSpeed * dt * factor, wrap.
+
+Let me set wind direction +X. Move x, when x>60 reset to -60.
+
+Good.
+
+Let me finalize.
+
+Now writing the complete HTML. Let me be careful and complete.
+
+Let me write it.
+
+I'll set the wind direction as +X, and the turbine faces +Z. So wind comes from the side. That's fine for visualization. Actually for a turbine, wind should come from the front (rotor faces wind). But for the model, wind direction is just visual. Let me make wind come from +Z (front, where rotor faces) so it makes sense. Move particles in -Z? Let me have wind blow toward -Z (from +Z front). Particles move in -Z. Hmm, but then they'd hit the rotor. Let me just have wind blow in +X for visual simplicity, it's fine. Actually let me align: rotor faces +Z, so wind should come from +Z blowing to -Z. Let me move particles in -Z direction. When z < -60, reset to +60.
+
+Let me do that. Wind blows from front (+Z) to back (-Z). Makes sense with rotor facing +Z.
+
+OK.
+
+Let me write final.
+
+Let me also make the readout update. I'll update DOM in animate.
+
+Let me write the code carefully.
+
+Let me also add a title and instructions ("Ziehen zum Drehen · Scrollen zum Zoomen").
+
+Let me write.
+
+Final structure of HTML body:
+```
+<div id="ui">
+  <div class="panel title-card">...</div>
+  <div class="panel controls">...</div>
+  <div class="panel legend">...</div>
+  <div id="labels"></div>
+</div>
+<canvas> (created by renderer, appended to body)
+```
+
+Actually I'll append renderer.domElement to body, and UI divs on top with z-index.
+
+Let me set #ui pointer-events none, and .panel pointer-events auto.
+
+Let me write CSS.
+
+Let me write it all now.
+
+I'll write the range input with a label and value.
+
+Let me finalize the JS logic for readouts:
+```
+function updateReadouts() {
+  const rpm = rpmFromWind(windSpeed);
+  const power = powerFromWind(windSpeed);
+  windValEl.textContent = windSpeed.toFixed(1);
+  rpmValEl.textContent = rpm.toFixed(1);
+  powerValEl.textContent = power.toFixed(2);
+  // status
+  ...
+}
+```
+Call on slider input. But rpm display should reflect target (instant) — fine.
+
+For the smooth rotation, I use rotorOmega smoothed. The displayed rpm is the target. Good.
+
+Let me write.
+
+Let me also add a subtle glow/emissive to generator to make it pop.
+
+OK, writing now. Let me produce the final answer.
+
+Let me make sure to include the exact importmap as specified.
+
+Let me write the complete file.
+
+I'll double-check OrbitControls import path: "three/addons/controls/OrbitControls.js". Good.
+
+Let me write.
+
+For the tower rings detail, I'll add a few thin torus or cylinder bands. Let me add 3 thin cylinders (slightly larger radius) at intervals. Keep subtle.
+
+Let me write the build functions.
+
+Let me now produce the code.
+
+I'll write carefully with all pieces.
+
+Let me estimate the tower: CylinderGeometry(1.2, 2.6, 54, 32). Position y = 2 + 27 = 29. So tower from y=2 to y=56. Good.
+
+Foundation: CylinderGeometry(4.5, 5.5, 2, 32) at y=1. Plus a flared base ring. Let me add a wider short cylinder at bottom.
+
+Top platform: a cylinder radius 1.6, height 0.3 at y=56.15, dark.
+
+Nacelle group at y=57.5.
+
+Yaw drive ring at y = 57.5 - 1.7 = 55.8, radius 1.5, height 0.5.
+
+Let me write.
+
+Let me also add small yaw motor boxes around the ring (3-4 small boxes).
+
+OK final code.
+
+Let me write the labels container and update.
+
+Let me make sure to handle window resize.
+
+Writing now.
+
+Let me also add a "Schnittansicht" button that toggles and changes label (Schnittansicht / Vollansicht).
+
+Let me write the button with an active state.
+
+Let me finalize and output.
+
+I think I have enough detail. Let me write the complete HTML.
+
+One more: the main shaft in rotor group. Rotor group at (0, 57.5, 3.4). Main shaft cylinder along Z, length 4, at local z = -2 (world z from 3.4 to -0.6). radius 0.3. It spins with rotor. Good.
+
+Gearbox at world z = -0.5, in nacelle group (static). Box 1.3x1.3x1.1.
+Generator at world z = -1.6, cylinder radius 0.55, length 1.3 along Z.
+Yaw drive at y=55.8.
+
+Let me place gearbox and generator in nacelle group (static). Main shaft in rotor group.
+
+Actually the main shaft connects to the gearbox input. Since gearbox is static and shaft spins, that's realistic (shaft spins into gearbox). Fine.
+
+Let me write.
+
+Let me also add a small bearing at the hub (a ring).
+
+OK, writing the final code now. I'll be comprehensive.
+
+Let me make the blade count 3, distributed 120°.
+
+Let me write the animate loop with delta time.
+
+Let me set visualFactor for rotation: real rpm 15 → 0.25 rev/s. That's 4s per rev, visible but slow. Let me multiply by 1.5 for a bit more life. Actually let me keep realistic but the demo factor makes it engaging. I'll use factor 1.0 (real). 15 rpm = 4s/rev is fine and looks good. Let me keep real.
+
+Hmm, at low wind (3 m/s) rpm ~0, at 12 m/s rpm 15. Let me keep real values. Good.
+
+Actually let me add a small multiplier of 1.2 so it's a touch livelier. I'll use 1.0 to be honest. Let me use 1.0.
+
+Wait, but the smoothing: rotorOmega approaches target. Good.
+
+Let me write.
+
+Final answer below.
+
+Let me make sure the labels project correctly. I'll use vector.project(camera).
+
+```
+const v = pos.clone().project(camera);
+const x = (v.x*0.5+0.5)*width;
+const y = (-v.y*0.5+0.5)*height;
+el.style.transform = `translate(-50%,-50%) translate(${x}px,${y}px)`;
+el.style.display = (v.z < 1 && crossSection) ? 'block' : 'none';
+```
+
+Good.
+
+Let me write the label divs with a small dot and text.
+
+OK, writing now. Final.
+
+Let me also ensure the wind particles don't cast shadows (Points don't). Good.
+
+Let me write the complete file.
+
+I'll add a subtle animation to the yaw drive? No.
+
+Let me finalize.
+
+Let me write CSS for labels: small pill with border, background rgba, text.
+
+Now output.
+
+Let me make the code clean and complete. Writing.
+
+I need to double check: renderer.localClippingEnabled = true for clipping planes to work. Yes.
+
+Let me write.
+
+Also, for the housing to show internals when transparent, the internals must render. They will. But transparent housing with depthWrite — set housingMat.depthWrite = false when transparent to avoid sorting issues? Let me set depthWrite = false when cross-section on. Actually with opacity 0.18, depthWrite false is better. Let me set housingMat.depthWrite = !crossSection. Hmm, but then internals behind might render over. Let me just set depthWrite = false when transparent. I'll handle in toggle.
+
+Let me write.
+
+Final code now.

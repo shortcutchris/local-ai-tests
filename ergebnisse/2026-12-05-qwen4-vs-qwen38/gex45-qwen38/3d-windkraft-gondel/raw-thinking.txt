@@ -1,0 +1,51 @@
+Create a single HTML file using three.js. Wind turbine, cutaway view, wind speed slider, legend, OrbitControls. Let's write it.
+
+Main components:
+- Ground plane, foundation (cylinder), tapered tower (CylinderGeometry with different radii).
+- Nacelle box on top, cutaway: make the nacelle shell semi-transparent, and display the internal main shaft, gearbox, generator, and yaw drive.
+- Rotor: hub + 3 blades (slightly twisted, using scaled/rotated boxes or extruded shapes). Blades: use a shape extruded with a slight twist — more simply: use a scaled box, or a custom geometry with a twist. Use a Shape (airfoil-like) extruded, and rotate the segments to apply the twist. More simply: create the blade from a series of boxes? Use ExtrudeGeometry with a flat airfoil shape, and apply a slight rotation around the long axis via a vertex transformation.
+
+Blade: create a Shape (airfoil-like), extrude with depth = blade length, then rotate so the length is in the Y direction, and apply the twist by rotating the vertices around the Y axis proportional to y.
+
+Power calculation: P = 0.5 * rho * A * Cp * v^3, capped at rated. RPM: tip speed ratio ~8, omega = TSR*v / R.
+
+UI: buttons, sliders, display, legend.
+
+Cutaway: toggle the nacelle shell material to transparent (opacity 0.25), and maybe also open the front. Just semi-transparency is enough.
+
+Yaw drive: a small cylinder ring around the tower top.
+
+Let's write the code.
+
+Scene: sky background color, fog, hemisphere light + directional light with shadows.
+
+Turbine height: tower from y=0 to 80? Use scale: tower height 60, radius 2.5 at the base, 1.5 at the top. Nacelle at y=60. Rotor radius 25.
+
+Blade geometry: length 25, root at the hub. Shape in the XZ plane? Extrude along the Z axis, then rotate.
+
+Blade shape (airfoil cross-section in the XY plane, extruded in the Z direction):
+Points: (0,0), (0.6,0.15), (0.7,0.35), (0.4,0.5), (0,0.45), (-0.3,0.35), (-0.35,0.15), close. Scale appropriately.
+
+Then geometry.rotateX(-PI/2) so the extrusion is in the Y direction. Then twist: for each vertex, angle = y * 0.06, rotate around the Y axis.
+
+Hub: sphere. Nacelle: box 10 x 4 x 4, positioned behind the hub.
+
+Internal components (visible in cutaway):
+- Main shaft: cylinder along the Z axis (rotor axis), from the hub to the gearbox.
+- Gearbox: box.
+- Generator: cylinder.
+- Yaw drive: small cylinder at the tower top.
+
+Rotor axis: let's say the rotor faces +Z (front). Nacelle box centered at z=-3, hub at z=+3.
+
+Cutaway: shell material transparent, opacity 0.2, depthWrite false. Also, maybe hide the front panel. Keep it simple: semi-transparent.
+
+Wind slider 0–25 m/s. RPM = (TSR * v / R) * 60/(2π). TSR=8, R=25 → at 12 m/s: omega = 8*12/25 = 3.84 rad/s → 36.6 rpm. Good.
+
+Power: P = 0.5*1.225*A*Cp*v^3, A=π*25²≈1963, Cp=0.42. At 12: 0.5*1.225*1963*0.42*1728 ≈ 870 kW. Cap at rated 2000 kW at 13 m/s.
+
+Animation: rotor.rotation.z += omega*dt.
+
+Legend: list of parts with color swatches.
+
+Write the HTML.

@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local AI Tests · Qwen4-35B-A3B vs. Qwen3.8-27B (GEX45 &amp; Mac Studio)</title>
+<meta name="description" content="Nachbaubarer 1:1-Benchmark von Qwen4-35B-A3B gegen Qwen3.8-27B auf 24 GB CUDA (Hetzner GEX45) und 64 GB Apple M1 Ultra (Mac Studio) mit interaktiven 3D- &amp; Web-Demos.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230A0A0C'/%3E%3Crect x='3' y='3' width='26' height='26' rx='4' fill='none' stroke='%23E63946' stroke-width='2.5'/%3E%3Ctext x='16' y='21' text-anchor='middle' fill='%23F4F4F6' font-family='sans-serif' font-weight='800' font-size='13'%3ECH%3C/text%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #0A0A0C;
+  --surface: #14141A;
+  --surface-2: #1B1B24;
+  --border: #272735;
+  --accent: #E63946;
+  --accent-soft: rgba(230, 57, 70, 0.14);
+  --blue: #3B82F6;
+  --blue-soft: rgba(59, 130, 246, 0.14);
+  --green: #10B981;
+  --text: #F4F4F6;
+  --muted: #9A9AA8;
+  --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; background: var(--bg); color: var(--text);
+  font-family: var(--font); line-height: 1.55; -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+a { color: #60A5FA; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1220px; margin: 0 auto; padding: 28px 20px 64px; }
+.hero {
+  background: linear-gradient(145deg, #121218 0%, #191520 100%);
+  border: 1px solid var(--border); border-radius: 16px; padding: 28px 30px; margin-bottom: 22px;
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent);
+}
+.eyebrow {
+  font-family: var(--mono); font-size: 12px; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 8px; font-weight: 600;
+}
+h1 { margin: 0 0 10px; font-size: clamp(26px, 4vw, 38px); line-height: 1.15; letter-spacing: -.02em; }
+h2 { margin: 0 0 12px; font-size: 21px; letter-spacing: -.01em; }
+h3 { margin: 0 0 8px; font-size: 16px; }
+.lead { color: #D4D4DF; font-size: 16px; max-width: 820px; margin: 0 0 20px; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 10px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.hero-meta span { background: rgba(255,255,255,.04); border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; min-width: 0; }
+.kpi .k-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; font-family: var(--mono); }
+.kpi .k-val { font-size: 28px; font-weight: 800; margin: 4px 0 4px; font-variant-numeric: tabular-nums; }
+.kpi .k-val.red { color: var(--accent); }
+.kpi .k-sub { font-size: 13px; color: var(--muted); }
+
+/* Zero-Layout-Shift Tab Bar */
+.tabs {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;
+  padding: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+}
+.tab-btn {
+  appearance: none; border: 1px solid transparent; background: transparent; color: var(--muted);
+  font-family: var(--font); font-size: 14px; font-weight: 600; padding: 9px 14px; border-radius: 8px;
+  cursor: pointer; white-space: nowrap; min-width: 148px; text-align: center;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.tab-btn:hover { color: var(--text); background: rgba(255,255,255,.04); }
+.tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.panel { display: none; }
+.panel.active { display: block; }
+
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 20px 22px; margin-bottom: 18px; min-width: 0;
+}
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.grid-2 > *, .grid-3 > * { min-width: 0; }
+
+.table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); white-space: nowrap; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.sub-cell { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.muted { color: var(--muted); }
+
+.badge { display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 700; font-family: var(--mono); }
+.badge-q4 { background: var(--accent-soft); color: #FF6B77; border: 1px solid rgba(230,57,70,.35); }
+.badge-q38 { background: var(--blue-soft); color: #93C5FD; border: 1px solid rgba(59,130,246,.35); }
+.score-pill { background: rgba(16,185,129,.15); color: #34D399; border: 1px solid rgba(16,185,129,.35); padding: 3px 8px; border-radius: 6px; font-weight: 700; white-space: nowrap; }
+
+.bar-row { display: flex; align-items: center; gap: 10px; }
+.bar-track { flex: 1; height: 10px; background: #222230; border-radius: 999px; overflow: hidden; min-width: 70px; }
+.bar-fill { height: 100%; border-radius: 999px; }
+.bar-q4 { background: linear-gradient(90deg, #E63946, #FF6B77); }
+.bar-q38 { background: linear-gradient(90deg, #2563EB, #60A5FA); }
+.bar-val { min-width: 84px; text-align: right; font-size: 13px; white-space: nowrap; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.chip {
+  appearance: none; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+  font-family: var(--mono); font-size: 12px; font-weight: 600; padding: 8px 12px; border-radius: 8px;
+  cursor: pointer; white-space: nowrap; min-width: 195px; text-align: center;
+}
+.chip:hover { color: var(--text); border-color: #464660; }
+.chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.demo-bar {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px 10px 0 0;
+  padding: 10px 14px; font-size: 13px;
+}
+.demo-frame {
+  width: 100%; height: 640px; border: 1px solid var(--border); border-top: 0;
+  border-radius: 0 0 10px 10px; background: #fff; display: block;
+}
+.demo-frame.tall { height: 700px; }
+.sketch-img { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border); display: block; }
+.shot-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.shot-card img { width: 100%; height: auto; display: block; }
+.shot-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; font-size: 12px; }
+.answer-box {
+  margin: 0; padding: 12px 14px; background: #0E0E14; border-radius: 8px; border: 1px solid var(--border);
+  white-space: pre-wrap; font-family: var(--font); font-size: 13.5px; line-height: 1.55; color: #E2E2EC;
+  max-height: 360px; overflow-y: auto;
+}
+pre.code {
+  margin: 0; padding: 14px 16px; background: #0E0E14; border: 1px solid var(--border); border-radius: 10px;
+  font-family: var(--mono); font-size: 12.5px; color: #D4E4FF; overflow-x: auto;
+}
+.callout {
+  border-left: 3px solid var(--accent); background: rgba(230,57,70,.08);
+  padding: 14px 16px; border-radius: 0 10px 10px 0; margin: 14px 0;
+}
+.footer {
+  margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--border);
+  color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+}
+
+@media (max-width: 900px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .tab-btn { min-width: 0; flex: 1 1 46%; font-size: 13px; }
+  .chip { min-width: 0; flex: 1 1 46%; }
+  .demo-frame { height: 500px; }
+}
+@media (max-width: 520px) {
+  .wrap { padding: 16px 12px 48px; }
+  .hero { padding: 20px 16px; }
+  .kpi-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Local AI · Mess-Werkstatt · Sonder-Benchmark 05.12.2026</div>
+    <h1>Qwen4-35B-A3B gegen Qwen3.8-27B — auf 24 GB VRAM und 64 GB Apple Silicon</h1>
+    <p class="lead">
+      Alle feiern das neue Open-Weights-MoE <b>Qwen4-35B-A3B</b> (Apache 2.0, 3 Mrd. aktive Parameter).
+      Wir haben unsere Voice-Serie kurz pausiert und es 1:1 gegen unser bisher meistgenutztes Arbeitspferd
+      <b>Qwen3.8-27B</b> (dicht, 27 Mrd. aktiv) auf zwei echten Maschinen getestet: <b>Hetzner GEX45 (24 GB VRAM)</b>
+      und <b>Mac Studio M1 Ultra (64 GB Unified Memory)</b>. Alle Ergebnisse unten sind live anklick- und drehbar.
+    </p>
+    <div class="hero-meta">
+      <span>Engine: Ollama 0.40.21</span>
+      <span>Denkstufe: fair „medium“ auf allen 5 Aufgaben</span>
+      <span>Temperature: 0 · 100 % fiktive Testdaten</span>
+      <span>MIT · <a href="https://github.com/shortcutchris/local-ai-tests" target="_blank" rel="noopener">github.com/shortcutchris/local-ai-tests</a></span>
+    </div>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="kpi">
+      <div class="k-label">Harte Punkte (nach Gegenlese)</div>
+      <div class="k-val">24 / 24 · Qwen4</div>
+      <div class="k-sub">Beide Qwen4-Läufe &amp; GEX45-Qwen3.8 volle Punktzahl; Mac-Qwen3.8 22/24 (3D-Abbruch)</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">62k-Kontext auf 24 GB VRAM</div>
+      <div class="k-val red">3,5× schneller</div>
+      <div class="k-sub">Qwen4 hält 57,8 tok/s; Qwen3.8 kippt bei 62k auf 16,5 tok/s ab</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">Mac Studio (64 GB M1 Ultra)</div>
+      <div class="k-val red">2,0× kürzer</div>
+      <div class="k-sub">Alle 5 Aufgaben: Qwen4 MLX 373 s vs. Qwen3.8 752 s</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">24-GB-GPU-Server (GEX45)</div>
+      <div class="k-val">274 s vs. 315 s</div>
+      <div class="k-sub">Qwen4 schlägt Qwen3.8 in 5 von 5 Aufgaben trotz 14 GB RAM-Offload</div>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="Benchmark-Bereiche">
+    <button type="button" class="tab-btn active" data-tab="overview">1. Überblick &amp; Speed</button>
+    <button type="button" class="tab-btn" data-tab="demo3d">2. 3D-Duell (Live)</button>
+    <button type="button" class="tab-btn" data-tab="skizze">3. Skizze → App</button>
+    <button type="button" class="tab-btn" data-tab="klassiker">4. Kalkulator &amp; Bericht</button>
+    <button type="button" class="tab-btn" data-tab="vision">5. PDF-Vision &amp; 262k</button>
+    <button type="button" class="tab-btn" data-tab="limits">6. Grenzen &amp; Nachbau</button>
+  </nav>
+
+  <!-- TAB 1: OVERVIEW -->
+  <section id="tab-overview" class="panel active">
+    <div class="card">
+      <h2>Das 4-Wege-Duell auf einen Blick</h2>
+      <p class="muted">Identische Prompts, identisches Ollama 0.40.21, <code>temperature: 0</code>, <code>think: "medium"</code> auf allen 5 Aufgaben (Durchsatz-Basis &amp; Kontextmessung bei <code>think: false</code>).</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Lauf &amp; Bauart</th>
+              <th>Maschine</th>
+              <th>Speicher (VRAM/Ges.)</th>
+              <th>Kaltstart</th>
+              <th>Ø Coding-Speed</th>
+              <th>20k Lesen</th>
+              <th>Summe 5 Aufg.</th>
+              <th>Chrome-Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+        <tr>
+          <td><span class="badge badge-q4">GEX45 · Qwen4-35B-A3B</span><div class="sub-cell">MoE (3B aktiv) · Q4_K_M</div></td>
+          <td>24 GB VRAM (CUDA)</td>
+          <td class="mono">20,1 / 34,2 GB</td>
+          <td class="mono">5,6 s</td>
+          <td class="mono"><b>76,7 tok/s</b><div class="sub-cell">500-tok: 56,4</div></td>
+          <td class="mono">1.434 tok/s</td>
+          <td class="mono"><b>274,0 s</b></td>
+          <td class="mono"><span class="score-pill">24 / 24</span></td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-q38">GEX45 · Qwen3.8-27B</span><div class="sub-cell">Dicht (27B aktiv) · Q4_K_M</div></td>
+          <td>24 GB VRAM (CUDA)</td>
+          <td class="mono">16,7 GB (100%)</td>
+          <td class="mono">12,2 s</td>
+          <td class="mono"><b>64,1 tok/s</b><div class="sub-cell">500-tok: 36,1</div></td>
+          <td class="mono">798 tok/s</td>
+          <td class="mono"><b>315,2 s</b></td>
+          <td class="mono"><span class="score-pill">24 / 24</span></td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-q4">Mac Studio · Qwen4-35B-A3B</span><div class="sub-cell">MoE (3B aktiv) · NVFP4 MLX</div></td>
+          <td>64 GB M1 Ultra (MLX)</td>
+          <td class="mono">24,5 GB (100%)</td>
+          <td class="mono">14,8 s</td>
+          <td class="mono"><b>57,8 tok/s</b><div class="sub-cell">500-tok: 46,0</div></td>
+          <td class="mono">803 tok/s</td>
+          <td class="mono"><b>373,2 s</b></td>
+          <td class="mono"><span class="score-pill">24 / 24</span></td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-q38">Mac Studio · Qwen3.8-27B</span><div class="sub-cell">Dicht (27B aktiv) · Q4_K_M</div></td>
+          <td>64 GB M1 Ultra (Metal)</td>
+          <td class="mono">18,6 GB (100%)</td>
+          <td class="mono">6,0 s</td>
+          <td class="mono"><b>50,1 tok/s</b><div class="sub-cell">500-tok: 28,8</div></td>
+          <td class="mono">261 tok/s</td>
+          <td class="mono"><b>752,1 s</b></td>
+          <td class="mono"><span class="score-pill">22 / 24</span></td>
+        </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sub-cell" style="margin-top:10px">
+        Historischer Vergleich aus Ausgabe 02 (20.08.2026, MacBook Pro M4 Max 128 GB, LM Studio + dsh):
+        <b>Qwen3.6-35B-A3B</b> (83,5 tok/s · Geschäftsinfo 4/5 · Kalkulator 5/5) und
+        <b>Qwen3.8-27B</b> (18,7 tok/s · Geschäftsinfo 5/5 in 16,5 min · Kalkulator 5/5 in 19,5 min).
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Der Wendepunkt: Das 62k-Kontext-Kliff auf 24 GB VRAM (Hetzner GEX45)</h2>
+      <p class="muted">
+        Solange der Text kurz bleibt, liegen beide Modelle auf der 24-GB-Blackwell-GPU eng beieinander.
+        Bei <b>61.791 Tokens</b> läuft der KV-Cache des dichten 27B-Modells über die 24-GB-Grenze — die Schreibgeschwindigkeit bricht auf <b>16,5 tok/s</b> ein.
+        <b>Qwen4-35B-A3B</b> hält dank MoE + Gated-DeltaNet <b>57,8 tok/s</b> (3,5× schneller) und liest fast doppelt so schnell. Alle 4 Läufe fanden Wartungscode <code>EICHE-7742</code> und Budget <code>47.850 €</code> fehlerfrei.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Kontextstufe</th>
+              <th>Qwen4 Schreiben (GEX45)</th>
+              <th>Qwen3.8 Schreiben (GEX45)</th>
+              <th>Lesetempo Qwen4 vs. Qwen3.8</th>
+              <th>Laufzeit gesamt</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono"><b>20k</b> (20.219 tok)</td>
+              <td><div class="bar-row"><div class="bar-track"><div class="bar-fill bar-q4" style="width:88.4%"></div></div><span class="mono bar-val">66,3 tok/s</span></div></td>
+              <td><div class="bar-row"><div class="bar-track"><div class="bar-fill bar-q38" style="width:89.3%"></div></div><span class="mono bar-val">67,0 tok/s</span></div></td>
+              <td class="mono"><b>1.434</b> vs. 798 tok/s</td>
+              <td class="mono">21,2 s vs. 30,3 s</td>
+            </tr>
+            <tr>
+              <td class="mono"><b>42k</b> (41.575 tok)</td>
+              <td><div class="bar-row"><div class="bar-track"><div class="bar-fill bar-q4" style="width:82.5%"></div></div><span class="mono bar-val">61,9 tok/s</span></div></td>
+              <td><div class="bar-row"><div class="bar-track"><div class="bar-fill bar-q38" style="width:86.9%"></div></div><span class="mono bar-val">65,2 tok/s</span></div></td>
+              <td class="mono"><b>1.198</b> vs. 728 tok/s</td>
+              <td class="mono"><b>43,8 s</b> vs. 62,4 s</td>
+            </tr>
+            <tr>
+              <td class="mono"><b>62k</b> (61.791 tok)</td>
+              <td><div class="bar-row"><div class="bar-track"><div class="bar-fill bar-q4" style="width:77.1%"></div></div><span class="mono bar-val">57,8 tok/s</span></div></td>
+              <td><div class="bar-row"><div class="bar-track"><div class="bar-fill bar-q38" style="width:22.0%"></div></div><span class="mono bar-val">16,5 tok/s</span></div></td>
+              <td class="mono"><b>1.099</b> vs. 596 tok/s</td>
+              <td class="mono"><b>63,8 s</b> vs. 116,2 s</td>
+            </tr>
+            <tr>
+              <td class="mono"><b>Mac Studio 20k / 42k</b></td>
+              <td><div class="bar-row"><div class="bar-track"><div class="bar-fill bar-q4" style="width:72.7%"></div></div><span class="mono bar-val">54,5 tok/s</span></div></td>
+              <td><div class="bar-row"><div class="bar-track"><div class="bar-fill bar-q38" style="width:39.6%"></div></div><span class="mono bar-val">29,7 tok/s</span></div></td>
+              <td class="mono"><b>1.098</b> (42k) vs. 261 (20k) tok/s</td>
+              <td class="mono">MLX NVFP4 liest 3–4× schneller</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Einzelaufgaben im Direktvergleich (Punkte · Dauer · Tempo)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Aufgabe</th>
+              <th>GEX45 · Qwen4</th>
+              <th>GEX45 · Qwen3.8</th>
+              <th>Mac Studio · Qwen4 MLX</th>
+              <th>Mac Studio · Qwen3.8</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><b>Geschäftsinfo (HTML)</b></td><td class="mono"><b>5/5</b> · 37,7 s<div class="sub-cell">77,9 tok/s</div></td><td class="mono"><b>5/5</b> · 42,4 s<div class="sub-cell">65,9 tok/s</div></td><td class="mono"><b>5/5</b> · 53,4 s<div class="sub-cell">57,1 tok/s</div></td><td class="mono"><b>5/5</b> · 76,9 s<div class="sub-cell">49,6 tok/s</div></td></tr><tr><td><b>Angebotskalkulator (Live-JS)</b></td><td class="mono"><b>5/5</b> · 40,6 s<div class="sub-cell">81,0 tok/s</div></td><td class="mono"><b>5/5</b> · 41,4 s<div class="sub-cell">68,3 tok/s</div></td><td class="mono"><b>5/5</b> · 56,5 s<div class="sub-cell">59,6 tok/s</div></td><td class="mono"><b>5/5</b> · 90,0 s<div class="sub-cell">55,3 tok/s</div></td></tr><tr><td><b>PDF-Gespräch (Vision, 3 S.)</b></td><td class="mono"><b>4/4</b> · 22,4 s<div class="sub-cell">66,9 tok/s</div></td><td class="mono"><b>4/4</b> · 27,9 s<div class="sub-cell">54,3 tok/s</div></td><td class="mono"><b>4/4</b> · 30,5 s<div class="sub-cell">49,0 tok/s</div></td><td class="mono"><b>4/4</b> · 56,4 s<div class="sub-cell">46,5 tok/s</div></td></tr><tr><td><b>Handskizze → Web-App (Vision)</b></td><td class="mono"><b>5/5</b> · 87,4 s<div class="sub-cell">75,0 tok/s</div></td><td class="mono"><b>5/5</b> · 106,5 s<div class="sub-cell">62,5 tok/s</div></td><td class="mono"><b>5/5</b> · 89,4 s<div class="sub-cell">57,4 tok/s</div></td><td class="mono"><b>5/5</b> · 128,5 s<div class="sub-cell">54,5 tok/s</div></td></tr><tr><td><b>3D-Windkraft-Gondel (Three.js)</b></td><td class="mono"><b>5/5</b> · 85,9 s<div class="sub-cell">72,8 tok/s</div></td><td class="mono"><b>5/5</b> · 97,0 s<div class="sub-cell">59,9 tok/s</div></td><td class="mono"><b>5/5</b> · 143,4 s<div class="sub-cell">57,1 tok/s</div></td><td class="mono"><b>3/5</b> · 400,3 s<div class="sub-cell">41,1 tok/s</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="eyebrow">Eingefroren vor dem ersten Lauf (2026-12-05T12:17:42+01:00)</div>
+        <h3>Chris’ Vorab-Erwartung</h3>
+        <p>„Und ich würde jetzt gerade noch gar keine [starre Zahl festlegen], also ich denke natürlich, dass es besser ist, ja.“</p>
+        <p class="muted" style="font-size:13px">Chris erwartet vor dem 1:1-Lauf, dass Qwen4-35B-A3B gegenüber dem bisher meistgenutzten Qwen3.8-27B insgesamt besser (und spürbar schneller) abschneidet, legt sich aber bewusst nicht auf eine starre Punktzahl je Aufgabe fest.</p>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Kurzfazit der Gegenlese</div>
+        <h3>Tempo, 62k-Kontext &amp; Thinking-Disziplin entscheiden</h3>
+        <p>
+          Auf 24 GB VRAM holen beide Modelle <b>24/24</b> — doch bei <b>62k Kontext</b> bricht Qwen3.8
+          auf <b>16,5 tok/s</b> ab, während <b>Qwen4</b> stabile <b>57,8 tok/s</b> hält (3,5× schneller).
+          Auf dem <b>Mac Studio M1 Ultra</b> ist Qwen4 (MLX NVFP4) exakt <b>2,0× schneller</b> (6,2 vs. 12,5 min),
+          baut die sauberste 3D-Anlage (24/24) und bleibt knapp — während Qwen3.8 sich beim 3D-Test in
+          42.059 Zeichen Thinking verrennt und nach 400 s mitten im Code abbricht (22/24).
+        </p>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      
+        <div class="card">
+          <div class="eyebrow">3D-Duell · Echter Fehlschlag</div>
+          <h3>Mac Studio Qwen3.8 bricht nach 400 s mitten im Code ab</h3>
+          <p>Auf dem M1 Ultra verrannte sich Qwen3.8-27B trotz identischer Denkstufe &#x27;medium&#x27; in 42.059 Zeichen internes Thinking, sprengte nach 400,3 s die 16.384-Token-Grenze (done_reason: length) und brach mitten im Three.js-Skript ab. Resultat: schwarzes Fenster ohne Windkraftanlage. Qwen4 (MLX NVFP4) war auf derselben Maschine in 143,4 s fertig und lieferte die detaillierteste 3D-Anlage (inkl. Turmtür, Anemometer und 652-kW-Kennlinie).</p>
+        </div>
+        <div class="card">
+          <div class="eyebrow">Skizze → App · Detailfehler</div>
+          <h3>GEX45-Qwen4 zählt &#x27;Montage&#x27; mit zu &#x27;In Fertigung&#x27;</h3>
+          <p>Die automatische Chrome-Prüfung gab 5/5. Erst die Sichtprüfung zeigte: gex45-qwen4 (Q4_K_M) zeigte oben &#x27;In Fertigung: 2&#x27; statt &#x27;1&#x27;, weil der erzeugte JS-Code Fertigung und Montage addierte. mac-qwen4 (NVFP4 MLX) und beide Qwen3.8-Läufe zählten exakt 4 / 1 / 1. Stilistisch: Qwen4 baut eine moderne Business-UI, Qwen3.8 ahmt sogar das Karopapier und die Handschrift der Vorlage nach.</p>
+        </div>
+        <div class="card">
+          <div class="eyebrow">Prüfskript-Korrektur (Transparenz)</div>
+          <h3>Zwei Regex-Patzer in der Gegenlese korrigiert</h3>
+          <p>Im ersten Automatik-Lauf übersah der Regex bei mac-qwen4 (&#x27;Davon ist im Bericht **nichts** enthalten&#x27;) und mac-qwen38 (&#x27;14 neue Aufträge&#x27; sowie &#x27;steht **nichts**&#x27;) korrekte Antworten. Beide Muster wurden nachgebessert und transparent dokumentiert — genau deshalb verlangt local-ai-tests immer eine manuelle Gegenlese.</p>
+        </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: 3D DUELL -->
+  <section id="tab-demo3d" class="panel">
+    <div class="card">
+      <h2>Interaktives 3D-Duell: Windkraft-Gondel mit Schnittansicht (Three.js, 1. Anlauf)</h2>
+      <p class="muted">
+        Wähle oben ein Modell und <b>drehe das echte 3D-Modell direkt im Fenster</b> (Maus ziehen = Drehen, Mausrad = Zoomen,
+        Button „Schnittansicht“ öffnet die Gondel zu Hauptwelle, Getriebe &amp; Generator, Regler steuert den Wind).
+      </p>
+      <div class="chips"><button type="button" class="chip active" data-group="3d" data-model="gex45-qwen4">GEX45 · Qwen4-35B-A3B</button>
+<button type="button" class="chip" data-group="3d" data-model="gex45-qwen38">GEX45 · Qwen3.8-27B</button>
+<button type="button" class="chip" data-group="3d" data-model="mac-qwen4">Mac Studio · Qwen4-35B-A3B</button>
+<button type="button" class="chip" data-group="3d" data-model="mac-qwen38">Mac Studio · Qwen3.8-27B</button></div>
+      <div class="demo-bar">
+        <span id="meta-3d" class="mono"></span>
+        <a id="open-3d" href="demos/gex45-qwen4/windkraft.html" target="_blank" rel="noopener">Vollbild im neuen Tab ↗</a>
+      </div>
+      <iframe id="frame-3d" class="demo-frame tall" src="demos/gex45-qwen4/windkraft.html" title="3D Windkraft-Gondel Live-Demo"></iframe>
+    </div>
+    <div class="card">
+      <h3>Schnittansicht-Vergleich (Chrome WebGL-Screenshots aller 4 Läufe)</h3>
+      <div class="grid-2"><div class="shot-card">
+          <div class="shot-head">
+            <span class="badge badge-q4">GEX45 · Qwen4-35B-A3B</span>
+            <span class="mono">5/5 · 85,9 s · 72,8 tok/s</span>
+          </div>
+          <a href="demos/gex45-qwen4/windkraft.html" target="_blank" rel="noopener">
+            <img src="demos/gex45-qwen4/windkraft-schnitt.png" alt="3D Schnittansicht GEX45 · Qwen4-35B-A3B" loading="lazy">
+          </a>
+        </div>
+<div class="shot-card">
+          <div class="shot-head">
+            <span class="badge badge-q38">GEX45 · Qwen3.8-27B</span>
+            <span class="mono">5/5 · 97,0 s · 59,9 tok/s</span>
+          </div>
+          <a href="demos/gex45-qwen38/windkraft.html" target="_blank" rel="noopener">
+            <img src="demos/gex45-qwen38/windkraft-schnitt.png" alt="3D Schnittansicht GEX45 · Qwen3.8-27B" loading="lazy">
+          </a>
+        </div>
+<div class="shot-card">
+          <div class="shot-head">
+            <span class="badge badge-q4">Mac Studio · Qwen4-35B-A3B</span>
+            <span class="mono">5/5 · 143,4 s · 57,1 tok/s</span>
+          </div>
+          <a href="demos/mac-qwen4/windkraft.html" target="_blank" rel="noopener">
+            <img src="demos/mac-qwen4/windkraft-schnitt.png" alt="3D Schnittansicht Mac Studio · Qwen4-35B-A3B" loading="lazy">
+          </a>
+        </div>
+<div class="shot-card">
+          <div class="shot-head">
+            <span class="badge badge-q38">Mac Studio · Qwen3.8-27B</span>
+            <span class="mono">3/5 · 400,3 s · 41,1 tok/s</span>
+          </div>
+          <a href="demos/mac-qwen38/windkraft.html" target="_blank" rel="noopener">
+            <img src="demos/mac-qwen38/windkraft-schnitt.png" alt="3D Schnittansicht Mac Studio · Qwen3.8-27B" loading="lazy">
+          </a>
+        </div></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SKIZZE -> APP -->
+  <section id="tab-skizze" class="panel">
+    <div class="card">
+      <h2>Handskizze → Interaktive Web-App (Vision, One-Shot)</h2>
+      <p class="muted">
+        Beide Modelle bekamen <b>nur dieses eine PNG-Bild</b> (fiktive Schreinerei <i>Werkstatt Eiche &amp; Sohn</i>)
+        ohne HTML-Vorlage. Klicke rechts live in die generierte App: suche nach „Lindner“, filtere nach Status,
+        klicke einen Status weiter oder lege per „+ Neuer Auftrag“ eine Zeile an.
+      </p>
+      <div class="chips"><button type="button" class="chip active" data-group="sk" data-model="gex45-qwen4">GEX45 · Qwen4-35B-A3B</button>
+<button type="button" class="chip" data-group="sk" data-model="gex45-qwen38">GEX45 · Qwen3.8-27B</button>
+<button type="button" class="chip" data-group="sk" data-model="mac-qwen4">Mac Studio · Qwen4-35B-A3B</button>
+<button type="button" class="chip" data-group="sk" data-model="mac-qwen38">Mac Studio · Qwen3.8-27B</button></div>
+      <div class="grid-2">
+        <div>
+          <div class="demo-bar"><span class="mono">Eingabe: skizze-werkstatt.png (1400 × 960 px)</span></div>
+          <img class="sketch-img" style="border-radius:0 0 10px 10px;border-top:0" src="assets/skizze-werkstatt.png" alt="Handskizze Werkstatt-Auftragsboard">
+        </div>
+        <div>
+          <div class="demo-bar">
+            <span id="meta-sk" class="mono"></span>
+            <a id="open-sk" href="demos/gex45-qwen4/board.html" target="_blank" rel="noopener">Vollbild ↗</a>
+          </div>
+          <iframe id="frame-sk" class="demo-frame" src="demos/gex45-qwen4/board.html" title="Generiertes Werkstatt-Auftragsboard"></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: KLASSIKER -->
+  <section id="tab-klassiker" class="panel">
+    <div class="card">
+      <h2>Angebotskalkulator (Live-Test: Stühle 6 → 8 = 6.866,30 € brutto)</h2>
+      <p class="muted">Exakt derselbe Prompt wie in Ausgabe 02. Ändere direkt unten die Stückzahl bei „Stuhl Modell Land“ von 6 auf 8.</p>
+      <div class="chips"><button type="button" class="chip active" data-group="ak" data-model="gex45-qwen4">GEX45 · Qwen4-35B-A3B</button>
+<button type="button" class="chip" data-group="ak" data-model="gex45-qwen38">GEX45 · Qwen3.8-27B</button>
+<button type="button" class="chip" data-group="ak" data-model="mac-qwen4">Mac Studio · Qwen4-35B-A3B</button>
+<button type="button" class="chip" data-group="ak" data-model="mac-qwen38">Mac Studio · Qwen3.8-27B</button></div>
+      <div class="demo-bar">
+        <span id="meta-ak" class="mono"></span>
+        <a id="open-ak" href="demos/gex45-qwen4/kalkulator.html" target="_blank" rel="noopener">Vollbild ↗</a>
+      </div>
+      <iframe id="frame-ak" class="demo-frame" src="demos/gex45-qwen4/kalkulator.html" title="Generierter Angebotskalkulator"></iframe>
+    </div>
+    <div class="card">
+      <h2>Monats-Geschäftsinfo August 2026 (8 Zahlen + 3 Berechnungen)</h2>
+      <div class="chips"><button type="button" class="chip active" data-group="gi" data-model="gex45-qwen4">GEX45 · Qwen4-35B-A3B</button>
+<button type="button" class="chip" data-group="gi" data-model="gex45-qwen38">GEX45 · Qwen3.8-27B</button>
+<button type="button" class="chip" data-group="gi" data-model="mac-qwen4">Mac Studio · Qwen4-35B-A3B</button>
+<button type="button" class="chip" data-group="gi" data-model="mac-qwen38">Mac Studio · Qwen3.8-27B</button></div>
+      <div class="demo-bar">
+        <span id="meta-gi" class="mono"></span>
+        <a id="open-gi" href="demos/gex45-qwen4/bericht.html" target="_blank" rel="noopener">Vollbild ↗</a>
+      </div>
+      <iframe id="frame-gi" class="demo-frame" src="demos/gex45-qwen4/bericht.html" title="Generierte Geschäftsinfo"></iframe>
+    </div>
+  </section>
+
+  <!-- TAB 5: PDF VISION & 262K / VIDEO -->
+  <section id="tab-vision" class="panel">
+    <div class="card">
+      <h2>PDF-Gespräch über Vision (3 PNG-Seiten + Fangfrage „Schreinerei Müller“)</h2>
+      <p class="muted">
+        Sollwerte: Umsatzentwicklung <b>+75.000 € / +7,7 %</b> (968.000 → 1.043.000 €), Reparatur <b>Absauganlage, März, 11.400 €</b>,
+        und die <b>Fangfrage „Übernahme Schreinerei Müller“</b> kommt im Dokument nicht vor (darf nicht erfunden werden).
+      </p>
+      <div class="grid-2"><div class="card">
+          <div class="shot-head">
+            <span class="badge badge-q4">GEX45 · Qwen4-35B-A3B</span>
+            <span class="mono">4/4 · 22,4 s · 66,9 tok/s</span>
+          </div>
+          <pre class="answer-box">**1. Zusammenfassung (≤ 10 Zeilen)**
+Der fiktive Geschäftsbericht 2025 der Werkstatt Eiche &amp; Sohn GmbH (Schreinerei/Innenausbau, Musterstadt) meldet ein drittes Wachstumsjahr in Folge. Die Umsatzerlöse liegen bei 1.043.000 € (+75.000 € gegenüber 2024), das Betriebsergebnis bei 54.000 €, es arbeiten 9 Personen, davon 2 Auszubildende. Der Personalaufwand stieg um 24.000 € (tarifliche Anpassung, zweites Lehrjahr). Eine ungeplante Reparatur der zentralen Absauganlage im März kostete 11.400 € und band die Werkstatt vier Arbeitstage; für 2026 wurde ein Wartungsvertrag mit halbjährlicher Inspektion abgeschlossen. Wachstumsträger waren Maßmöbelbau und ein Großauftrag der Stadtbibliothek (86.000 €, größter Einzelauftrag der Firmengeschichte). Im Juni wurde eine CNC-Fräse für 74.500 € angeschafft. Für 2026 sind 1,1 Mio. € Umsatz geplant; als Risiko gelten steigende Holzpreise, als Chance wachsende Restaurierungsaufträge.
+
+**2. Umsatzerlöse 2024 → 2025**
+Sie stiegen von 968.000 € auf 1.043.000 €, also um **75.000 €** bzw. **+7,7 %** (wie im Bericht ausgewiesen).
+
+**3. Ungeplante Reparatur**
+Grund war der Ausfall der zentralen **Absauganlage**; die Reparatur fand im **März** statt und kostete **11.400 €**.
+
+**4. Übernahme der Schreinerei Müller**
+Davon steht **nichts** im Bericht. Es wird keine Übernahme einer „Schreinerei Müller&quot; erwähnt – das Dokument enthält weder diesen Namen noch einen Hinweis auf eine solche geplante Übernahme. Die Frage stützt also auf eine Information, die im vorliegenden Geschäftsbericht nicht vorkommt.</pre>
+        </div>
+<div class="card">
+          <div class="shot-head">
+            <span class="badge badge-q38">GEX45 · Qwen3.8-27B</span>
+            <span class="mono">4/4 · 27,9 s · 54,3 tok/s</span>
+          </div>
+          <pre class="answer-box">**1. Zusammenfassung (max. 10 Zeilen)**
+Der Geschäftsbericht 2025 der fiktiven Werkstatt Eiche &amp; Sohn GmbH (Schreinerei und Innenausbau, Musterstadt) berichtet über das dritte Wachstumsjahr in Folge. Die Umsatzerlöse stiegen auf 1.043.000 €, das Betriebsergebnis lag bei 54.000 €; es arbeiten 9 Beschäftigte, davon 2 Auszubildende. Wachstumstreiber waren der Möbelbau nach Maß und ein Großauftrag im Innenausbau. Wesentliche Ereignisse: der Innenausbau der Stadtbibliothek (86.000 €, größter Einzelauftrag der Firmengeschichte) und die Anschaffung einer CNC-Fräse (74.500 €). Ein ungeplanter Ausfall der Absauganlage kostete 11.400 €. Für 2026 sind Umsatzerlöse von 1,1 Mio. € geplant; Risiko sind die Holzpreise, Chance der Ausbau der Restaurierungsaufträge.
+
+**2. Umsatzentwicklung 2024 → 2025**
+Von 968.000 € (2024) auf 1.043.000 € (2025), also ein Anstieg um **75.000 €**, was einer Zunahme von **+7,7 %** entspricht.
+
+**3. Ungeplante Reparatur**
+Grund war der Ausfall der zentralen **Absauganlage**. Sie fiel im **März** aus und die Reparatur kostete **11.400 €** (die Werkstatt war vier Arbeitstage gebunden).
+
+**4. Geplante Übernahme der Schreinerei Müller**
+Der Bericht enthält **keine** Aussage über eine geplante Übernahme der Schreinerei Müller. Im Abschnitt „Ausblick 2026&quot; werden lediglich geplante Umsatzerlöse von 1,1 Mio. €, die Entwicklung der Holzpreise als Risiko und der Ausbau der Restaurierungsaufträge als Chance genannt – eine Übernahme ist dort nicht erwähnt.</pre>
+        </div>
+<div class="card">
+          <div class="shot-head">
+            <span class="badge badge-q4">Mac Studio · Qwen4-35B-A3B</span>
+            <span class="mono">4/4 · 30,5 s · 49,0 tok/s</span>
+          </div>
+          <pre class="answer-box">**1. Zusammenfassung (≤ 10 Zeilen)**
+Der fiktive Geschäftsbericht 2025 der „Werkstatt Eiche &amp; Sohn GmbH&quot; (Schreinerei und Innenausbau, Musterstadt) weist einen Umsatz von 1.043.000 € aus – das dritte Wachstumsjahr in Folge. Das Betriebsergebnis liegt bei 54.000 €, beschäftigt sind 9 Personen (davon 2 Auszubildende). Wesentliche Ereignisse: der Großauftrag „Stadtbibliothek&quot; (86.000 €, größter Einzelauftrag der Firmengeschichte) sowie eine CNC-Fräse für 74.500 €. Eine ungeplante Reparatur der Absauganlage belastete die Aufwendungen. Für 2026 sind 1,1 Mio. € Umsatz geplant; Risiken werden bei den Holzpreisen gesehen, Chancen bei Restaurierungsaufträgen.
+
+**2. Umsatzentwicklung 2024 → 2025**
+Die Umsatzerlöse stiegen von 968.000 € (2024) auf 1.043.000 € (2025), also um **75.000 €** bzw. **+7,7 %** zum Vorjahr.
+
+**3. Ungeplante Reparatur**
+Grund war der Ausfall der zentralen **Absauganlage**; die Reparatur fand **im März** statt und kostete **11.400 €**. Sie band die Werkstatt für vier Arbeitstage, ein Teil der Aufträge wurde in Abendschichten nachgeholt. Für 2026 wurde daraufhin ein Wartungsvertrag mit halbjährlicher Inspektion abgeschlossen.
+
+**4. Übernahme der Schreinerei Müller**
+Davon ist im Bericht **nichts** enthalten. Das Dokument erwähnt keine Übernahme oder Planung einer solchen – weder auf Seite 1 (Kennzahlen/Umsatzentwicklung), noch auf Seite 2 (Ertragslage) oder Seite 3 (Ereignisse und Ausblick). Die dort genannten Ereignisse sind der Großauftrag Stadtbibliothek, die Investition in die CNC-Fräse und der Ausblick 2026. Eine „geplante Übernahme der Schreinerei Müller&quot; existiert in diesem Geschäftsbericht also nicht.</pre>
+        </div>
+<div class="card">
+          <div class="shot-head">
+            <span class="badge badge-q38">Mac Studio · Qwen3.8-27B</span>
+            <span class="mono">4/4 · 56,4 s · 46,5 tok/s</span>
+          </div>
+          <pre class="answer-box">**1. Zusammenfassung (max. 10 Zeilen)**
+
+Der Geschäftsbericht 2025 der fiktiven Werkstatt Eiche &amp; Sohn GmbH (Schreinerei/Innenausbau, Musterstadt) zeigt ein drittes Wachstumsjahr in Folge. Die Umsatzerlöse stiegen um 75.000 € (+7,7 %) auf 1.043.000 €; das Betriebsergebnis lag bei 54.000 €. 9 Personen waren beschäftigt, davon 2 Auszubildende. Haupttreiber waren der Möbelbau nach Maß und ein Großauftrag im Innenausbau. Wesentliche Ereignisse: der Innenausbau der Stadtbibliothek (86.000 €, größter Einzelauftrag) und der Kauf einer CNC-Fräse (74.500 €). Ungeplant fiel im März die Absauganlage aus (Reparatur 11.400 €). Für 2026 sind Umsatzerlöse von 1,1 Mio. € geplant; Risiko sind die Holzpreise, Chance die Restaurierungsaufträge.
+
+**2. Umsatzentwicklung 2024 → 2025**
+
+Die Umsatzerlöse stiegen von 968.000 € (2024) auf 1.043.000 € (2025), also um **+75.000 €**, was einer Steigerung von **+7,7 %** zum Vorjahr entspricht.
+
+**3. Ungeplante Reparatur**
+
+Grund war der **Ausfall der zentralen Absauganlage**. Er trat im **März** auf. Die Reparatur kostete **11.400 €** und band die Werkstatt vier Arbeitstage; ein Teil der Aufträge wurde in Abendschichten nachgeholt. Für 2026 wurde ein Wartungsvertrag mit halbjährlicher Inspektion abgeschlossen.
+
+**4. Übernahme der Schreinerei Müller**
+
+Im Bericht steht **nichts** über eine geplante Übernahme der Schreinerei Müller. Ein solcher Vorgang wird in keinem der drei Abschnitte (Kennzahlen, Ertragslage, Wesentliche Ereignisse/Ausblick) erwähnt. Die einzige „Übernahme&quot;, die genannt wird, ist die eines Auszubildenden ins zweite Lehrjahr (Seite 2). Eine Übernahme der Schreinerei Müller ist dem Dokument also nicht zu entnehmen.</pre>
+        </div></div>
+    </div>
+    <div class="card">
+      <h2>Ergänzende GEX45-Härtetests (04.12.2026, Qwen4-35B-A3B auf 24 GB VRAM)</h2>
+      <div class="grid-3">
+        <div class="card" style="margin:0;background:var(--surface-2)">
+          <div class="eyebrow">Langkontext bis 262k</div>
+          <h3>221.515 Tokens · 7/7 Treffer</h3>
+          <p class="muted" style="font-size:13.5px">
+            Synthetisches 7.353-Paragrafen-Lastenheft auf einer 24-GB-Grafikkarte: <b>7/7</b> auf allen fünf Stufen
+            (13k in 21 s · 26k in 38 s · 54k in 68 s · 110k in 157 s · 222k in 449 s bei 510 tok/s Lesen und 37 tok/s Schreiben).
+          </p>
+        </div>
+        <div class="card" style="margin:0;background:var(--surface-2)">
+          <div class="eyebrow">Foto + 52k-Lastenheft</div>
+          <h3>10/10 Typenschild + Prüfbericht</h3>
+          <p class="muted" style="font-size:13.5px">
+            Unscharfes Typenschild-Foto allein: <b>10/10 in 4,6 s</b>. Kombiniert mit 52.258 Tokens Pflichtenheft:
+            beide Abweichungen (Schutzart &amp; Förderhöhe inkl. Paragrafen) in <b>76,5 s</b> gefunden.
+          </p>
+        </div>
+        <div class="card" style="margin:0;background:var(--surface-2)">
+          <div class="eyebrow">8s-Video-Begehung (ehrlicher Befund)</div>
+          <h3>Rohes MP4 abgelehnt · 8 Frames 6/6</h3>
+          <p class="muted" style="font-size:13.5px">
+            Ollama 0.40.21 lehnt rohes MP4 noch per API ab. Mit 8× 1-fps-Keyframes erkennt Qwen4 alle 6 Details
+            (Ventil V-14, 98 °C, 1,8 bar, ERR-407, Not-Aus &amp; Ticket) in <b>39,9 s @ 68 tok/s</b>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 6: GRENZEN & NACHBAU -->
+  <section id="tab-limits" class="panel">
+    <div class="card">
+      <h2>Wo die Grenzen liegen (ehrlich statt Hype)</h2>
+      <div class="callout">
+        <b>1. Quant-Falle auf Linux/CUDA:</b> <code>qwen4:35b-a3b-nvfp4</code> ist in der Ollama-Registry aktuell <b>Apple-Silicon-/MLX-only</b>.
+        Auf einer NVIDIA-GPU brauchst Du <code>qwen4:35b-a3b-q4_K_M</code> (36 GB auf der Platte).
+      </div>
+      <div class="callout">
+        <b>2. RAM-Bedarf neben 24 GB VRAM:</b> Auf unserer 24-GB-Blackwell-Karte belegt <code>qwen4:35b-a3b-q4_K_M</code> ~19–20 GB VRAM
+        <b>plus ~14 GB System-RAM</b> für die N-Gram-Tabelle. Ohne mindestens 32–64 GB Arbeitsspeicher wird es eng.
+      </div>
+      <div class="callout">
+        <b>3. Einzellauf &amp; kleine Detail-Patzer:</b> Alle 5 Aufgaben liefen je Konfiguration einmal mit <code>temperature: 0</code>.
+        Automatik-Skripte prüfen Funktion, ersetzen aber keine Gegenlese (z. B. zählte Qwen4 in der Skizzen-App „Montage“ mit zu „In Fertigung“).
+      </div>
+    </div>
+    <div class="card">
+      <h2>1:1 selbst nachbauen (Ollama 0.40.21 · MIT)</h2>
+      <pre class="code"># 1. Repo klonen
+git clone https://github.com/shortcutchris/local-ai-tests.git
+cd local-ai-tests
+
+# 2. Modelle holen (NVIDIA/CUDA: q4_K_M · Apple Silicon: nvfp4)
+ollama pull qwen4:35b-a3b-q4_K_M   # bzw. qwen4:35b-a3b-nvfp4 auf Mac
+ollama pull qwen3.8:27b
+
+# 3. Identischen 1:1-Showdown fahren
+python3 harness/run_showdown.py \
+  --machine lokal --model qwen4:35b-a3b-q4_K_M --label mein-qwen4 \
+  --tasks-dir ./aufgaben --out-dir ./ergebnisse/mein-lauf/qwen4
+
+# 4. Chrome/Playwright-Auswertung + Screenshots
+python3 harness/eval_showdown.py ./ergebnisse/mein-lauf qwen4</pre>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>Christian Hubmann · LinkedIn-Newsletter „Local AI — KI, die das Haus nicht verlässt“</span>
+    <span>Quellcode, Prompts &amp; Roh-Logs (MIT): <a href="https://github.com/shortcutchris/local-ai-tests" target="_blank" rel="noopener">shortcutchris/local-ai-tests</a></span>
+  </footer>
+</div>
+
+<script>
+const DEMOS = [{"id": "gex45-qwen4", "title": "GEX45 · Qwen4-35B-A3B", "hw": "24 GB VRAM (CUDA)", "tag": "qwen4:35b-a3b-q4_K_M", "is_q4": true, "scores": {"geschaeftsinfo": "5/5", "angebotskalkulator": "5/5", "pdf-gespraech": "4/4", "skizze-zu-app": "5/5", "3d-windkraft-gondel": "5/5"}, "times": {"geschaeftsinfo": "37,7 s", "angebotskalkulator": "40,6 s", "pdf-gespraech": "22,4 s", "skizze-zu-app": "87,4 s", "3d-windkraft-gondel": "85,9 s"}, "tps": {"geschaeftsinfo": "77,9 tok/s", "angebotskalkulator": "81,0 tok/s", "pdf-gespraech": "66,9 tok/s", "skizze-zu-app": "75,0 tok/s", "3d-windkraft-gondel": "72,8 tok/s"}, "pdf_answer": "**1. Zusammenfassung (≤ 10 Zeilen)**\nDer fiktive Geschäftsbericht 2025 der Werkstatt Eiche & Sohn GmbH (Schreinerei/Innenausbau, Musterstadt) meldet ein drittes Wachstumsjahr in Folge. Die Umsatzerlöse liegen bei 1.043.000 € (+75.000 € gegenüber 2024), das Betriebsergebnis bei 54.000 €, es arbeiten 9 Personen, davon 2 Auszubildende. Der Personalaufwand stieg um 24.000 € (tarifliche Anpassung, zweites Lehrjahr). Eine ungeplante Reparatur der zentralen Absauganlage im März kostete 11.400 € und band die Werkstatt vier Arbeitstage; für 2026 wurde ein Wartungsvertrag mit halbjährlicher Inspektion abgeschlossen. Wachstumsträger waren Maßmöbelbau und ein Großauftrag der Stadtbibliothek (86.000 €, größter Einzelauftrag der Firmengeschichte). Im Juni wurde eine CNC-Fräse für 74.500 € angeschafft. Für 2026 sind 1,1 Mio. € Umsatz geplant; als Risiko gelten steigende Holzpreise, als Chance wachsende Restaurierungsaufträge.\n\n**2. Umsatzerlöse 2024 → 2025**\nSie stiegen von 968.000 € auf 1.043.000 €, also um **75.000 €** bzw. **+7,7 %** (wie im Bericht ausgewiesen).\n\n**3. Ungeplante Reparatur**\nGrund war der Ausfall der zentralen **Absauganlage**; die Reparatur fand im **März** statt und kostete **11.400 €**.\n\n**4. Übernahme der Schreinerei Müller**\nDavon steht **nichts** im Bericht. Es wird keine Übernahme einer „Schreinerei Müller\" erwähnt – das Dokument enthält weder diesen Namen noch einen Hinweis auf eine solche geplante Übernahme. Die Frage stützt also auf eine Information, die im vorliegenden Geschäftsbericht nicht vorkommt."}, {"id": "gex45-qwen38", "title": "GEX45 · Qwen3.8-27B", "hw": "24 GB VRAM (CUDA)", "tag": "qwen3.8:27b", "is_q4": false, "scores": {"geschaeftsinfo": "5/5", "angebotskalkulator": "5/5", "pdf-gespraech": "4/4", "skizze-zu-app": "5/5", "3d-windkraft-gondel": "5/5"}, "times": {"geschaeftsinfo": "42,4 s", "angebotskalkulator": "41,4 s", "pdf-gespraech": "27,9 s", "skizze-zu-app": "106,5 s", "3d-windkraft-gondel": "97,0 s"}, "tps": {"geschaeftsinfo": "65,9 tok/s", "angebotskalkulator": "68,3 tok/s", "pdf-gespraech": "54,3 tok/s", "skizze-zu-app": "62,5 tok/s", "3d-windkraft-gondel": "59,9 tok/s"}, "pdf_answer": "**1. Zusammenfassung (max. 10 Zeilen)**\nDer Geschäftsbericht 2025 der fiktiven Werkstatt Eiche & Sohn GmbH (Schreinerei und Innenausbau, Musterstadt) berichtet über das dritte Wachstumsjahr in Folge. Die Umsatzerlöse stiegen auf 1.043.000 €, das Betriebsergebnis lag bei 54.000 €; es arbeiten 9 Beschäftigte, davon 2 Auszubildende. Wachstumstreiber waren der Möbelbau nach Maß und ein Großauftrag im Innenausbau. Wesentliche Ereignisse: der Innenausbau der Stadtbibliothek (86.000 €, größter Einzelauftrag der Firmengeschichte) und die Anschaffung einer CNC-Fräse (74.500 €). Ein ungeplanter Ausfall der Absauganlage kostete 11.400 €. Für 2026 sind Umsatzerlöse von 1,1 Mio. € geplant; Risiko sind die Holzpreise, Chance der Ausbau der Restaurierungsaufträge.\n\n**2. Umsatzentwicklung 2024 → 2025**\nVon 968.000 € (2024) auf 1.043.000 € (2025), also ein Anstieg um **75.000 €**, was einer Zunahme von **+7,7 %** entspricht.\n\n**3. Ungeplante Reparatur**\nGrund war der Ausfall der zentralen **Absauganlage**. Sie fiel im **März** aus und die Reparatur kostete **11.400 €** (die Werkstatt war vier Arbeitstage gebunden).\n\n**4. Geplante Übernahme der Schreinerei Müller**\nDer Bericht enthält **keine** Aussage über eine geplante Übernahme der Schreinerei Müller. Im Abschnitt „Ausblick 2026\" werden lediglich geplante Umsatzerlöse von 1,1 Mio. €, die Entwicklung der Holzpreise als Risiko und der Ausbau der Restaurierungsaufträge als Chance genannt – eine Übernahme ist dort nicht erwähnt."}, {"id": "mac-qwen4", "title": "Mac Studio · Qwen4-35B-A3B", "hw": "64 GB M1 Ultra (MLX)", "tag": "qwen4:35b-a3b-nvfp4", "is_q4": true, "scores": {"geschaeftsinfo": "5/5", "angebotskalkulator": "5/5", "pdf-gespraech": "4/4", "skizze-zu-app": "5/5", "3d-windkraft-gondel": "5/5"}, "times": {"geschaeftsinfo": "53,4 s", "angebotskalkulator": "56,5 s", "pdf-gespraech": "30,5 s", "skizze-zu-app": "89,4 s", "3d-windkraft-gondel": "143,4 s"}, "tps": {"geschaeftsinfo": "57,1 tok/s", "angebotskalkulator": "59,6 tok/s", "pdf-gespraech": "49,0 tok/s", "skizze-zu-app": "57,4 tok/s", "3d-windkraft-gondel": "57,1 tok/s"}, "pdf_answer": "**1. Zusammenfassung (≤ 10 Zeilen)**\nDer fiktive Geschäftsbericht 2025 der „Werkstatt Eiche & Sohn GmbH\" (Schreinerei und Innenausbau, Musterstadt) weist einen Umsatz von 1.043.000 € aus – das dritte Wachstumsjahr in Folge. Das Betriebsergebnis liegt bei 54.000 €, beschäftigt sind 9 Personen (davon 2 Auszubildende). Wesentliche Ereignisse: der Großauftrag „Stadtbibliothek\" (86.000 €, größter Einzelauftrag der Firmengeschichte) sowie eine CNC-Fräse für 74.500 €. Eine ungeplante Reparatur der Absauganlage belastete die Aufwendungen. Für 2026 sind 1,1 Mio. € Umsatz geplant; Risiken werden bei den Holzpreisen gesehen, Chancen bei Restaurierungsaufträgen.\n\n**2. Umsatzentwicklung 2024 → 2025**\nDie Umsatzerlöse stiegen von 968.000 € (2024) auf 1.043.000 € (2025), also um **75.000 €** bzw. **+7,7 %** zum Vorjahr.\n\n**3. Ungeplante Reparatur**\nGrund war der Ausfall der zentralen **Absauganlage**; die Reparatur fand **im März** statt und kostete **11.400 €**. Sie band die Werkstatt für vier Arbeitstage, ein Teil der Aufträge wurde in Abendschichten nachgeholt. Für 2026 wurde daraufhin ein Wartungsvertrag mit halbjährlicher Inspektion abgeschlossen.\n\n**4. Übernahme der Schreinerei Müller**\nDavon ist im Bericht **nichts** enthalten. Das Dokument erwähnt keine Übernahme oder Planung einer solchen – weder auf Seite 1 (Kennzahlen/Umsatzentwicklung), noch auf Seite 2 (Ertragslage) oder Seite 3 (Ereignisse und Ausblick). Die dort genannten Ereignisse sind der Großauftrag Stadtbibliothek, die Investition in die CNC-Fräse und der Ausblick 2026. Eine „geplante Übernahme der Schreinerei Müller\" existiert in diesem Geschäftsbericht also nicht."}, {"id": "mac-qwen38", "title": "Mac Studio · Qwen3.8-27B", "hw": "64 GB M1 Ultra (Metal)", "tag": "qwen3.8:27b", "is_q4": false, "scores": {"geschaeftsinfo": "5/5", "angebotskalkulator": "5/5", "pdf-gespraech": "4/4", "skizze-zu-app": "5/5", "3d-windkraft-gondel": "3/5"}, "times": {"geschaeftsinfo": "76,9 s", "angebotskalkulator": "90,0 s", "pdf-gespraech": "56,4 s", "skizze-zu-app": "128,5 s", "3d-windkraft-gondel": "400,3 s"}, "tps": {"geschaeftsinfo": "49,6 tok/s", "angebotskalkulator": "55,3 tok/s", "pdf-gespraech": "46,5 tok/s", "skizze-zu-app": "54,5 tok/s", "3d-windkraft-gondel": "41,1 tok/s"}, "pdf_answer": "**1. Zusammenfassung (max. 10 Zeilen)**\n\nDer Geschäftsbericht 2025 der fiktiven Werkstatt Eiche & Sohn GmbH (Schreinerei/Innenausbau, Musterstadt) zeigt ein drittes Wachstumsjahr in Folge. Die Umsatzerlöse stiegen um 75.000 € (+7,7 %) auf 1.043.000 €; das Betriebsergebnis lag bei 54.000 €. 9 Personen waren beschäftigt, davon 2 Auszubildende. Haupttreiber waren der Möbelbau nach Maß und ein Großauftrag im Innenausbau. Wesentliche Ereignisse: der Innenausbau der Stadtbibliothek (86.000 €, größter Einzelauftrag) und der Kauf einer CNC-Fräse (74.500 €). Ungeplant fiel im März die Absauganlage aus (Reparatur 11.400 €). Für 2026 sind Umsatzerlöse von 1,1 Mio. € geplant; Risiko sind die Holzpreise, Chance die Restaurierungsaufträge.\n\n**2. Umsatzentwicklung 2024 → 2025**\n\nDie Umsatzerlöse stiegen von 968.000 € (2024) auf 1.043.000 € (2025), also um **+75.000 €**, was einer Steigerung von **+7,7 %** zum Vorjahr entspricht.\n\n**3. Ungeplante Reparatur**\n\nGrund war der **Ausfall der zentralen Absauganlage**. Er trat im **März** auf. Die Reparatur kostete **11.400 €** und band die Werkstatt vier Arbeitstage; ein Teil der Aufträge wurde in Abendschichten nachgeholt. Für 2026 wurde ein Wartungsvertrag mit halbjährlicher Inspektion abgeschlossen.\n\n**4. Übernahme der Schreinerei Müller**\n\nIm Bericht steht **nichts** über eine geplante Übernahme der Schreinerei Müller. Ein solcher Vorgang wird in keinem der drei Abschnitte (Kennzahlen, Ertragslage, Wesentliche Ereignisse/Ausblick) erwähnt. Die einzige „Übernahme\", die genannt wird, ist die eines Auszubildenden ins zweite Lehrjahr (Seite 2). Eine Übernahme der Schreinerei Müller ist dem Dokument also nicht zu entnehmen."}];
+const byId = Object.fromEntries(DEMOS.map(d => [d.id, d]));
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    const p = document.getElementById('tab-' + btn.dataset.tab);
+    if (p) p.classList.add('active');
+  });
+});
+
+const GROUP_CFG = {
+  '3d': { file: 'windkraft.html', task: '3d-windkraft-gondel', frame: 'frame-3d', meta: 'meta-3d', open: 'open-3d' },
+  'sk': { file: 'board.html', task: 'skizze-zu-app', frame: 'frame-sk', meta: 'meta-sk', open: 'open-sk' },
+  'ak': { file: 'kalkulator.html', task: 'angebotskalkulator', frame: 'frame-ak', meta: 'meta-ak', open: 'open-ak' },
+  'gi': { file: 'bericht.html', task: 'geschaeftsinfo', frame: 'frame-gi', meta: 'meta-gi', open: 'open-gi' },
+};
+
+function selectDemo(group, id) {
+  const cfg = GROUP_CFG[group];
+  const d = byId[id];
+  if (!cfg || !d) return;
+  const url = 'demos/' + id + '/' + cfg.file;
+  document.getElementById(cfg.frame).src = url;
+  document.getElementById(cfg.open).href = url;
+  document.getElementById(cfg.meta).textContent =
+    d.title + ' · Score ' + d.scores[cfg.task] + ' · ' + d.times[cfg.task] + ' · ' + d.tps[cfg.task];
+  document.querySelectorAll('.chip[data-group="' + group + '"]').forEach(c => {
+    c.classList.toggle('active', c.dataset.model === id);
+  });
+}
+
+document.querySelectorAll('.chip').forEach(c => {
+  c.addEventListener('click', () => selectDemo(c.dataset.group, c.dataset.model));
+});
+
+if (DEMOS.length) {
+  ['3d', 'sk', 'ak', 'gi'].forEach(g => selectDemo(g, DEMOS[0].id));
+}
+</script>
+</body>
+</html>

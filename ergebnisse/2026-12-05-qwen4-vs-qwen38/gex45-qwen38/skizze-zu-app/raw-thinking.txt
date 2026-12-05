@@ -1,0 +1,84 @@
+The user wants a single self-contained HTML file implementing a workshop order board ("Auftragsboard") based on a hand-drawn sketch. Let me carefully extract all data from the sketch.
+
+Title: "Werkstatt Eiche & Sohn — Auftragsboard"
+Button top right: "+ Neuer Auftrag" (red border)
+
+KPI tiles:
+- "Aufträge gesamt" = 4 (light blue)
+- "In Fertigung" = 1 (light yellow/cream)
+- "Fertig" = 1 (light green)
+
+Filter buttons: Alle (active, blue), Planung, Fertigung, Montage, Fertig
+Search field: "Suche: Kunde oder Nr..."
+
+Table columns: Nr. | Kunde & Projekt | Maschine / Bereich | Termin | Status (Klick)
+
+Rows:
+- A-204 | Bäckerei Lindner — Ladentheke Eiche | CNC-Fräse | 12.12.2026 | Fertigung
+- A-205 | Praxis Dr. Berg — Empfangstresen | Bankraum | 15.12.2026 | Planung
+- A-206 | Familie Kern — Einbauschrank Flur | Lackierkabine | 10.12.2026 | Montage
+- A-207 | Hotel Sonnenhof — 8 Esstische | CNC-Fräse | 08.12.2026 | Fertig
+
+Hint text at bottom (Hinweis für Umsetzung):
+- Filter-Buttons + Suchfeld filtern Tabelle live
+- Klick auf Status schaltet Planung -> Fertigung -> Montage -> Fertig
+- KPI-Kacheln oben zählen automatisch mit
+- '+ Neuer Auftrag' öffnet kurzes Formular und fügt neue Zeile ein
+
+Now functional requirements:
+1. Filter buttons + search filter table live.
+2. Click status cycles: Planung -> Fertigung -> Montage -> Fertig -> Planung.
+3. KPI tiles recompute on every status change or new order.
+   - "Aufträge gesamt" = total count
+   - "In Fertigung" = count of status === Fertigung
+   - "Fertig" = count of status === Fertig
+4. "+ Neuer Auftrag" opens a short form and inserts a new row.
+
+Design: The sketch has a hand-drawn aesthetic. I should reproduce a clean but slightly sketchy look. I'll use a handwriting-ish font? The instruction says no external resources, so I can't load Google Fonts. I'll use a system font stack that looks a bit casual, maybe "Comic Sans MS" fallback? The sketch text looks like a monospace/handwritten font. To keep it self-contained and reasonably matching, I'll use a font stack like 'Segoe Print', 'Comic Sans MS', cursive for headings and a clean sans for body, or just use a monospace-ish look. Actually the sketch uses a typewriter/hand hybrid. I'll go with a casual font stack: "Comic Sans MS", "Segoe Print", "Bradley Hand", cursive for the hand-drawn feel, but that might look too playful. The sketch actually looks like a neat handwriting font. I'll use a stack that prefers handwriting fonts but falls back to sans-serif. Let me use: font-family: "Comic Sans MS", "Chalkboard SE", "Segoe Print", sans-serif; Hmm but the table text in sketch looks like a clean monospace. I'll keep it simple: use a single casual font for everything to match the hand-drawn vibe, with borders that look hand-drawn (slightly irregular via border-radius variations). I'll add subtle box-shadow and 2px solid black borders to mimic the sketch.
+
+Let me design layout:
+- Outer container with thick black border, white background, on a light grid-paper background (the sketch background is graph paper). I can create a graph paper background with CSS linear-gradients.
+- Header row: title left, button right.
+- KPI row: three tiles.
+- Filter row: buttons + search input.
+- Table.
+- Hint section at bottom (red heading + bullet list) — I'll include it as in sketch.
+
+Responsiveness: On small screens, stack KPI tiles, wrap filter buttons, table scroll horizontally.
+
+JavaScript:
+- Data array of orders.
+- render function that filters by current filter and search query, builds table rows.
+- Status cycle map.
+- KPI update function.
+- New order form: a modal or inline form. I'll make a simple modal dialog (using <dialog> or a div overlay). Fields: Nr (auto-generate next like A-208), Kunde & Projekt, Maschine/Bereich, Termin (date), Status (select). On submit, push to array, re-render, update KPI, close form.
+
+Auto-generate Nr: find max numeric suffix +1.
+
+Search: match against Nr and Kunde & Projekt (case-insensitive).
+
+Filter: 'Alle' shows all; else status match.
+
+Status button styling: light blue background, blue border, blue text (as in sketch). I'll keep consistent.
+
+Let me write the code carefully.
+
+Edge: KPI "In Fertigung" counts status 'Fertigung'. "Fertig" counts 'Fertig'. Good.
+
+I'll add aria and accessibility lightly.
+
+Let me produce final HTML. Keep it one file.
+
+I'll make the new-order form a modal overlay with a form. Provide default status 'Planung'.
+
+Date input type="date" but display in table as dd.mm.yyyy? The sketch shows dd.mm.yyyy. For new orders, I'll store the date string and display as-is; if user picks via date input I'll format to dd.mm.yyyy. Simpler: use a text input for Termin with placeholder "TT.MM.JJJJ". That matches sketch and avoids formatting complexity. I'll use text input.
+
+Now write code.
+
+Let me ensure the cycle order array: ['Planung','Fertigung','Montage','Fertig'].
+
+Render status button with data-id and onclick cycle.
+
+I'll attach event delegation on tbody.
+
+Let's write it.

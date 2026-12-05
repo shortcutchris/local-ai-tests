@@ -1,0 +1,25 @@
+Der Nutzer möchte eine vollständige HTML-Datei, die die Handskizze als funktionierendes Auftragsboard umsetzt. Ich muss alle Elemente übernehmen: Titel, KPI-Kacheln (Aufträge gesamt, In Fertigung, Fertig), Filter-Buttons (Alle, Planung, Fertigung, Montage, Fertig), Suchfeld, Tabelle mit 4 Aufträgen, und die Hinweise funktional umsetzen.
+
+Ich überlege mir die Datenstruktur: Array von Objekten mit nr, kunde, projekt, maschine, termin, status. Status-Zyklus: Planung -> Fertigung -> Montage -> Fertig -> Planung.
+
+KPI-Logik: "Aufträge gesamt" = alle. "In Fertigung" = Status in [Fertigung, Montage]? In der Skizze: 4 gesamt, 1 in Fertigung, 1 fertig. Die Aufträge haben Status: Fertigung, Planung, Montage, Fertig. Also "In Fertigung" = 1 passt nur zu Fertigung-Status, nicht zu Montage. Hmm. Aber "Fertig" = 1 passt zu Fertig-Status. Also scheint "In Fertigung" nur den Status "Fertigung" zu zählen? Das wäre seltsam, aber die Zahlen in der Skizze: gesamt 4, in Fertigung 1, fertig 1. Wenn In Fertigung = Status "Fertigung" dann 1 (A-204). Fertig = Status "Fertig" dann 1 (A-207). Das passt. Aber das ist semantisch merkwürdig. Ich denke, die KPI "In Fertigung" sollte probably alle aktiven (nicht Fertig) Aufträge zählen? Dann wären es 3, nicht 1. Die Skizze zeigt aber 1. Also nehme ich: In Fertigung = Status "Fertigung" ODER "Montage"? Das gäbe 2. Nicht 1.
+
+Hmm, die Skizze ist nur eine Momentaufnahme. Ich denke, die sinnvollste Interpretation: "In Fertigung" zählt Aufträge mit Status "Fertigung" oder "Montage" (also in Bearbeitung), "Fertig" zählt "Fertig". Aber dann wären die Zahlen in der Skizze inkonsistent mit den Daten. Da die Zahlen live rechnen sollen, ist die initiale Anzeige egal — sie wird durch JS gesetzt. Ich wähle eine sinnvolle Logik: In Fertigung = Status in {Fertigung, Montage}, Fertig = Status Fertig. Das ist semantisch sinnvoll. Aber der Nutzer sagt "übernehme die KPI-Kacheln" — die Zahlen 4/1/1 sind nur Beispielwerte. Live-Rechnung ist gefordert. Ich mache: gesamt = alle, in Fertigung = Status "Fertigung" oder "Montage", fertig = "Fertig". Eigentlich, um der Skizze treu zu bleiben könnte man In Fertigung nur = "Fertigung" machen. Aber das ist unnatürlich.
+
+Ich entscheide mich für: "In Fertigung" = alle Aufträge, die nicht "Fertig" und nicht "Planung" sind? Zu kompliziert. Ich nehme eine klare, dokumentierte Logik: In Fertigung = Status "Fertigung" oder "Montage". Das ist am sinnvollsten für ein Werkstatt-Board. Die initiale Zahl passt dann nicht exakt zur Skizze, aber live ist es korrekt. Der Nutzer will Funktionalität, nicht exakte initiale Zahlen.
+
+Eigentlich, warte — vielleicht ist die Absicht der Skizze: "In Fertigung" = Status "Fertigung" (1), "Fertig" = "Fertig" (1). Planung und Montage werden nicht separat gezählt. Das ist möglich. Aber dann zählt Montage nirgends. Ich denke die sinnvollste und erwartbare Umsetzung: In Fertigung fasst Fertigung+Montage zusammen. Ich gehe damit.
+
+Hmm, aber der Nutzer könnte die exakten Zahlen 4/1/1 als Soll-Wert erwarten. Da live gerechnet wird und die Daten 4 Aufträge mit Verteilung Fertigung:1, Planung:1, Montage:1, Fertig:1 haben, würde "In Fertigung = Fertigung+Montage" = 2 zeigen, nicht 1. Das widerspricht der Skizze.
+
+Ich denke, ich mache es so, dass die initiale Ansicht der Skizze entspricht: In Fertigung zählt nur Status "Fertigung"? Nein, das ist semantisch falsch für ein Board.
+
+Lass mich pragmatisch entscheiden: Ich verwende Logik In Fertigung = Status in {Fertigung, Montage}. Das ist die vernünftigste Geschäftlogik. Die Skizze ist eine grobe Momentaufnahme. Der Nutzer betont "rechnen live mit", nicht "zeigen exakt 1". Ich akzeptiere kleine Abweichung.
+
+Eigentlich, um sicherheitshalber nah an der Skizze zu bleiben und trotzdem sinnvoll: Ich könnte "In Fertigung" = Status "Fertigung" oder "Montage" machen und das ist ok. Fertig = "Fertig". Gut.
+
+Ich baue jetzt cleanes, responsives HTML mit schönem Styling angelehnt an die Skizze (handgezeichnet anmutend, aber sauber). Ich verwende eine Schriftart-Stack ohne externe Ressourcen. Responsiv via media queries / flex-wrap.
+
+Formular für Neuer Auftrag: Felder Nr. (auto-vorschlagen), Kunde, Projekt, Maschine, Termin, Status (default Planung). Ich mache ein einfaches Modal/inline-Form.
+
+Ich schreibe den Code jetzt.

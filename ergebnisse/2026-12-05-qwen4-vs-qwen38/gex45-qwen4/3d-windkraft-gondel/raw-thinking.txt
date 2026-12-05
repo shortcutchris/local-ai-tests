@@ -1,0 +1,66 @@
+The user is asking for a single HTML file using three.js. Let me create a complete file with all the features: tower, foundation, ground, nacelle with cutaway view, rotor with 3 blades, wind speed slider, power/RPM display, lighting with shadows, OrbitControls, German legend, section view button.
+
+Let me write it carefully.
+
+Key elements:
+- importmap as specified
+- Scene, camera, renderer with shadows
+- Ground plane (circular, subtle)
+- Tower: tapered cylinder (CylinderGeometry with different radii), white
+- Nacelle: box/capsule shape on top of tower; cutaway mode: make housing material transparent (opacity 0.25) to reveal interior: main shaft (cylinder), gearbox (box), generator (cylinder), yaw drive (small cylinder/ring)
+- Rotor: hub (sphere/cone spinner) + 3 blades (tapered, twisted — use scaled/rotated boxes or lathe; simple approach: elongated shape via scaled BoxGeometry or custom geometry). Blades slightly pitched (angled). Rotor group rotates around z-axis (facing forward).
+- Wind speed slider 0–25 m/s → rotor RPM. Power estimate: P = 0.5*rho*A*v^3*Cp, capped at rated. Display RPM and power.
+- UI: button "Schnittansicht", slider, legend panel.
+- Lighting: directional light with shadows, ambient/hemisphere.
+
+Blade geometry: create with custom shape — use a tapered box: create BoxGeometry and modify vertices, or use CylinderGeometry with radial segments... Simplest: create blade with LatheGeometry? Better: create blade with extruded shape, or just scale a box: geometry = new THREE.BoxGeometry(0.3, bladeLength, 0.08) then taper via vertex manipulation. Or use CylinderGeometry(0.05, 0.35, length, 8) scaled flat in z direction. That gives a tapered blade. Then rotate blade around its long axis for pitch angle.
+
+Rotor group at hub position, facing +z direction (toward camera). Blades arranged at 120° intervals around z-axis.
+
+Nacelle interior: main shaft cylinder along z-axis, gearbox box behind it, generator cylinder, yaw drive ring at tower top.
+
+Cutaway: toggle housing material opacity between 1 and 0.2, maybe also hide half. Simple: transparent housing + maybe show interior labels? Keep it simple: opacity toggle.
+
+Wind speed → RPM: e.g., rpm = min(v * 1.2, 18) or so. Power: P = 0.5*1.225*A*v^3*0.45, capped at rated (e.g., 3 MW), cut-in 3 m/s.
+
+Tower height ~30, hub height ~32. Camera position.
+
+Add subtle ground: CircleGeometry with greenish-gray color, receives shadows.
+
+Add legend panel with colored dots for components.
+
+Let me write the code.
+
+Blade pitch: rotate each blade around its own long axis by about 10–15°.
+
+Yaw: nacelle faces +z; rotor rotates around z-axis.
+
+Structure:
+- turbine group at origin
+- tower: CylinderGeometry(0.5, 1.2, 30, 32), position y=15
+- foundation: cylinder radius 2, height 0.6, y=0.3
+- nacelle group at y=30.5: housing — use capsule-like: box with rounded ends? Use CylinderGeometry rotated along z-axis + sphere ends, or just a scaled box. Use a group: housing = cylinder along z-axis (radius 1.2, length 5) + sphere at rear. Material white, toggle transparent.
+- Interior: main shaft cylinder along z-axis (radius 0.25, length 2) at front; gearbox box (1.2) behind; generator cylinder (radius 0.5, length 1.5) behind that; yaw drive: torus/ring at tower top.
+- Rotor group at z = 3 (front): hub cone/sphere, spinner cone, 3 blades.
+
+Blade: CylinderGeometry(0.08, 0.4, 12, 8), scale z by 0.35 to flatten, translate so base is at hub, position at radius offset. Blade points in +y direction within rotor group; rotate copies around z-axis by 120°.
+
+Rotation: rotorGroup.rotation.z += rpm-based speed * dt.
+
+UI overlay: top-left panel with title, button, slider, readouts, legend.
+
+Shadows: directional light with shadow camera bounds.
+
+Let me write it.
+
+Wind speed slider input → update display. RPM calculation: rpm = v<3 ? 0 : Math.min(2 + (v-3)*0.9, 16). Power: P = 0.5*1.225*Math.PI*R^2*v^3*0.46/1e6 MW, R=6 (blade length 12? blade length ~12, hub radius 1 → R=13). Cap at rated 3.5 MW.
+
+Blade length: 12, hub at y=32. Tower height 30. Ground clearance is fine.
+
+Camera: position (25, 20, 35), target (0, 20, 0).
+
+Cutaway button toggles housing material opacity and maybe also shows interior labels? Keep it simple: opacity toggle.
+
+Also add a small anemometer? Not required.
+
+Write the final HTML.

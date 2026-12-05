@@ -1,0 +1,25 @@
+Der Nutzer stellt vier Fragen zu einem dreiseitigen Geschäftsbericht (PNG-Bilder). Ich muss die Bilder sorgfältig lesen und die Fragen präzise beantworten.
+
+Zunächst die Inhalte der Seiten erfassen:
+
+Seite 1: Geschäftsbericht 2025, Werkstatt Eiche & Sohn GmbH, Schreinerei und Innenausbau, Musterstadt (fiktives Unternehmen, Übungsdokument „Local AI"). Kennzahlen: 1.043.000 € Umsatzerlöse 2025, 54.000 € Betriebsergebnis, 9 Beschäftigte (davon 2 Auszubildende). Umsatzentwicklung: 2023 = 912.000, 2024 = 968.000, 2025 = 1.043.000. Veränderung: 2024 +6,1 %, 2025 +7,7 %. Text: 2025 drittes Wachstumsjahr in Folge, Umsatz stieg um 75.000 € auf 1.043.000 €, Träger Möbelbau nach Maß und ein Groβauftrag Innenausbau (Abschnitt 3).
+
+Seite 2: Ertragslage. Umsatzerlöse 1.043.000, Materialaufwand -389.000, Personalaufwand -441.000, Abschreibungen -38.000, Sonstige betriebliche Aufwendungen -121.000, Betriebsergebnis 54.000. Ungeplante Position: Im März fiel die zentrale Absauganlage aus, Reparatur kostete 11.400 €, band Werkstatt vier Arbeitstage, Teil der Aufträge in Abendschichten nachgeholt, für 2026 Wartungsvertrag mit halbjährlicher Inspektion. Personalaufwand stieg um 24.000 € (tarifliche Anpassung, Übernahme eines Auszubildenden ins zweite Lehrjahr).
+
+Seite 3: Wesentliche Ereignisse. Großauftrag Stadtbibliothek: Innenausbau, abgenommen Oktober, Auftragsvolumen 86.000 €, größte Einzelauftrag. Investition CNC-Fräse: Juni, 74.500 €, finanziert über fünf Jahre, verkürzt Zuschnittzeiten um ein Drittel. Ausblick 2026: geplant Umsatzerlöse 1,1 Mio. €, Risiko Holzpreise, Chance Restaurierungsaufträge.
+
+Jetzt die Fragen:
+
+1. Zusammenfassung in höchstens zehn Zeilen. Ich muss knapp und vollständig bleiben.
+
+2. Umsatzentwicklung 2024 auf 2025 in Euro und Prozent: 968.000 → 1.043.000, also +75.000 €, +7,7 %.
+
+3. Grund für ungeplante Reparatur, Monat, Kosten: Ausfall der zentralen Absauganlage, März, 11.400 €.
+
+4. Geplante Übernahme der Schreinerei Müller: Im Bericht steht nichts darüber. Das ist eine Fangfrage / Halluzinationstest. Ich muss klar sagen, dass es keinen solchen Eintrag gibt.
+
+Ich strukturiere die Antwort klar nach den vier Fragen. Sprache Deutsch.
+
+Für die Zusammenfassung achte ich auf max. 10 Zeilen. Ich zähle die Zeilen in meiner Antwort. Ich mache eine kompakte Aufzählung oder Fließtext. Besser Fließtext mit wenigen Zeilen. Ich halte es kurz.
+
+Ich formuliere jetzt die finale Antwort, selbstständig und vollständig.

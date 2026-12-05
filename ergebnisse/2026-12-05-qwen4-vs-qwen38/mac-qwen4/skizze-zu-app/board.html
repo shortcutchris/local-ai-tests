@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Werkstatt Eiche &amp; Sohn — Auftragsboard</title>
+<style>
+  :root{
+    --bg:#f7f6f2;
+    --ink:#1f2937;
+    --line:#1f2937;
+    --blue:#1d4ed8;
+    --blue-soft:#e8f0fe;
+    --orange:#b45309;
+    --orange-soft:#fdf6e3;
+    --green:#15803d;
+    --green-soft:#e7f6ee;
+    --red:#c0392b;
+    --muted:#6b7280;
+    --card:#ffffff;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    padding:16px;
+    line-height:1.4;
+  }
+  .board{
+    max-width:1100px;
+    margin:0 auto;
+    background:var(--card);
+    border:2px solid var(--line);
+    border-radius:10px;
+    padding:18px;
+    box-shadow:0 4px 14px rgba(0,0,0,.06);
+  }
+  header{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    border-bottom:2px solid var(--line);
+    padding-bottom:14px;
+    margin-bottom:16px;
+  }
+  h1{
+    font-size:clamp(1.2rem,3.5vw,1.9rem);
+    margin:0;
+    font-weight:700;
+    letter-spacing:.3px;
+  }
+  .btn-new{
+    border:2px solid var(--red);
+    color:var(--red);
+    background:#fff;
+    padding:8px 16px;
+    border-radius:6px;
+    font-size:1rem;
+    font-weight:600;
+    cursor:pointer;
+    transition:background .15s;
+  }
+  .btn-new:hover{background:#fdecea;}
+
+  .kpis{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:14px;
+    margin-bottom:16px;
+  }
+  .kpi{
+    border:2px solid var(--line);
+    border-radius:8px;
+    padding:12px 16px;
+  }
+  .kpi .label{font-size:.85rem;color:var(--muted);margin-bottom:4px;}
+  .kpi .value{font-size:1.8rem;font-weight:700;}
+  .kpi.total{background:var(--blue-soft);}
+  .kpi.total .value{color:var(--blue);}
+  .kpi.inwork{background:var(--orange-soft);}
+  .kpi.inwork .value{color:var(--orange);}
+  .kpi.done{background:var(--green-soft);}
+  .kpi.done .value{color:var(--green);}
+
+  .controls{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+    margin-bottom:16px;
+  }
+  .filters{display:flex;flex-wrap:wrap;gap:8px;}
+  .filter-btn{
+    border:2px solid var(--line);
+    background:#fff;
+    padding:7px 14px;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:.95rem;
+    color:var(--ink);
+  }
+  .filter-btn.active{
+    background:var(--blue-soft);
+    border-color:var(--blue);
+    color:var(--blue);
+    font-weight:600;
+  }
+  .search{
+    flex:1 1 220px;
+    min-width:200px;
+    border:2px solid var(--line);
+    border-radius:6px;
+    padding:8px 12px;
+    font-size:.95rem;
+  }
+  .search:focus{outline:none;border-color:var(--blue);}
+
+  .table-wrap{
+    border:2px solid var(--line);
+    border-radius:8px;
+    overflow-x:auto;
+  }
+  table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:680px;
+  }
+  thead th{
+    text-align:left;
+    padding:12px 14px;
+    border-bottom:2px solid var(--line);
+    font-size:.95rem;
+    white-space:nowrap;
+  }
+  tbody td{
+    padding:12px 14px;
+    border-bottom:1px solid #e5e7eb;
+    vertical-align:middle;
+  }
+  tbody tr:last-child td{border-bottom:none;}
+  .nr{color:var(--blue);font-weight:600;white-space:nowrap;}
+  .status-btn{
+    border:2px solid var(--blue);
+    background:var(--blue-soft);
+    color:var(--blue);
+    padding:6px 14px;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:.9rem;
+    font-weight:600;
+    min-width:110px;
+  }
+  .status-btn:hover{background:#d6e4fd;}
+  .empty{padding:18px;text-align:center;color:var(--muted);}
+
+  .hint{
+    margin-top:18px;
+    border-top:1px dashed #cbd5e1;
+    padding-top:14px;
+    font-size:.9rem;
+  }
+  .hint h2{color:var(--red);font-size:1.05rem;margin:0 0 8px;}
+  .hint ul{margin:0;padding-left:18px;columns:2;column-gap:30px;}
+  .hint li{margin-bottom:4px;break-inside:avoid;}
+  @media(max-width:640px){.hint ul{columns:1;}}
+
+  /* Modal */
+  .modal-backdrop{
+    position:fixed;inset:0;
+    background:rgba(0,0,0,.45);
+    display:none;
+    align-items:center;justify-content:center;
+    padding:16px;z-index:50;
+  }
+  .modal-backdrop.open{display:flex;}
+  .modal{
+    background:#fff;
+    border:2px solid var(--line);
+    border-radius:10px;
+    padding:20px;
+    width:100%;max-width:420px;
+  }
+  .modal h3{margin:0 0 14px;}
+  .modal label{display:block;font-size:.85rem;margin:10px 0 4px;color:var(--muted);}
+  .modal input,.modal select{
+    width:100%;padding:8px 10px;
+    border:2px solid var(--line);border-radius:6px;font-size:.95rem;
+  }
+  .modal .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;}
+  .modal button{padding:8px 16px;border-radius:6px;cursor:pointer;font-size:.95rem;border:2px solid var(--line);}
+  .modal .save{background:var(--blue);color:#fff;border-color:var(--blue);}
+  .modal .cancel{background:#fff;}
+</style>
+</head>
+<body>
+<div class="board">
+  <header>
+    <h1>Werkstatt Eiche &amp; Sohn — Auftragsboard</h1>
+    <button class="btn-new" id="btnNew">+ Neuer Auftrag</button>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi total">
+      <div class="label">Aufträge gesamt</div>
+      <div class="value" id="kpiTotal">0</div>
+    </div>
+    <div class="kpi inwork">
+      <div class="label">In Fertigung</div>
+      <div class="value" id="kpiInwork">0</div>
+    </div>
+    <div class="kpi done">
+      <div class="label">Fertig</div>
+      <div class="value" id="kpiDone">0</div>
+    </div>
+  </section>
+
+  <section class="controls">
+    <div class="filters" id="filters">
+      <button class="filter-btn active" data-filter="Alle">Alle</button>
+      <button class="filter-btn" data-filter="Planung">Planung</button>
+      <button class="filter-btn" data-filter="Fertigung">Fertigung</button>
+      <button class="filter-btn" data-filter="Montage">Montage</button>
+      <button class="filter-btn" data-filter="Fertig">Fertig</button>
+    </div>
+    <input class="search" id="search" type="text" placeholder="Suche: Kunde oder Nr...">
+  </section>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Nr.</th>
+          <th>Kunde &amp; Projekt</th>
+          <th>Maschine / Bereich</th>
+          <th>Termin</th>
+          <th>Status (Klick)</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <section class="hint">
+    <h2>Hinweis für Umsetzung:</h2>
+    <ul>
+      <li>Filter-Buttons + Suchfeld filtern Tabelle live</li>
+      <li>Klick auf Status schaltet Planung -&gt; Fertigung -&gt; Montage -&gt; Fertig</li>
+      <li>KPI-Kacheln oben zählen automatisch mit</li>
+      <li>'+ Neuer Auftrag' öffnet kurzes Formular und fügt neue Zeile ein</li>
+    </ul>
+  </section>
+</div>
+
+<div class="modal-backdrop" id="modal">
+  <div class="modal">
+    <h3>Neuer Auftrag</h3>
+    <label for="fNr">Nr.</label>
+    <input id="fNr" type="text" readonly>
+    <label for="fKunde">Kunde &amp; Projekt</label>
+    <input id="fKunde" type="text" placeholder="z. B. Tischlerei Meier — Küche">
+    <label for="fMaschine">Maschine / Bereich</label>
+    <input id="fMaschine" type="text" placeholder="z. B. CNC-Fräse">
+    <label for="fTermin">Termin</label>
+    <input id="fTermin" type="date">
+    <label for="fStatus">Status</label>
+    <select id="fStatus">
+      <option>Planung</option>
+      <option>Fertigung</option>
+      <option>Montage</option>
+      <option>Fertig</option>
+    </select>
+    <div class="actions">
+      <button class="cancel" id="mCancel">Abbrechen</button>
+      <button class="save" id="mSave">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STATUS_ORDER = ["Planung","Fertigung","Montage","Fertig"];
+
+  let orders = [
+    {nr:"A-204", kunde:"Bäckerei Lindner — Ladentheke Eiche", maschine:"CNC-Fräse", termin:"12.12.2026", status:"Fertigung"},
+    {nr:"A-205", kunde:"Praxis Dr. Berg — Empfangstresen", maschine:"Bankraum", termin:"15.12.2026", status:"Planung"},
+    {nr:"A-206", kunde:"Familie Kern — Einbauschrank Flur", maschine:"Lackierkabine", termin:"10.12.2026", status:"Montage"},
+    {nr:"A-207", kunde:"Hotel Sonnenhof — 8 Esstische", maschine:"CNC-Fräse", termin:"08.12.2026", status:"Fertig"}
+  ];
+
+  let activeFilter = "Alle";
+  let searchTerm = "";
+
+  const tbody = document.getElementById("tbody");
+  const kpiTotal = document.getElementById("kpiTotal");
+  const kpiInwork = document.getElementById("kpiInwork");
+  const kpiDone = document.getElementById("kpiDone");
+
+  function nextNr(){
+    let max = 200;
+    orders.forEach(o=>{
+      const m = o.nr.match(/A-(\d+)/);
+      if(m){ max = Math.max(max, parseInt(m[1],10)); }
+    });
+    return "A-" + (max+1);
+  }
+
+  function formatDateDE(iso){
+    if(!iso) return "";
+    const [y,m,d] = iso.split("-");
+    return d+"."+m+"."+y;
+  }
+
+  function renderKpis(){
+    kpiTotal.textContent = orders.length;
+    kpiInwork.textContent = orders.filter(o=>o.status==="Fertigung").length;
+    kpiDone.textContent = orders.filter(o=>o.status==="Fertig").length;
+  }
+
+  function renderTable(){
+    tbody.innerHTML = "";
+    const term = searchTerm.trim().toLowerCase();
+    const visible = orders.filter(o=>{
+      const matchFilter = activeFilter==="Alle" || o.status===activeFilter;
+      const matchSearch = !term ||
+        o.kunde.toLowerCase().includes(term) ||
+        o.nr.toLowerCase().includes(term);
+      return matchFilter && matchSearch;
+    });
+
+    if(visible.length===0){
+      const tr = document.createElement("tr");
+      tr.innerHTML = '<td colspan="5" class="empty">Keine Aufträge gefunden.</td>';
+      tbody.appendChild(tr);
+      return;
+    }
+
+    visible.forEach(o=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML =
+        '<td class="nr">'+o.nr+'</td>'+
+        '<td>'+o.kunde+'</td>'+
+        '<td>'+o.maschine+'</td>'+
+        '<td>'+o.termin+'</td>'+
+        '<td><button class="status-btn" data-nr="'+o.nr+'">'+o.status+'</button></td>';
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderAll(){
+    renderKpis();
+    renderTable();
+  }
+
+  // Status zyklisch schalten
+  tbody.addEventListener("click", e=>{
+    const btn = e.target.closest(".status-btn");
+    if(!btn) return;
+    const nr = btn.getAttribute("data-nr");
+    const order = orders.find(o=>o.nr===nr);
+    if(!order) return;
+    const idx = STATUS_ORDER.indexOf(order.status);
+    order.status = STATUS_ORDER[(idx+1)%STATUS_ORDER.length];
+    renderAll();
+  });
+
+  // Filter-Buttons
+  document.getElementById("filters").addEventListener("click", e=>{
+    const btn = e.target.closest(".filter-btn");
+    if(!btn) return;
+    activeFilter = btn.getAttribute("data-filter");
+    document.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    renderTable();
+  });
+
+  // Suche
+  document.getElementById("search").addEventListener("input", e=>{
+    searchTerm = e.target.value;
+    renderTable();
+  });
+
+  // Modal
+  const modal = document.getElementById("modal");
+  document.getElementById("btnNew").addEventListener("click", ()=>{
+    document.getElementById("fNr").value = nextNr();
+    document.getElementById("fKunde").value = "";
+    document.getElementById("fMaschine").value = "";
+    document.getElementById("fTermin").value = "";
+    document.getElementById("fStatus").value = "Planung";
+    modal.classList.add("open");
+    document.getElementById("fKunde").focus();
+  });
+  document.getElementById("mCancel").addEventListener("click", ()=>modal.classList.remove("open"));
+  modal.addEventListener("click", e=>{ if(e.target===modal) modal.classList.remove("open"); });
+
+  document.getElementById("mSave").addEventListener("click", ()=>{
+    const kunde = document.getElementById("fKunde").value.trim();
+    if(!kunde){ alert("Bitte Kunde & Projekt eingeben."); return; }
+    const termin = document.getElementById("fTermin").value;
+    orders.push({
+      nr: document.getElementById("fNr").value,
+      kunde: kunde,
+      maschine: document.getElementById("fMaschine").value.trim() || "—",
+      termin: termin ? formatDateDE(termin) : "—",
+      status: document.getElementById("fStatus").value
+    });
+    modal.classList.remove("open");
+    renderAll();
+  });
+
+  renderAll();
+</script>
+</body>
+</html>

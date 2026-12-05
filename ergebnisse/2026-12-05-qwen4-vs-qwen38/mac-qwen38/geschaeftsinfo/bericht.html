@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monats-Geschäftsinfo – August 2026 | Werkstatt Eiche &amp; Sohn</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  :root {
+    --eiche: #8B5E3C;
+    --eiche-dunkel: #5C3A1E;
+    --eiche-hell: #C4956A;
+    --hintergrund: #FAF6F1;
+    --karte: #FFFFFF;
+    --text: #2E2218;
+    --text-licht: #6B5B4F;
+    --gruen: #3A7D44;
+    --rot: #B33A3A;
+    --rand: #E0D5C8;
+  }
+
+  body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: var(--hintergrund);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .seite {
+    max-width: 860px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 1.5rem;
+    flex: 1;
+  }
+
+  /* Kopfzeile */
+  .kopf {
+    background: linear-gradient(135deg, var(--eiche-dunkel), var(--eiche));
+    color: #FFF;
+    border-radius: 12px;
+    padding: 2rem 2.25rem;
+    margin-bottom: 1.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .kopf-links h1 {
+    font-size: 1.65rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .kopf-links p {
+    font-size: 0.95rem;
+    opacity: 0.85;
+    margin-top: 0.2rem;
+  }
+
+  .kopf-rechts {
+    text-align: right;
+  }
+
+  .kopf-rechts .monat {
+    font-size: 2.1rem;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .kopf-rechts .jahr {
+    font-size: 1rem;
+    opacity: 0.8;
+  }
+
+  /* Kennzahlen-Kacheln */
+  .kacheln {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .kachel {
+    background: var(--karte);
+    border: 1px solid var(--rand);
+    border-radius: 10px;
+    padding: 1.4rem 1.25rem;
+    text-align: center;
+    transition: box-shadow 0.2s;
+  }
+
+  .kachel:hover {
+    box-shadow: 0 4px 14px rgba(92, 58, 30, 0.10);
+  }
+
+  .kachel .label {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-licht);
+    margin-bottom: 0.5rem;
+  }
+
+  .kachel .wert {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--eiche-dunkel);
+  }
+
+  .kachel .hinweis {
+    font-size: 0.82rem;
+    margin-top: 0.35rem;
+    color: var(--text-licht);
+  }
+
+  .kachel .hinweis.negativ { color: var(--rot); }
+  .kachel .hinweis.positiv { color: var(--gruen); }
+
+  /* Tabelle */
+  .tabelle-bereich {
+    background: var(--karte);
+    border: 1px solid var(--rand);
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 1.75rem;
+    overflow-x: auto;
+  }
+
+  .tabelle-bereich h2 {
+    font-size: 1.1rem;
+    color: var(--eiche-dunkel);
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--eiche-hell);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+
+  thead th {
+    text-align: right;
+    padding: 0.6rem 0.75rem;
+    background: var(--hintergrund);
+    color: var(--eiche-dunkel);
+    font-weight: 600;
+    border-bottom: 2px solid var(--rand);
+  }
+
+  thead th:first-child { text-align: left; }
+
+  tbody td {
+    text-align: right;
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid var(--rand);
+  }
+
+  tbody td:first-child {
+    text-align: left;
+    font-weight: 600;
+    color: var(--eiche-dunkel);
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+
+  tbody tr.summe {
+    background: var(--hintergrund);
+    font-weight: 700;
+  }
+
+  /* Absätze */
+  .einordnung {
+    margin-bottom: 1.75rem;
+  }
+
+  .einordnung h2 {
+    font-size: 1.1rem;
+    color: var(--eiche-dunkel);
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--eiche-hell);
+  }
+
+  .einordnung p {
+    font-size: 0.95rem;
+    color: var(--text);
+    margin-bottom: 0.85rem;
+    text-align: justify;
+  }
+
+  .einordnung p:last-child { margin-bottom: 0; }
+
+  /* Fußzeile */
+  .fuss {
+    background: var(--eiche-dunkel);
+    color: #D4C4B4;
+    text-align: center;
+    padding: 1.25rem 1.5rem;
+    font-size: 0.82rem;
+    line-height: 1.7;
+  }
+
+  .fuss strong { color: #FFF; }
+
+  /* Responsiv */
+  @media (max-width: 640px) {
+    .kopf {
+      flex-direction: column;
+      text-align: center;
+      padding: 1.5rem;
+    }
+
+    .kopf-rechts { text-align: center; }
+
+    .kacheln {
+      grid-template-columns: 1fr;
+    }
+
+    .kachel .wert { font-size: 1.35rem; }
+
+    .tabelle-bereich { padding: 1rem; }
+
+    table { font-size: 0.84rem; }
+
+    thead th, tbody td { padding: 0.45rem 0.5rem; }
+  }
+
+  @media (min-width: 641px) and (max-width: 800px) {
+    .kacheln {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .kachel:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="seite">
+
+  <!-- Kopfzeile -->
+  <header class="kopf">
+    <div class="kopf-links">
+      <h1>Werkstatt Eiche &amp; Sohn</h1>
+      <p>Monatliche Geschäftsinfo &middot; Schreinerei &amp; Möbelmanufaktur</p>
+    </div>
+    <div class="kopf-rechts">
+      <div class="monat">August</div>
+      <div class="jahr">2026</div>
+    </div>
+  </header>
+
+  <!-- Drei Kennzahlen-Kacheln -->
+  <section class="kacheln" aria-label="Kernkennzahlen">
+    <div class="kachel">
+      <div class="label">Quartalsumsatz (Juni–August)</div>
+      <div class="wert">264.200 €</div>
+      <div class="hinweis">84.300 + 91.700 + 88.200</div>
+    </div>
+    <div class="kachel">
+      <div class="label">Rohertrag August</div>
+      <div class="wert">17.800 €</div>
+      <div class="hinweis">88.200 − 31.500 − 38.900</div>
+    </div>
+    <div class="kachel">
+      <div class="label">Umsatzveränderung Aug. ggü. Juli</div>
+      <div class="wert">−3,8 %</div>
+      <div class="hinweis negativ">91.700 € → 88.200 €</div>
+    </div>
+  </section>
+
+  <!-- Monatstabelle -->
+  <section class="tabelle-bereich">
+    <h2>Übersicht Juni – August 2026</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Position</th>
+          <th>Juni</th>
+          <th>Juli</th>
+          <th>August</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Umsatz</td>
+          <td>84.300 €</td>
+          <td>91.700 €</td>
+          <td>88.200 €</td>
+        </tr>
+        <tr>
+          <td>Materialkosten</td>
+          <td>–</td>
+          <td>–</td>
+          <td>31.500 €</td>
+        </tr>
+        <tr>
+          <td>Personalkosten</td>
+          <td>–</td>
+          <td>–</td>
+          <td>38.900 €</td>
+        </tr>
+        <tr>
+          <td>Rohertrag</td>
+          <td>–</td>
+          <td>–</td>
+          <td>17.800 €</td>
+        </tr>
+        <tr class="summe">
+          <td>Quartalsumsatz</td>
+          <td colspan="3">264.200 €</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Einordnung -->
+  <section class="einordnung">
+    <h2>Einordnung &amp; Ausblick</h2>
+    <p>
+      Der August 2026 schließt mit einem Umsatz von 88.200 € ab, was einer leichten
+      Abschwächung von 3,8 % gegenüber dem Juli (91.700 €) entspricht. Der Rückgang
+      ist vor allem auf den saisonalen Nachfragerückgang im Bereich Innenausbau
+      zurückzuführen, während der Bereich Möbel nach Maß stabil blieb. Der
+      Quartalsumsatz über die Monate Juni bis August beläuft sich auf 264.200 € und
+      liegt damit im erwarteten Korridor für das dritte Quartal.
+    </p>
+    <p>
+      Der Rohertrag im August beträgt 17.800 € (Umsatz 88.200 € abzüglich
+      Materialkosten 31.500 € und Personalkosten 38.900 €). Der Auftragseingang
+      verzeichnete 14 neue Aufträge – 6 Möbel nach Maß, 5 Innenausbau und 3
+      Restaurierung – und sichert damit eine solide Auslastung für die kommenden
+      Wochen. Für September ist ein leichter Umsatzaufschwung durch zwei größere
+      Innenausbau-Projekte in der Pipeline zu erwarten.
+    </p>
+  </section>
+
+</div>
+
+<!-- Fußzeile -->
+<footer class="fuss">
+  <strong>Werkstatt Eiche &amp; Sohn</strong> · Schreinerei &amp; Möbelmanufaktur · Musterstraße 12, 72070 Tübingen<br>
+  Geschäftsinfo August 2026 · Erstellt am 01.09.2026 · Vertraulich – nur für interne Verwendung
+</footer>
+
+</body>
+</html>

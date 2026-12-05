@@ -1,0 +1,1 @@
+Create a single HTML file with a calculator. German text, responsive, editable fields, totals, add-position button.

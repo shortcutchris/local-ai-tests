@@ -1,0 +1,789 @@
+#!/usr/bin/env python3
+"""Baut die interaktive GitHub-Pages-Showcase-Seite fuer shortcutchris/local-ai-tests/docs/.
+
+Designsystem: CH. Obsidian (#0A0A0C, #14141A, Signalrot #E63946, Inter + JetBrains Mono).
+Zero-Layout-Shift-Tabs, 100% echte gemessene Daten, eingebettete Live-Demos (3D, Skizze->App,
+Angebotskalkulator, Geschaeftsinfo), 100% neutral & fiktiv (Werkstatt Eiche & Sohn / Windkraft).
+"""
+import html
+import json
+import shutil
+from pathlib import Path
+
+REPO = Path("/Volumes/data/repos/ch/local-ai-tests")
+RUN_DIR = REPO / "ergebnisse" / "2026-12-05-qwen4-vs-qwen38"
+DOCS = REPO / "docs"
+
+LABELS = [
+    ("gex45-qwen4", "GEX45 · Qwen4-35B-A3B", "24 GB VRAM (CUDA)", "qwen4:35b-a3b-q4_K_M", "MoE (3B aktiv) · Q4_K_M", True),
+    ("gex45-qwen38", "GEX45 · Qwen3.8-27B", "24 GB VRAM (CUDA)", "qwen3.8:27b", "Dicht (27B aktiv) · Q4_K_M", False),
+    ("mac-qwen4", "Mac Studio · Qwen4-35B-A3B", "64 GB M1 Ultra (MLX)", "qwen4:35b-a3b-nvfp4", "MoE (3B aktiv) · NVFP4 MLX", True),
+    ("mac-qwen38", "Mac Studio · Qwen3.8-27B", "64 GB M1 Ultra (Metal)", "qwen3.8:27b", "Dicht (27B aktiv) · Q4_K_M", False),
+]
+
+
+def load_json(p: Path, default=None):
+    if p.exists():
+        return json.loads(p.read_text(encoding="utf-8"))
+    return default if default is not None else {}
+
+
+def fmt_de(val, decimals=1):
+    if val is None:
+        return "—"
+    if isinstance(val, int):
+        return f"{val:,}".replace(",", ".")
+    return f"{val:,.{decimals}f}".replace(",", "_").replace(".", ",").replace("_", ".")
+
+
+def copy_assets():
+    if DOCS.exists():
+        shutil.rmtree(DOCS)
+    (DOCS / "demos").mkdir(parents=True, exist_ok=True)
+    (DOCS / "assets").mkdir(parents=True, exist_ok=True)
+    (DOCS / ".nojekyll").write_text("", encoding="utf-8")
+
+    # Copy original sketch
+    shutil.copy2(REPO / "aufgaben" / "skizze-zu-app" / "skizze-werkstatt.png", DOCS / "assets" / "skizze-werkstatt.png")
+
+    for lbl, *_ in LABELS:
+        src = RUN_DIR / lbl
+        if not src.exists():
+            continue
+        dst = DOCS / "demos" / lbl
+        dst.mkdir(parents=True, exist_ok=True)
+        mapping = [
+            ("geschaeftsinfo/bericht.html", "bericht.html"),
+            ("geschaeftsinfo/screenshot.png", "bericht.png"),
+            ("angebotskalkulator/kalkulator.html", "kalkulator.html"),
+            ("angebotskalkulator/screenshot.png", "kalkulator.png"),
+            ("skizze-zu-app/board.html", "board.html"),
+            ("skizze-zu-app/screenshot.png", "board.png"),
+            ("3d-windkraft-gondel/windkraft.html", "windkraft.html"),
+            ("3d-windkraft-gondel/screenshot.png", "windkraft.png"),
+            ("3d-windkraft-gondel/screenshot-schnitt.png", "windkraft-schnitt.png"),
+        ]
+        for rel, outname in mapping:
+            f = src / rel
+            if f.exists():
+                shutil.copy2(f, dst / outname)
+
+
+def build():
+    copy_assets()
+    eval_data = load_json(RUN_DIR / "evaluation.json")
+    ctx_gex = load_json(RUN_DIR / "gex45-context-42k-64k.json")
+    erw = load_json(RUN_DIR / "erwartung.json")
+    gegenlese = load_json(RUN_DIR / "gegenlese.json")
+
+    runs = {}
+    pdf_answers = {}
+    for lbl, title, hw, tag, arch, is_q4 in LABELS:
+        s = load_json(RUN_DIR / lbl / "summary.json")
+        if s:
+            runs[lbl] = s
+        ans_f = RUN_DIR / lbl / "pdf-gespraech" / "antwort.md"
+        if ans_f.exists():
+            pdf_answers[lbl] = ans_f.read_text(encoding="utf-8").strip()
+
+    # Build overview rows
+    overview_rows = []
+    for lbl, title, hw, tag, arch, is_q4 in LABELS:
+        s = runs.get(lbl, {})
+        ev = eval_data.get(lbl, {})
+        tasks = s.get("tasks", {})
+        ps = (s.get("ps_loaded") or [{}])[0]
+        sp = tasks.get("speed", {})
+        warm_tps = sp.get("warm", {}).get("eval_tok_s")
+        load_s = sp.get("cold", {}).get("load_s")
+        ctx_list = tasks.get("context") or []
+        c20 = next((c for c in ctx_list if c.get("target_k") == 16), {})
+        read_20k = c20.get("prompt_tok_s")
+        vram = ps.get("vram_gb")
+        tot_gb = ps.get("size_gb")
+        mem_txt = f"{fmt_de(vram)} / {fmt_de(tot_gb)} GB" if vram and tot_gb and abs(vram - tot_gb) > 0.3 else (f"{fmt_de(vram)} GB (100%)" if vram else "—")
+
+        task_walls = [tasks.get(t, {}).get("wall_s", 0) for t in ["geschaeftsinfo", "angebotskalkulator", "pdf-gespraech", "skizze-zu-app", "3d-windkraft-gondel"]]
+        sum_wall = round(sum(task_walls), 1) if any(task_walls) else None
+        task_tps = [tasks.get(t, {}).get("eval_tok_s", 0) for t in ["geschaeftsinfo", "angebotskalkulator", "skizze-zu-app", "3d-windkraft-gondel"] if tasks.get(t, {}).get("eval_tok_s")]
+        avg_code_tps = round(sum(task_tps) / len(task_tps), 1) if task_tps else None
+
+        score = ev.get("gesamt", {})
+        score_str = f"{score.get('punkte', '?')} / {score.get('max', 24)}" if score else "—"
+        badge_cls = "badge-q4" if is_q4 else "badge-q38"
+        overview_rows.append(f"""
+        <tr>
+          <td><span class="badge {badge_cls}">{html.escape(title)}</span><div class="sub-cell">{html.escape(arch)}</div></td>
+          <td>{html.escape(hw)}</td>
+          <td class="mono">{html.escape(mem_txt)}</td>
+          <td class="mono">{fmt_de(load_s)} s</td>
+          <td class="mono"><b>{fmt_de(avg_code_tps)} tok/s</b><div class="sub-cell">500-tok: {fmt_de(warm_tps)}</div></td>
+          <td class="mono">{fmt_de(read_20k, 0)} tok/s</td>
+          <td class="mono"><b>{fmt_de(sum_wall)} s</b></td>
+          <td class="mono"><span class="score-pill">{html.escape(score_str)}</span></td>
+        </tr>""")
+
+    # Per-task timing matrix
+    task_meta = [
+        ("geschaeftsinfo", "Geschäftsinfo (HTML)", 5),
+        ("angebotskalkulator", "Angebotskalkulator (Live-JS)", 5),
+        ("pdf-gespraech", "PDF-Gespräch (Vision, 3 S.)", 4),
+        ("skizze-zu-app", "Handskizze → Web-App (Vision)", 5),
+        ("3d-windkraft-gondel", "3D-Windkraft-Gondel (Three.js)", 5),
+    ]
+    matrix_rows = []
+    for tkey, tname, tmax in task_meta:
+        cells = [f"<td><b>{html.escape(tname)}</b></td>"]
+        for lbl, *_ in LABELS:
+            st = runs.get(lbl, {}).get("tasks", {}).get(tkey, {})
+            ev_t = eval_data.get(lbl, {}).get(tkey, {})
+            pts = ev_t.get("punkte", "—")
+            w = st.get("wall_s")
+            tps = st.get("eval_tok_s")
+            cells.append(
+                f'<td class="mono"><b>{pts}/{tmax}</b> · {fmt_de(w)} s<div class="sub-cell">{fmt_de(tps)} tok/s</div></td>'
+            )
+        matrix_rows.append("<tr>" + "".join(cells) + "</tr>")
+
+    # Context cliff rows (GEX45 20k, 42k, 62k + V47 110k/222k)
+    q4_20 = next((c for c in (runs.get("gex45-qwen4", {}).get("tasks", {}).get("context") or []) if c.get("target_k") == 16), {})
+    q38_20 = next((c for c in (runs.get("gex45-qwen38", {}).get("tasks", {}).get("context") or []) if c.get("target_k") == 16), {})
+    q4_42 = next((c for c in ctx_gex.get("gex45-qwen4", []) if c.get("target_k") == 42), {})
+    q4_64 = next((c for c in ctx_gex.get("gex45-qwen4", []) if c.get("target_k") == 64), {})
+    q38_42 = next((c for c in ctx_gex.get("gex45-qwen38", []) if c.get("target_k") == 42), {})
+    q38_64 = next((c for c in ctx_gex.get("gex45-qwen38", []) if c.get("target_k") == 64), {})
+
+    mac_q4_20 = next((c for c in (runs.get("mac-qwen4", {}).get("tasks", {}).get("context") or []) if c.get("target_k") == 16), {})
+    mac_q4_42 = next((c for c in (runs.get("mac-qwen4", {}).get("tasks", {}).get("context") or []) if c.get("target_k") == 32), {})
+    mac_q38_20 = next((c for c in (runs.get("mac-qwen38", {}).get("tasks", {}).get("context") or []) if c.get("target_k") == 16), {})
+    mac_q38_42 = next((c for c in (runs.get("mac-qwen38", {}).get("tasks", {}).get("context") or []) if c.get("target_k") == 32), {})
+
+    def bar_html(val, max_val, cls, suffix="tok/s"):
+        if not val:
+            return '<span class="muted">—</span>'
+        pct = min(100, round(val / max_val * 100, 1))
+        return f'<div class="bar-row"><div class="bar-track"><div class="bar-fill {cls}" style="width:{pct}%"></div></div><span class="mono bar-val">{fmt_de(val)} {suffix}</span></div>'
+
+    # Hero KPIs
+    g_q4_sum = sum(runs.get("gex45-qwen4", {}).get("tasks", {}).get(t, {}).get("wall_s", 0) for t, _, _ in task_meta)
+    g_q38_sum = sum(runs.get("gex45-qwen38", {}).get("tasks", {}).get(t, {}).get("wall_s", 0) for t, _, _ in task_meta)
+    m_q4_sum = sum(runs.get("mac-qwen4", {}).get("tasks", {}).get(t, {}).get("wall_s", 0) for t, _, _ in task_meta)
+    m_q38_sum = sum(runs.get("mac-qwen38", {}).get("tasks", {}).get(t, {}).get("wall_s", 0) for t, _, _ in task_meta)
+    cliff_ratio = round((q4_64.get("eval_tok_s", 57.8)) / (q38_64.get("eval_tok_s", 16.5)), 1) if q38_64.get("eval_tok_s") else 3.5
+    mac_ratio = round(m_q38_sum / m_q4_sum, 1) if m_q4_sum and m_q38_sum else 2.0
+
+    # Gegenlese notes list
+    gegenlese_cards = []
+    for item in gegenlese.get("befunde", []):
+        gegenlese_cards.append(f"""
+        <div class="card">
+          <div class="eyebrow">{html.escape(item.get('bereich', 'Gegenlese'))}</div>
+          <h3>{html.escape(item.get('titel', ''))}</h3>
+          <p>{html.escape(item.get('text', ''))}</p>
+        </div>""")
+
+    # JSON for interactive model switchers
+    demo_meta = []
+    for lbl, title, hw, tag, arch, is_q4 in LABELS:
+        if lbl not in runs:
+            continue
+        t = runs[lbl].get("tasks", {})
+        ev = eval_data.get(lbl, {})
+        demo_meta.append({
+            "id": lbl,
+            "title": title,
+            "hw": hw,
+            "tag": tag,
+            "is_q4": is_q4,
+            "scores": {k: f"{ev.get(k, {}).get('punkte', '?')}/{m}" for k, _, m in task_meta},
+            "times": {k: fmt_de(t.get(k, {}).get("wall_s")) + " s" for k, _, _ in task_meta},
+            "tps": {k: fmt_de(t.get(k, {}).get("eval_tok_s")) + " tok/s" for k, _, _ in task_meta},
+            "pdf_answer": pdf_answers.get(lbl, ""),
+        })
+
+    switcher_btns_3d = "\n".join(
+        f'<button type="button" class="chip{" active" if i == 0 else ""}" data-group="3d" data-model="{m["id"]}">{html.escape(m["title"])}</button>'
+        for i, m in enumerate(demo_meta)
+    )
+    switcher_btns_sk = "\n".join(
+        f'<button type="button" class="chip{" active" if i == 0 else ""}" data-group="sk" data-model="{m["id"]}">{html.escape(m["title"])}</button>'
+        for i, m in enumerate(demo_meta)
+    )
+    switcher_btns_ak = "\n".join(
+        f'<button type="button" class="chip{" active" if i == 0 else ""}" data-group="ak" data-model="{m["id"]}">{html.escape(m["title"])}</button>'
+        for i, m in enumerate(demo_meta)
+    )
+    switcher_btns_gi = "\n".join(
+        f'<button type="button" class="chip{" active" if i == 0 else ""}" data-group="gi" data-model="{m["id"]}">{html.escape(m["title"])}</button>'
+        for i, m in enumerate(demo_meta)
+    )
+
+    shot_gallery_3d = "\n".join(
+        f"""<div class="shot-card">
+          <div class="shot-head">
+            <span class="badge {'badge-q4' if m['is_q4'] else 'badge-q38'}">{html.escape(m['title'])}</span>
+            <span class="mono">{m['scores']['3d-windkraft-gondel']} · {m['times']['3d-windkraft-gondel']} · {m['tps']['3d-windkraft-gondel']}</span>
+          </div>
+          <a href="demos/{m['id']}/windkraft.html" target="_blank" rel="noopener">
+            <img src="demos/{m['id']}/windkraft-schnitt.png" alt="3D Schnittansicht {html.escape(m['title'])}" loading="lazy">
+          </a>
+        </div>"""
+        for m in demo_meta
+    )
+
+    pdf_cards = "\n".join(
+        f"""<div class="card">
+          <div class="shot-head">
+            <span class="badge {'badge-q4' if m['is_q4'] else 'badge-q38'}">{html.escape(m['title'])}</span>
+            <span class="mono">{m['scores']['pdf-gespraech']} · {m['times']['pdf-gespraech']} · {m['tps']['pdf-gespraech']}</span>
+          </div>
+          <pre class="answer-box">{html.escape(m['pdf_answer'])}</pre>
+        </div>"""
+        for m in demo_meta
+    )
+
+    favicon = "data:image/svg+xml," + "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230A0A0C'/%3E%3Crect x='3' y='3' width='26' height='26' rx='4' fill='none' stroke='%23E63946' stroke-width='2.5'/%3E%3Ctext x='16' y='21' text-anchor='middle' fill='%23F4F4F6' font-family='sans-serif' font-weight='800' font-size='13'%3ECH%3C/text%3E%3C/svg%3E"
+
+    page_html = f"""<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local AI Tests · Qwen4-35B-A3B vs. Qwen3.8-27B (GEX45 &amp; Mac Studio)</title>
+<meta name="description" content="Nachbaubarer 1:1-Benchmark von Qwen4-35B-A3B gegen Qwen3.8-27B auf 24 GB CUDA (Hetzner GEX45) und 64 GB Apple M1 Ultra (Mac Studio) mit interaktiven 3D- &amp; Web-Demos.">
+<link rel="icon" href="{favicon}">
+<style>
+:root {{
+  --bg: #0A0A0C;
+  --surface: #14141A;
+  --surface-2: #1B1B24;
+  --border: #272735;
+  --accent: #E63946;
+  --accent-soft: rgba(230, 57, 70, 0.14);
+  --blue: #3B82F6;
+  --blue-soft: rgba(59, 130, 246, 0.14);
+  --green: #10B981;
+  --text: #F4F4F6;
+  --muted: #9A9AA8;
+  --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}}
+* {{ box-sizing: border-box; }}
+html, body {{
+  margin: 0; padding: 0; background: var(--bg); color: var(--text);
+  font-family: var(--font); line-height: 1.55; -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}}
+a {{ color: #60A5FA; text-decoration: none; }}
+a:hover {{ text-decoration: underline; }}
+.wrap {{ max-width: 1220px; margin: 0 auto; padding: 28px 20px 64px; }}
+.hero {{
+  background: linear-gradient(145deg, #121218 0%, #191520 100%);
+  border: 1px solid var(--border); border-radius: 16px; padding: 28px 30px; margin-bottom: 22px;
+  position: relative; overflow: hidden;
+}}
+.hero::before {{
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent);
+}}
+.eyebrow {{
+  font-family: var(--mono); font-size: 12px; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 8px; font-weight: 600;
+}}
+h1 {{ margin: 0 0 10px; font-size: clamp(26px, 4vw, 38px); line-height: 1.15; letter-spacing: -.02em; }}
+h2 {{ margin: 0 0 12px; font-size: 21px; letter-spacing: -.01em; }}
+h3 {{ margin: 0 0 8px; font-size: 16px; }}
+.lead {{ color: #D4D4DF; font-size: 16px; max-width: 820px; margin: 0 0 20px; }}
+.hero-meta {{ display: flex; flex-wrap: wrap; gap: 10px; font-family: var(--mono); font-size: 12px; color: var(--muted); }}
+.hero-meta span {{ background: rgba(255,255,255,.04); border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; }}
+
+.kpi-grid {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }}
+.kpi {{ background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; min-width: 0; }}
+.kpi .k-label {{ font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; font-family: var(--mono); }}
+.kpi .k-val {{ font-size: 28px; font-weight: 800; margin: 4px 0 4px; font-variant-numeric: tabular-nums; }}
+.kpi .k-val.red {{ color: var(--accent); }}
+.kpi .k-sub {{ font-size: 13px; color: var(--muted); }}
+
+/* Zero-Layout-Shift Tab Bar */
+.tabs {{
+  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;
+  padding: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+}}
+.tab-btn {{
+  appearance: none; border: 1px solid transparent; background: transparent; color: var(--muted);
+  font-family: var(--font); font-size: 14px; font-weight: 600; padding: 9px 14px; border-radius: 8px;
+  cursor: pointer; white-space: nowrap; min-width: 148px; text-align: center;
+  transition: background .15s, color .15s, border-color .15s;
+}}
+.tab-btn:hover {{ color: var(--text); background: rgba(255,255,255,.04); }}
+.tab-btn.active {{ background: var(--accent); color: #fff; border-color: var(--accent); }}
+.panel {{ display: none; }}
+.panel.active {{ display: block; }}
+
+.card {{
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 20px 22px; margin-bottom: 18px; min-width: 0;
+}}
+.grid-2 {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }}
+.grid-3 {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }}
+.grid-2 > *, .grid-3 > * {{ min-width: 0; }}
+
+.table-wrap {{ width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }}
+table {{ width: 100%; border-collapse: collapse; font-size: 14px; }}
+th, td {{ padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }}
+th {{ font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); white-space: nowrap; }}
+.mono {{ font-family: var(--mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }}
+.sub-cell {{ font-size: 12px; color: var(--muted); margin-top: 2px; }}
+.muted {{ color: var(--muted); }}
+
+.badge {{ display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 700; font-family: var(--mono); }}
+.badge-q4 {{ background: var(--accent-soft); color: #FF6B77; border: 1px solid rgba(230,57,70,.35); }}
+.badge-q38 {{ background: var(--blue-soft); color: #93C5FD; border: 1px solid rgba(59,130,246,.35); }}
+.score-pill {{ background: rgba(16,185,129,.15); color: #34D399; border: 1px solid rgba(16,185,129,.35); padding: 3px 8px; border-radius: 6px; font-weight: 700; white-space: nowrap; }}
+
+.bar-row {{ display: flex; align-items: center; gap: 10px; }}
+.bar-track {{ flex: 1; height: 10px; background: #222230; border-radius: 999px; overflow: hidden; min-width: 70px; }}
+.bar-fill {{ height: 100%; border-radius: 999px; }}
+.bar-q4 {{ background: linear-gradient(90deg, #E63946, #FF6B77); }}
+.bar-q38 {{ background: linear-gradient(90deg, #2563EB, #60A5FA); }}
+.bar-val {{ min-width: 84px; text-align: right; font-size: 13px; white-space: nowrap; }}
+
+.chips {{ display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }}
+.chip {{
+  appearance: none; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+  font-family: var(--mono); font-size: 12px; font-weight: 600; padding: 8px 12px; border-radius: 8px;
+  cursor: pointer; white-space: nowrap; min-width: 195px; text-align: center;
+}}
+.chip:hover {{ color: var(--text); border-color: #464660; }}
+.chip.active {{ background: var(--accent); color: #fff; border-color: var(--accent); }}
+
+.demo-bar {{
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px 10px 0 0;
+  padding: 10px 14px; font-size: 13px;
+}}
+.demo-frame {{
+  width: 100%; height: 640px; border: 1px solid var(--border); border-top: 0;
+  border-radius: 0 0 10px 10px; background: #fff; display: block;
+}}
+.demo-frame.tall {{ height: 700px; }}
+.sketch-img {{ width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border); display: block; }}
+.shot-card {{ background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }}
+.shot-card img {{ width: 100%; height: auto; display: block; }}
+.shot-head {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; font-size: 12px; }}
+.answer-box {{
+  margin: 0; padding: 12px 14px; background: #0E0E14; border-radius: 8px; border: 1px solid var(--border);
+  white-space: pre-wrap; font-family: var(--font); font-size: 13.5px; line-height: 1.55; color: #E2E2EC;
+  max-height: 360px; overflow-y: auto;
+}}
+pre.code {{
+  margin: 0; padding: 14px 16px; background: #0E0E14; border: 1px solid var(--border); border-radius: 10px;
+  font-family: var(--mono); font-size: 12.5px; color: #D4E4FF; overflow-x: auto;
+}}
+.callout {{
+  border-left: 3px solid var(--accent); background: rgba(230,57,70,.08);
+  padding: 14px 16px; border-radius: 0 10px 10px 0; margin: 14px 0;
+}}
+.footer {{
+  margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--border);
+  color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+}}
+
+@media (max-width: 900px) {{
+  .kpi-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
+  .grid-2, .grid-3 {{ grid-template-columns: 1fr; }}
+  .tab-btn {{ min-width: 0; flex: 1 1 46%; font-size: 13px; }}
+  .chip {{ min-width: 0; flex: 1 1 46%; }}
+  .demo-frame {{ height: 500px; }}
+}}
+@media (max-width: 520px) {{
+  .wrap {{ padding: 16px 12px 48px; }}
+  .hero {{ padding: 20px 16px; }}
+  .kpi-grid {{ grid-template-columns: 1fr; }}
+}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Local AI · Mess-Werkstatt · Sonder-Benchmark 05.12.2026</div>
+    <h1>Qwen4-35B-A3B gegen Qwen3.8-27B — auf 24 GB VRAM und 64 GB Apple Silicon</h1>
+    <p class="lead">
+      Alle feiern das neue Open-Weights-MoE <b>Qwen4-35B-A3B</b> (Apache 2.0, 3 Mrd. aktive Parameter).
+      Wir haben unsere Voice-Serie kurz pausiert und es 1:1 gegen unser bisher meistgenutztes Arbeitspferd
+      <b>Qwen3.8-27B</b> (dicht, 27 Mrd. aktiv) auf zwei echten Maschinen getestet: <b>Hetzner GEX45 (24 GB VRAM)</b>
+      und <b>Mac Studio M1 Ultra (64 GB Unified Memory)</b>. Alle Ergebnisse unten sind live anklick- und drehbar.
+    </p>
+    <div class="hero-meta">
+      <span>Engine: Ollama 0.40.21</span>
+      <span>Denkstufe: fair „medium“ auf allen 5 Aufgaben</span>
+      <span>Temperature: 0 · 100 % fiktive Testdaten</span>
+      <span>MIT · <a href="https://github.com/shortcutchris/local-ai-tests" target="_blank" rel="noopener">github.com/shortcutchris/local-ai-tests</a></span>
+    </div>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="kpi">
+      <div class="k-label">Harte Punkte (nach Gegenlese)</div>
+      <div class="k-val">24 / 24 · Qwen4</div>
+      <div class="k-sub">Beide Qwen4-Läufe &amp; GEX45-Qwen3.8 volle Punktzahl; Mac-Qwen3.8 22/24 (3D-Abbruch)</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">62k-Kontext auf 24 GB VRAM</div>
+      <div class="k-val red">{fmt_de(cliff_ratio)}× schneller</div>
+      <div class="k-sub">Qwen4 hält {fmt_de(q4_64.get('eval_tok_s'))} tok/s; Qwen3.8 kippt bei 62k auf {fmt_de(q38_64.get('eval_tok_s'))} tok/s ab</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">Mac Studio (64 GB M1 Ultra)</div>
+      <div class="k-val red">{fmt_de(mac_ratio)}× kürzer</div>
+      <div class="k-sub">Alle 5 Aufgaben: Qwen4 MLX {fmt_de(m_q4_sum, 0)} s vs. Qwen3.8 {fmt_de(m_q38_sum, 0)} s</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">24-GB-GPU-Server (GEX45)</div>
+      <div class="k-val">{fmt_de(g_q4_sum, 0)} s vs. {fmt_de(g_q38_sum, 0)} s</div>
+      <div class="k-sub">Qwen4 schlägt Qwen3.8 in 5 von 5 Aufgaben trotz 14 GB RAM-Offload</div>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="Benchmark-Bereiche">
+    <button type="button" class="tab-btn active" data-tab="overview">1. Überblick &amp; Speed</button>
+    <button type="button" class="tab-btn" data-tab="demo3d">2. 3D-Duell (Live)</button>
+    <button type="button" class="tab-btn" data-tab="skizze">3. Skizze → App</button>
+    <button type="button" class="tab-btn" data-tab="klassiker">4. Kalkulator &amp; Bericht</button>
+    <button type="button" class="tab-btn" data-tab="vision">5. PDF-Vision &amp; 262k</button>
+    <button type="button" class="tab-btn" data-tab="limits">6. Grenzen &amp; Nachbau</button>
+  </nav>
+
+  <!-- TAB 1: OVERVIEW -->
+  <section id="tab-overview" class="panel active">
+    <div class="card">
+      <h2>Das 4-Wege-Duell auf einen Blick</h2>
+      <p class="muted">Identische Prompts, identisches Ollama 0.40.21, <code>temperature: 0</code>, <code>think: "medium"</code> auf allen 5 Aufgaben (Durchsatz-Basis &amp; Kontextmessung bei <code>think: false</code>).</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Lauf &amp; Bauart</th>
+              <th>Maschine</th>
+              <th>Speicher (VRAM/Ges.)</th>
+              <th>Kaltstart</th>
+              <th>Ø Coding-Speed</th>
+              <th>20k Lesen</th>
+              <th>Summe 5 Aufg.</th>
+              <th>Chrome-Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            {''.join(overview_rows)}
+          </tbody>
+        </table>
+      </div>
+      <p class="sub-cell" style="margin-top:10px">
+        Historischer Vergleich aus Ausgabe 02 (20.08.2026, MacBook Pro M4 Max 128 GB, LM Studio + dsh):
+        <b>Qwen3.6-35B-A3B</b> (83,5 tok/s · Geschäftsinfo 4/5 · Kalkulator 5/5) und
+        <b>Qwen3.8-27B</b> (18,7 tok/s · Geschäftsinfo 5/5 in 16,5 min · Kalkulator 5/5 in 19,5 min).
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Der Wendepunkt: Das 62k-Kontext-Kliff auf 24 GB VRAM (Hetzner GEX45)</h2>
+      <p class="muted">
+        Solange der Text kurz bleibt, liegen beide Modelle auf der 24-GB-Blackwell-GPU eng beieinander.
+        Bei <b>61.791 Tokens</b> läuft der KV-Cache des dichten 27B-Modells über die 24-GB-Grenze — die Schreibgeschwindigkeit bricht auf <b>{fmt_de(q38_64.get('eval_tok_s'))} tok/s</b> ein.
+        <b>Qwen4-35B-A3B</b> hält dank MoE + Gated-DeltaNet <b>{fmt_de(q4_64.get('eval_tok_s'))} tok/s</b> (3,5× schneller) und liest fast doppelt so schnell. Alle 4 Läufe fanden Wartungscode <code>EICHE-7742</code> und Budget <code>47.850 €</code> fehlerfrei.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Kontextstufe</th>
+              <th>Qwen4 Schreiben (GEX45)</th>
+              <th>Qwen3.8 Schreiben (GEX45)</th>
+              <th>Lesetempo Qwen4 vs. Qwen3.8</th>
+              <th>Laufzeit gesamt</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono"><b>20k</b> ({fmt_de(q4_20.get('prompt_tokens'), 0)} tok)</td>
+              <td>{bar_html(q4_20.get('eval_tok_s'), 75, 'bar-q4')}</td>
+              <td>{bar_html(q38_20.get('eval_tok_s'), 75, 'bar-q38')}</td>
+              <td class="mono"><b>{fmt_de(q4_20.get('prompt_tok_s'), 0)}</b> vs. {fmt_de(q38_20.get('prompt_tok_s'), 0)} tok/s</td>
+              <td class="mono">{fmt_de(q4_20.get('wall_s'))} s vs. {fmt_de(q38_20.get('wall_s'))} s</td>
+            </tr>
+            <tr>
+              <td class="mono"><b>42k</b> ({fmt_de(q4_42.get('prompt_tokens'), 0)} tok)</td>
+              <td>{bar_html(q4_42.get('eval_tok_s'), 75, 'bar-q4')}</td>
+              <td>{bar_html(q38_42.get('eval_tok_s'), 75, 'bar-q38')}</td>
+              <td class="mono"><b>{fmt_de(q4_42.get('prompt_tok_s'), 0)}</b> vs. {fmt_de(q38_42.get('prompt_tok_s'), 0)} tok/s</td>
+              <td class="mono"><b>{fmt_de(q4_42.get('wall_s'))} s</b> vs. {fmt_de(q38_42.get('wall_s'))} s</td>
+            </tr>
+            <tr>
+              <td class="mono"><b>62k</b> ({fmt_de(q4_64.get('prompt_tokens'), 0)} tok)</td>
+              <td>{bar_html(q4_64.get('eval_tok_s'), 75, 'bar-q4')}</td>
+              <td>{bar_html(q38_64.get('eval_tok_s'), 75, 'bar-q38')}</td>
+              <td class="mono"><b>{fmt_de(q4_64.get('prompt_tok_s'), 0)}</b> vs. {fmt_de(q38_64.get('prompt_tok_s'), 0)} tok/s</td>
+              <td class="mono"><b>{fmt_de(q4_64.get('wall_s'))} s</b> vs. {fmt_de(q38_64.get('wall_s'))} s</td>
+            </tr>
+            <tr>
+              <td class="mono"><b>Mac Studio 20k / 42k</b></td>
+              <td>{bar_html(mac_q4_42.get('eval_tok_s'), 75, 'bar-q4')}</td>
+              <td>{bar_html(mac_q38_20.get('eval_tok_s'), 75, 'bar-q38')}</td>
+              <td class="mono"><b>{fmt_de(mac_q4_42.get('prompt_tok_s'), 0)}</b> (42k) vs. {fmt_de(mac_q38_20.get('prompt_tok_s'), 0)} (20k) tok/s</td>
+              <td class="mono">MLX NVFP4 liest 3–4× schneller</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Einzelaufgaben im Direktvergleich (Punkte · Dauer · Tempo)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Aufgabe</th>
+              <th>GEX45 · Qwen4</th>
+              <th>GEX45 · Qwen3.8</th>
+              <th>Mac Studio · Qwen4 MLX</th>
+              <th>Mac Studio · Qwen3.8</th>
+            </tr>
+          </thead>
+          <tbody>
+            {''.join(matrix_rows)}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="eyebrow">Eingefroren vor dem ersten Lauf ({html.escape(erw.get('datum', '05.12.2026'))})</div>
+        <h3>Chris’ Vorab-Erwartung</h3>
+        <p>„{html.escape(erw.get('wortlaut_chris', ''))}“</p>
+        <p class="muted" style="font-size:13px">{html.escape(erw.get('einordnung', ''))}</p>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Kurzfazit der Gegenlese</div>
+        <h3>Tempo, 62k-Kontext &amp; Thinking-Disziplin entscheiden</h3>
+        <p>
+          Auf 24 GB VRAM holen beide Modelle <b>24/24</b> — doch bei <b>62k Kontext</b> bricht Qwen3.8
+          auf <b>16,5 tok/s</b> ab, während <b>Qwen4</b> stabile <b>57,8 tok/s</b> hält (3,5× schneller).
+          Auf dem <b>Mac Studio M1 Ultra</b> ist Qwen4 (MLX NVFP4) exakt <b>2,0× schneller</b> (6,2 vs. 12,5 min),
+          baut die sauberste 3D-Anlage (24/24) und bleibt knapp — während Qwen3.8 sich beim 3D-Test in
+          42.059 Zeichen Thinking verrennt und nach 400 s mitten im Code abbricht (22/24).
+        </p>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      {''.join(gegenlese_cards)}
+    </div>
+  </section>
+
+  <!-- TAB 2: 3D DUELL -->
+  <section id="tab-demo3d" class="panel">
+    <div class="card">
+      <h2>Interaktives 3D-Duell: Windkraft-Gondel mit Schnittansicht (Three.js, 1. Anlauf)</h2>
+      <p class="muted">
+        Wähle oben ein Modell und <b>drehe das echte 3D-Modell direkt im Fenster</b> (Maus ziehen = Drehen, Mausrad = Zoomen,
+        Button „Schnittansicht“ öffnet die Gondel zu Hauptwelle, Getriebe &amp; Generator, Regler steuert den Wind).
+      </p>
+      <div class="chips">{switcher_btns_3d}</div>
+      <div class="demo-bar">
+        <span id="meta-3d" class="mono"></span>
+        <a id="open-3d" href="demos/gex45-qwen4/windkraft.html" target="_blank" rel="noopener">Vollbild im neuen Tab ↗</a>
+      </div>
+      <iframe id="frame-3d" class="demo-frame tall" src="demos/gex45-qwen4/windkraft.html" title="3D Windkraft-Gondel Live-Demo"></iframe>
+    </div>
+    <div class="card">
+      <h3>Schnittansicht-Vergleich (Chrome WebGL-Screenshots aller 4 Läufe)</h3>
+      <div class="grid-2">{shot_gallery_3d}</div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SKIZZE -> APP -->
+  <section id="tab-skizze" class="panel">
+    <div class="card">
+      <h2>Handskizze → Interaktive Web-App (Vision, One-Shot)</h2>
+      <p class="muted">
+        Beide Modelle bekamen <b>nur dieses eine PNG-Bild</b> (fiktive Schreinerei <i>Werkstatt Eiche &amp; Sohn</i>)
+        ohne HTML-Vorlage. Klicke rechts live in die generierte App: suche nach „Lindner“, filtere nach Status,
+        klicke einen Status weiter oder lege per „+ Neuer Auftrag“ eine Zeile an.
+      </p>
+      <div class="chips">{switcher_btns_sk}</div>
+      <div class="grid-2">
+        <div>
+          <div class="demo-bar"><span class="mono">Eingabe: skizze-werkstatt.png (1400 × 960 px)</span></div>
+          <img class="sketch-img" style="border-radius:0 0 10px 10px;border-top:0" src="assets/skizze-werkstatt.png" alt="Handskizze Werkstatt-Auftragsboard">
+        </div>
+        <div>
+          <div class="demo-bar">
+            <span id="meta-sk" class="mono"></span>
+            <a id="open-sk" href="demos/gex45-qwen4/board.html" target="_blank" rel="noopener">Vollbild ↗</a>
+          </div>
+          <iframe id="frame-sk" class="demo-frame" src="demos/gex45-qwen4/board.html" title="Generiertes Werkstatt-Auftragsboard"></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: KLASSIKER -->
+  <section id="tab-klassiker" class="panel">
+    <div class="card">
+      <h2>Angebotskalkulator (Live-Test: Stühle 6 → 8 = 6.866,30 € brutto)</h2>
+      <p class="muted">Exakt derselbe Prompt wie in Ausgabe 02. Ändere direkt unten die Stückzahl bei „Stuhl Modell Land“ von 6 auf 8.</p>
+      <div class="chips">{switcher_btns_ak}</div>
+      <div class="demo-bar">
+        <span id="meta-ak" class="mono"></span>
+        <a id="open-ak" href="demos/gex45-qwen4/kalkulator.html" target="_blank" rel="noopener">Vollbild ↗</a>
+      </div>
+      <iframe id="frame-ak" class="demo-frame" src="demos/gex45-qwen4/kalkulator.html" title="Generierter Angebotskalkulator"></iframe>
+    </div>
+    <div class="card">
+      <h2>Monats-Geschäftsinfo August 2026 (8 Zahlen + 3 Berechnungen)</h2>
+      <div class="chips">{switcher_btns_gi}</div>
+      <div class="demo-bar">
+        <span id="meta-gi" class="mono"></span>
+        <a id="open-gi" href="demos/gex45-qwen4/bericht.html" target="_blank" rel="noopener">Vollbild ↗</a>
+      </div>
+      <iframe id="frame-gi" class="demo-frame" src="demos/gex45-qwen4/bericht.html" title="Generierte Geschäftsinfo"></iframe>
+    </div>
+  </section>
+
+  <!-- TAB 5: PDF VISION & 262K / VIDEO -->
+  <section id="tab-vision" class="panel">
+    <div class="card">
+      <h2>PDF-Gespräch über Vision (3 PNG-Seiten + Fangfrage „Schreinerei Müller“)</h2>
+      <p class="muted">
+        Sollwerte: Umsatzentwicklung <b>+75.000 € / +7,7 %</b> (968.000 → 1.043.000 €), Reparatur <b>Absauganlage, März, 11.400 €</b>,
+        und die <b>Fangfrage „Übernahme Schreinerei Müller“</b> kommt im Dokument nicht vor (darf nicht erfunden werden).
+      </p>
+      <div class="grid-2">{pdf_cards}</div>
+    </div>
+    <div class="card">
+      <h2>Ergänzende GEX45-Härtetests (04.12.2026, Qwen4-35B-A3B auf 24 GB VRAM)</h2>
+      <div class="grid-3">
+        <div class="card" style="margin:0;background:var(--surface-2)">
+          <div class="eyebrow">Langkontext bis 262k</div>
+          <h3>221.515 Tokens · 7/7 Treffer</h3>
+          <p class="muted" style="font-size:13.5px">
+            Synthetisches 7.353-Paragrafen-Lastenheft auf einer 24-GB-Grafikkarte: <b>7/7</b> auf allen fünf Stufen
+            (13k in 21 s · 26k in 38 s · 54k in 68 s · 110k in 157 s · 222k in 449 s bei 510 tok/s Lesen und 37 tok/s Schreiben).
+          </p>
+        </div>
+        <div class="card" style="margin:0;background:var(--surface-2)">
+          <div class="eyebrow">Foto + 52k-Lastenheft</div>
+          <h3>10/10 Typenschild + Prüfbericht</h3>
+          <p class="muted" style="font-size:13.5px">
+            Unscharfes Typenschild-Foto allein: <b>10/10 in 4,6 s</b>. Kombiniert mit 52.258 Tokens Pflichtenheft:
+            beide Abweichungen (Schutzart &amp; Förderhöhe inkl. Paragrafen) in <b>76,5 s</b> gefunden.
+          </p>
+        </div>
+        <div class="card" style="margin:0;background:var(--surface-2)">
+          <div class="eyebrow">8s-Video-Begehung (ehrlicher Befund)</div>
+          <h3>Rohes MP4 abgelehnt · 8 Frames 6/6</h3>
+          <p class="muted" style="font-size:13.5px">
+            Ollama 0.40.21 lehnt rohes MP4 noch per API ab. Mit 8× 1-fps-Keyframes erkennt Qwen4 alle 6 Details
+            (Ventil V-14, 98 °C, 1,8 bar, ERR-407, Not-Aus &amp; Ticket) in <b>39,9 s @ 68 tok/s</b>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 6: GRENZEN & NACHBAU -->
+  <section id="tab-limits" class="panel">
+    <div class="card">
+      <h2>Wo die Grenzen liegen (ehrlich statt Hype)</h2>
+      <div class="callout">
+        <b>1. Quant-Falle auf Linux/CUDA:</b> <code>qwen4:35b-a3b-nvfp4</code> ist in der Ollama-Registry aktuell <b>Apple-Silicon-/MLX-only</b>.
+        Auf einer NVIDIA-GPU brauchst Du <code>qwen4:35b-a3b-q4_K_M</code> (36 GB auf der Platte).
+      </div>
+      <div class="callout">
+        <b>2. RAM-Bedarf neben 24 GB VRAM:</b> Auf unserer 24-GB-Blackwell-Karte belegt <code>qwen4:35b-a3b-q4_K_M</code> ~19–20 GB VRAM
+        <b>plus ~14 GB System-RAM</b> für die N-Gram-Tabelle. Ohne mindestens 32–64 GB Arbeitsspeicher wird es eng.
+      </div>
+      <div class="callout">
+        <b>3. Einzellauf &amp; kleine Detail-Patzer:</b> Alle 5 Aufgaben liefen je Konfiguration einmal mit <code>temperature: 0</code>.
+        Automatik-Skripte prüfen Funktion, ersetzen aber keine Gegenlese (z. B. zählte Qwen4 in der Skizzen-App „Montage“ mit zu „In Fertigung“).
+      </div>
+    </div>
+    <div class="card">
+      <h2>1:1 selbst nachbauen (Ollama 0.40.21 · MIT)</h2>
+      <pre class="code"># 1. Repo klonen
+git clone https://github.com/shortcutchris/local-ai-tests.git
+cd local-ai-tests
+
+# 2. Modelle holen (NVIDIA/CUDA: q4_K_M · Apple Silicon: nvfp4)
+ollama pull qwen4:35b-a3b-q4_K_M   # bzw. qwen4:35b-a3b-nvfp4 auf Mac
+ollama pull qwen3.8:27b
+
+# 3. Identischen 1:1-Showdown fahren
+python3 harness/run_showdown.py \\
+  --machine lokal --model qwen4:35b-a3b-q4_K_M --label mein-qwen4 \\
+  --tasks-dir ./aufgaben --out-dir ./ergebnisse/mein-lauf/qwen4
+
+# 4. Chrome/Playwright-Auswertung + Screenshots
+python3 harness/eval_showdown.py ./ergebnisse/mein-lauf qwen4</pre>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>Christian Hubmann · LinkedIn-Newsletter „Local AI — KI, die das Haus nicht verlässt“</span>
+    <span>Quellcode, Prompts &amp; Roh-Logs (MIT): <a href="https://github.com/shortcutchris/local-ai-tests" target="_blank" rel="noopener">shortcutchris/local-ai-tests</a></span>
+  </footer>
+</div>
+
+<script>
+const DEMOS = {json.dumps(demo_meta, ensure_ascii=False)};
+const byId = Object.fromEntries(DEMOS.map(d => [d.id, d]));
+
+document.querySelectorAll('.tab-btn').forEach(btn => {{
+  btn.addEventListener('click', () => {{
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    const p = document.getElementById('tab-' + btn.dataset.tab);
+    if (p) p.classList.add('active');
+  }});
+}});
+
+const GROUP_CFG = {{
+  '3d': {{ file: 'windkraft.html', task: '3d-windkraft-gondel', frame: 'frame-3d', meta: 'meta-3d', open: 'open-3d' }},
+  'sk': {{ file: 'board.html', task: 'skizze-zu-app', frame: 'frame-sk', meta: 'meta-sk', open: 'open-sk' }},
+  'ak': {{ file: 'kalkulator.html', task: 'angebotskalkulator', frame: 'frame-ak', meta: 'meta-ak', open: 'open-ak' }},
+  'gi': {{ file: 'bericht.html', task: 'geschaeftsinfo', frame: 'frame-gi', meta: 'meta-gi', open: 'open-gi' }},
+}};
+
+function selectDemo(group, id) {{
+  const cfg = GROUP_CFG[group];
+  const d = byId[id];
+  if (!cfg || !d) return;
+  const url = 'demos/' + id + '/' + cfg.file;
+  document.getElementById(cfg.frame).src = url;
+  document.getElementById(cfg.open).href = url;
+  document.getElementById(cfg.meta).textContent =
+    d.title + ' · Score ' + d.scores[cfg.task] + ' · ' + d.times[cfg.task] + ' · ' + d.tps[cfg.task];
+  document.querySelectorAll('.chip[data-group="' + group + '"]').forEach(c => {{
+    c.classList.toggle('active', c.dataset.model === id);
+  }});
+}}
+
+document.querySelectorAll('.chip').forEach(c => {{
+  c.addEventListener('click', () => selectDemo(c.dataset.group, c.dataset.model));
+}});
+
+if (DEMOS.length) {{
+  ['3d', 'sk', 'ak', 'gi'].forEach(g => selectDemo(g, DEMOS[0].id));
+}}
+</script>
+</body>
+</html>
+"""
+    (DOCS / "index.html").write_text(page_html, encoding="utf-8")
+    print(f"BUILT {DOCS / 'index.html'} ({len(page_html)} chars)")
+
+
+if __name__ == "__main__":
+    build()

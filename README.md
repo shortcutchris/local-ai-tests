@@ -52,6 +52,23 @@ python3 aufgaben/geschaeftsinfo/check.py
 
 Für andere Modelle eine der `harness/lokal-*.yml` kopieren und die Modell-ID anpassen.
 
+## Interaktive Benchmark-Seite (GitHub Pages)
+
+👉 **Live-Showcase mit drehbaren 3D-Modellen & klickbaren Web-Apps:** https://shortcutchris.github.io/local-ai-tests/
+
+## Sonder-Benchmark 05.12.2026: Qwen4-35B-A3B vs. Qwen3.8-27B (24 GB VRAM & 64 GB Apple Silicon)
+
+Identische Prompts, identisches **Ollama `0.40.21`**, `temperature: 0`, Denkstufe fair **`think: "medium"`** auf allen 5 Aufgaben (Durchsatz & Kontext bei `think: false`). Zwei neue neutrale visuelle Aufgaben (`aufgaben/skizze-zu-app/` und `aufgaben/3d-windkraft-gondel/`) plus die drei Klassiker (`geschaeftsinfo`, `angebotskalkulator`, `pdf-gespraech` über Vision). Vorab-Erwartung eingefroren in `ergebnisse/2026-12-05-qwen4-vs-qwen38/erwartung.json`, Gegenlese in `gegenlese.json`.
+
+| Lauf | Maschine | Speicher | Ø Coding | 20k Lesen | 62k Schreiben | Summe 5 Aufg. | Score (Gegenlese) |
+|---|---|---|---|---|---|---|---|
+| **Qwen4-35B-A3B** (`q4_K_M`) | Hetzner GEX45 (24 GB VRAM) | 20,1 / 34,2 GB | **76,7 tok/s** | **1.434 tok/s** | **57,8 tok/s** | **274,0 s** | **24 / 24** |
+| **Qwen3.8-27B** (`Q4_K_M`) | Hetzner GEX45 (24 GB VRAM) | 16,7 GB (100 %) | 64,2 tok/s | 798 tok/s | 16,5 tok/s *(VRAM-Kliff)* | 315,2 s | 24 / 24 |
+| **Qwen4-35B-A3B** (`nvfp4` MLX) | Mac Studio M1 Ultra (64 GB) | 24,5 GB (100 %) | **57,8 tok/s** | **803 tok/s** *(42k: 1.099)* | — | **373,2 s** | **24 / 24** |
+| **Qwen3.8-27B** (`Q4_K_M`) | Mac Studio M1 Ultra (64 GB) | 18,6 GB (100 %) | 50,1 tok/s | 261 tok/s *(42k: 287)* | — | 752,1 s | 22 / 24 *(3D-Abbruch bei 400 s)* |
+
+Details, Roh-Logs, Screenshots & Live-HTML-Demos: `ergebnisse/2026-12-05-qwen4-vs-qwen38/` und `docs/`.
+
 ## Bisherige Ergebnisse
 
 **Ausgabe 2 (20.–21.08.2026, MacBook Pro M4 Max 128 GB, dsh 0.1.0-rc.7, alle Modelle 4-Bit):**
