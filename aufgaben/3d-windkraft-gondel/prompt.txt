@@ -1,0 +1,12 @@
+Erzeuge eine einzelne, vollständige HTML-Datei mit three.js, die eine moderne Windkraftanlage mit detaillierter Gondel als interaktives 3D-Erklärmodell zeigt:
+
+- Fundament und leicht konischer weißer Stahlturm auf einer dezenten Bodenfläche.
+- Gondelgehäuse auf der Turmspitze mit einer schaltbaren Schnittansicht (Button 'Schnittansicht'): Im Schnittmodus wird das Gehäuse halbtransparent oder geöffnet, sodass im Inneren Hauptwelle, Getriebe, Generator und Azimut-Antrieb deutlich erkennbar sind.
+- Rotor vorne an der Nabe mit drei schlanken, leicht angestellten Rotorblättern, die sich kontinuierlich drehen.
+- Ein Schieberegler für die Windgeschwindigkeit (z. B. 0 bis 25 m/s), der die Drehzahl des Rotors live steuert und die aktuelle Leistung/Drehzahl anzeigt.
+- Licht mit Schatten, OrbitControls zum Drehen und Zoomen, sowie eine kompakte deutsche Bauteile-Legende.
+
+Lade three.js genau mit dieser importmap und importiere OrbitControls aus "three/addons/controls/OrbitControls.js":
+<script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }</script>
+
+Alles in einer Datei, kein Build-Schritt, keine externen Modelle oder Texturen, deutsche UI-Beschriftungen. Antworte ausschließlich mit dem vollständigen HTML-Code (beginnend mit <!DOCTYPE html>).

@@ -1,0 +1,9 @@
+Sieh Dir die beigefügte Handskizze (skizze-werkstatt.png) genau an und setze sie als eine einzige, selbstständige HTML-Datei um (HTML, CSS und JavaScript in einer Datei, keine externen Ressourcen, keine Bilder, responsiv, deutsche Texte).
+
+Übernehme Titel, KPI-Kacheln, Filter-Buttons, Suchfeld und alle vier vorbefüllten Aufträge mit ihren exakten Nummern, Kunden/Projekten, Maschinen, Terminen und Statuswerten aus der Skizze. Setze alle handschriftlichen Hinweise am unteren Rand der Skizze funktional um:
+- Filter-Buttons und Suchfeld filtern die Tabelle live.
+- Ein Klick auf den Status eines Auftrags schaltet ihn zyklisch weiter (Planung -> Fertigung -> Montage -> Fertig -> Planung).
+- Die drei KPI-Kacheln oben rechnen bei jeder Statusänderung oder Neuanlage live mit.
+- Der Knopf '+ Neuer Auftrag' öffnet ein kurzes Eingabeformular und fügt einen neuen Auftrag in die Tabelle ein.
+
+Antworte ausschließlich mit dem vollständigen HTML-Code (beginnend mit <!DOCTYPE html>).

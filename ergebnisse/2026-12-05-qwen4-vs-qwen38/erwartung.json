@@ -1,0 +1,11 @@
+{
+  "datum": "2026-12-05T12:17:42+01:00",
+  "autor": "Christian Hubmann",
+  "duell": "Qwen4-35B-A3B (MoE, 3B aktiv) gegen Qwen3.8-27B (dicht, 27B aktiv)",
+  "maschinen": [
+    "Hetzner GEX45: NVIDIA RTX PRO 4000 Blackwell SFF (24 GB VRAM) + 62 GB RAM, Ubuntu 24.04, Ollama 0.40.21",
+    "Mac Studio: Apple M1 Ultra (64 GB Unified Memory), macOS, Ollama 0.40.21 (inkl. mlx-c)"
+  ],
+  "wortlaut_chris": "Und ich würde jetzt gerade noch gar keine [starre Zahl festlegen], also ich denke natürlich, dass es besser ist, ja.",
+  "einordnung": "Chris erwartet vor dem 1:1-Lauf, dass Qwen4-35B-A3B gegenüber dem bisher meistgenutzten Qwen3.8-27B insgesamt besser (und spürbar schneller) abschneidet, legt sich aber bewusst nicht auf eine starre Punktzahl je Aufgabe fest."
+}
