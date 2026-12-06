@@ -1,37 +1,25 @@
 WEBVTT
 
-00:00:01.760 --> 00:00:03.997
-Lokale KI auf eigener Hardware.
+00:00:01.760 --> 00:00:09.933
+Zwei lokale Modelle. Eine Hardware. Wer gewinnt?
+Qwen4-35B gegen Qwen3.8-27B — jeder Test zählt 5 Punkte.
 
-00:00:03.997 --> 00:00:06.450
-Qwen4 gegen Qwen3.8 im Praxistest.
+00:00:11.830 --> 00:00:29.338
+Runde 1: Browser-OS aus einer Anfrage — Qwen4 holt 5/5.
+Qwen3.8 hängt in der Denkschleife (0/5). Stand: 5 : 0.
 
-00:00:08.350 --> 00:00:12.966
-Test 1: Ein komplettes Browser-OS aus einer Anfrage.
+00:00:31.240 --> 00:00:46.333
+Runde 2: Browser-Spiel mit 60 fps — wieder 5/5 für Qwen4.
+Qwen3.8 scheitert erneut (0/5). Stand: 10 : 0.
 
-00:00:12.966 --> 00:00:18.381
-Mit Terminal, Rechner, Notizen, Fenstern & eingebautem Spiel.
+00:00:48.230 --> 00:01:02.255
+Runde 3: 3D-Windkraft mit Schnittansicht.
+Qwen3.8 holt 3/5 — Qwen4 liefert perfekt (5/5). Stand: 15 : 3.
 
-00:00:20.230 --> 00:00:24.902
-Test 2: Ein fertiges Browser-Spiel mit 60-fps-Physik.
+00:01:04.150 --> 00:01:15.435
+Finale bei 62.000 Tokens Kontext: Qwen4 bleibt 3,5× schneller.
+Klarer Sieger: Qwen4-35B-A3B mit 15 : 3 Punkten.
 
-00:00:24.902 --> 00:00:29.750
-Leuchtende Steine, Partikel, Zusatz-Bälle & Demo-Modus.
-
-00:00:31.600 --> 00:00:35.158
-Test 3: Eine interaktive 3D-Windkraftanlage.
-
-00:00:35.158 --> 00:00:40.656
-Per Klick öffnet sich die Schnittansicht mit Getriebe und Generator.
-
-00:00:42.560 --> 00:00:48.812
-Der Unterschied: Qwen3.8 verfängt sich in einer Denkschleife.
-
-00:00:48.812 --> 00:00:54.449
-Bei 62.000 Tokens Kontext bleibt Qwen4 3,5× so schnell.
-
-00:00:55.000 --> 00:00:57.788
-Alle fertigen Beispiele zum Selber-Ausprobieren
-
-00:00:57.788 --> 00:01:00.991
-und den gesamten Quellcode findest du frei im Browser.
+00:01:16.090 --> 00:01:21.198
+Alle fertigen Beispiele und jeden Punktestand
+kannst du selbst im Browser testen.
