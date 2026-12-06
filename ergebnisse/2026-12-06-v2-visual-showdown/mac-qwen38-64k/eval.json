@@ -1,0 +1,21 @@
+{
+  "browser-os": {
+    "punkte": 5,
+    "max": 5,
+    "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-06-v2-visual-showdown/mac-qwen38-64k/browser-os/os.html",
+    "js_errors": [],
+    "k1_geruest_und_apps": true,
+    "k2_fehlerfrei": true,
+    "unique_colors": 8797,
+    "k3_visuell_reich": true,
+    "k4_terminal_interaktiv": true,
+    "k5_dock_und_apps": true
+  },
+  "mini-game": {
+    "punkte": 0,
+    "max": 5,
+    "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-06-v2-visual-showdown/mac-qwen38-64k/mini-game/game.html",
+    "js_errors": [],
+    "fehlt": true
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "label": "mac-qwen38-32k",
+  "machine": "mac-studio",
+  "model": "qwen3.8:27b",
+  "ollama_version": "0.40.21",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "think": "medium",
+  "num_predict": 32768,
+  "num_ctx": 40960,
+  "started_at": "2026-12-06T21:50:30+0100",
+  "tasks": {
+    "browser-os": {
+      "wall_s": 729.64,
+      "load_s": 6.42,
+      "think_wall_s": 720.77,
+      "code_wall_s": 0.0,
+      "think_tokens_est": 28324,
+      "code_tokens_est": 0,
+      "prompt_tokens": 589,
+      "prompt_tok_s": 255.4,
+      "eval_tokens": 32768,
+      "eval_tok_s": 45.5,
+      "done_reason": "length",
+      "html_bytes": 0,
+      "has_closing_html": false,
+      "thinking_chars": 109772,
+      "content_chars": 0,
+      "file": "os.html"
+    },
+    "mini-game": {
+      "wall_s": 637.29,
+      "load_s": 0.02,
+      "think_wall_s": 635.28,
+      "code_wall_s": 0.0,
+      "think_tokens_est": 28525,
+      "code_tokens_est": 0,
+      "prompt_tokens": 452,
+      "prompt_tok_s": 243.5,
+      "eval_tokens": 32768,
+      "eval_tok_s": 51.6,
+      "done_reason": "length",
+      "html_bytes": 0,
+      "has_closing_html": false,
+      "thinking_chars": 106196,
+      "content_chars": 0,
+      "file": "game.html"
+    }
+  },
+  "ps_loaded": [
+    {
+      "name": "qwen3.8:27b",
+      "size_gb": 23.62,
+      "vram_gb": 23.62
+    }
+  ]
+}

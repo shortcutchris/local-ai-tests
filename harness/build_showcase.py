@@ -124,6 +124,7 @@ def copy_assets():
     v2_map = [
         ("mac-qwen4/browser-os/os.html", "qwen4-browser-os.html"),
         ("mac-qwen4/mini-game/game.html", "qwen4-neon-breakout.html"),
+        ("mac-qwen38-64k/browser-os/os.html", "qwen38-64k-browser-os.html"),
         ("mac-qwen38-nothink/browser-os/os.html", "qwen38-nothink-browser-os.html"),
         ("mac-qwen38-nothink/mini-game/game.html", "qwen38-nothink-neon-breakout.html"),
     ]
@@ -326,18 +327,19 @@ def build():
             "title": "Visual-Benchmark v2 · Browser-OS & Neon-Breakout (Qwen4 vs. Qwen3.8)",
             "subtitle": "Moderne Single-HTML-Härtetests (Dark-Glass LocalOS & 60-fps-Physik-Game) auf Mac Studio M1 Ultra",
             "hardware": "Mac Studio · 64 GB M1 Ultra (Ollama 0.40.21)",
-            "models": ["Qwen4-35B-A3B (NVFP4 MLX)", "Qwen3.8-27B (think: medium & false)"],
-            "badge": "Neu · Visual v2",
+            "models": ["Qwen4-35B-A3B (NVFP4 MLX)", "Qwen3.8-27B (16k / 32k / 64k Budget & think: false)"],
+            "badge": "Neu · Visual v2 + Budget-Test",
             "video": {
                 "mp4": "media/showdown-qwen4-16x9.mp4",
                 "poster": "media/poster-16x9.jpg",
                 "vtt": "media/showdown-qwen4.vtt",
-                "duration_s": 62.7,
+                "duration_s": 129.4,
             },
-            "summary": "Unter identischer Denkstufe (think: medium, 16k-Budget) holt Qwen4 10/10 (34,6 KB LocalOS + 20,5 KB Neon-Breakout, 55–60 tok/s, 0 JS-Fehler), während Qwen3.8 in beiden Aufgaben in eine Endlos-Denkschleife (> 52k Zeichen, 0 Bytes HTML) läuft. Selbst im Kontrolllauf ohne Denken (think: false) landet Qwen3.8 bei 3/5 (abgeschnitten) und 3/5 (JS-Fehler, Animation steht).",
+            "summary": "Unter identischer Denkstufe (think: medium, 16k-Budget) holt Qwen4 10/10 (34,6 KB LocalOS in 4:29 Min. + 20,5 KB Neon-Breakout in 2:54 Min., 0 JS-Fehler), während Qwen3.8 das gesamte 16k-Budget fürs Planen verbraucht (0 Bytes Code). Fairness-Test mit erhöhtem Ollama-Budget (num_predict): Bei 32k immer noch 0 Bytes in beiden Aufgaben (12:10 Min. / 10:37 Min.). Erst bei 64k (num_predict=65536, num_ctx=73728) liefert Qwen3.8 ein starkes Browser-OS (5/5, 44,3 KB) — braucht dafür aber 47.766 Tokens und 16:57 Min. (3,8× langsamer als Qwen4); beim Neon-Breakout reichen selbst 64k und 18:14 Min. nicht (0 Bytes Code).",
             "demos": [
-                {"label": "Qwen4 · LocalOS (Browser-OS)", "model": "Mac Studio · Qwen4-35B-A3B", "task": "Browser-OS", "score": "5/5", "time": "269,5 s", "tps": "55,0 tok/s", "url": "demos/v2/qwen4-browser-os.html"},
-                {"label": "Qwen4 · Neon-Breakout (60 fps)", "model": "Mac Studio · Qwen4-35B-A3B", "task": "Neon-Breakout", "score": "5/5", "time": "174,1 s", "tps": "60,4 tok/s", "url": "demos/v2/qwen4-neon-breakout.html"},
+                {"label": "Qwen4 · LocalOS (16k · 4:29 Min.)", "model": "Mac Studio · Qwen4-35B-A3B", "task": "Browser-OS", "score": "5/5", "time": "269,5 s", "tps": "55,0 tok/s", "url": "demos/v2/qwen4-browser-os.html"},
+                {"label": "Qwen4 · Neon-Breakout (16k · 2:54 Min.)", "model": "Mac Studio · Qwen4-35B-A3B", "task": "Neon-Breakout", "score": "5/5", "time": "174,1 s", "tps": "60,4 tok/s", "url": "demos/v2/qwen4-neon-breakout.html"},
+                {"label": "Qwen3.8 (64k Budget) · LocalOS (16:57 Min.)", "model": "Mac Studio · Qwen3.8-27B (num_predict=65536)", "task": "Browser-OS (64k Fairness-Test)", "score": "5/5", "time": "1.017,2 s", "tps": "47,3 tok/s", "url": "demos/v2/qwen38-64k-browser-os.html"},
                 {"label": "Qwen3.8 (ohne Denken) · Browser-OS", "model": "Mac Studio · Qwen3.8-27B (think:false)", "task": "Browser-OS (abgeschnitten)", "score": "3/5", "time": "283,0 s", "tps": "58,0 tok/s", "url": "demos/v2/qwen38-nothink-browser-os.html"},
                 {"label": "Qwen3.8 (ohne Denken) · Neon-Breakout", "model": "Mac Studio · Qwen3.8-27B (think:false)", "task": "Neon-Breakout (JS-Fehler)", "score": "3/5", "time": "228,8 s", "tps": "65,5 tok/s", "url": "demos/v2/qwen38-nothink-neon-breakout.html"},
             ],
@@ -355,7 +357,7 @@ def build():
                 "mp4": "media/showdown-qwen4-16x9.mp4",
                 "poster": "media/poster-16x9.jpg",
                 "vtt": "media/showdown-qwen4.vtt",
-                "duration_s": 59.8,
+                "duration_s": 129.4,
             },
             "summary": "Qwen4-35B-A3B holt 24/24 Punkte auf beiden Maschinen, bleibt bei 62k Kontext auf 24 GB VRAM 3,5× schneller (57,8 vs. 16,5 tok/s) und halbiert die Laufzeit auf dem Mac Studio (373 s vs. 752 s).",
             "demos": qwen4_demos_list,
@@ -691,8 +693,8 @@ pre.code {{
     <div class="video-card">
       <div class="video-head">
         <div>
-          <div class="eyebrow" style="margin-bottom:4px">Demo-Film v2 · 62 Sekunden · Browser-OS, Neon-Breakout &amp; 3D-Windkraft</div>
-          <h2 style="margin:0">Qwen4-35B-A3B vs. Qwen3.8-27B live im Härtetest</h2>
+          <div class="eyebrow" style="margin-bottom:4px">Demo-Film · 2:09 Min. · One-Shot-Duell + 32k/64k Token-Budget-Test</div>
+          <h2 style="margin:0">Qwen4-35B-A3B vs. Qwen3.8-27B: Wer gewinnt? (inkl. 32k/64k-Fairness-Test)</h2>
         </div>
         <span class="mono muted" style="font-size:12.5px">1920×1080 BT.709 · 120-BPM-Beat, SFX &amp; Untertitel (.vtt)</span>
       </div>
@@ -704,35 +706,86 @@ pre.code {{
         </video>
       </div>
       <div class="chapters" aria-label="Videokapitel direkt anspringen">
-        <button type="button" class="chap-btn" data-seek="0">0:00 Auftakt</button>
-        <button type="button" class="chap-btn" data-seek="6.8">0:07 Browser-OS</button>
-        <button type="button" class="chap-btn" data-seek="18.7">0:19 Neon-Breakout</button>
-        <button type="button" class="chap-btn" data-seek="30.0">0:30 3D-Windkraft</button>
-        <button type="button" class="chap-btn" data-seek="41.0">0:41 Härtetest &amp; 62k</button>
-        <button type="button" class="chap-btn" data-seek="54.8">0:55 Fazit &amp; Code</button>
+        <button type="button" class="chap-btn" data-seek="0">0:00 Cold-Cut &amp; Regel</button>
+        <button type="button" class="chap-btn" data-seek="16.5">0:17 R1 · Browser-OS</button>
+        <button type="button" class="chap-btn" data-seek="39.1">0:39 R2 · Neon-Breakout</button>
+        <button type="button" class="chap-btn" data-seek="59.7">1:00 R3 · 3D-Windkraft</button>
+        <button type="button" class="chap-btn" data-seek="75.6">1:16 Fairness-Test 32k/64k</button>
+        <button type="button" class="chap-btn" data-seek="107.5">1:48 Finale 62k (15:3 / 15:8)</button>
+        <button type="button" class="chap-btn" data-seek="122.3">2:02 Demos &amp; Code</button>
       </div>
     </div>
 
     <div class="card">
-      <div class="eyebrow">Neu · Visual-Benchmark v2 (06.12.2026) · Direkt hier im Browser ausprobieren</div>
-      <h2>Browser-OS „LocalOS“ &amp; Neon-Breakout (Qwen4: 10/10 · Qwen3.8: 0/10 Denkschleife)</h2>
+      <div class="eyebrow">Neu · Visual-Benchmark v2 + 32k/64k Token-Budget-Test (06.12.2026) · Direkt im Browser ausprobieren</div>
+      <h2>Browser-OS „LocalOS“ &amp; Neon-Breakout: Qwen4 im 16k-Standard vs. Qwen3.8 bis 64k Budget</h2>
       <p class="muted">
-        Statt trockener Formulare testen wir lokale Modelle jetzt zusätzlich an zwei modernen Ein-Befehl-Härtetests:
-        einem kompletten Dark-Glass-Desktop-OS (Terminal mit <code>neofetch</code>/<code>matrix</code>, Rechner, Notizen, Snake &amp; Wallpaper)
-        und einem spielbaren 60-fps-Neon-Arcade-Spiel. <b>Qwen4-35B-A3B</b> liefert beide fehlerfrei (<b>10/10</b>);
-        <b>Qwen3.8-27B</b> verfängt sich bei gleicher Denkstufe (<code>think: medium</code>) in einer 52k-Zeichen-Denkschleife (<code>0/10</code>) und schafft selbst im Kontrolllauf ohne Denken nur 3/5 bzw. 3/5.
+        Ein-Befehl-Härtetests (One-Shot, kein Nachbessern, <code>temperature: 0</code>, <code>think: "medium"</code>):
+        <b>Qwen4-35B-A3B</b> liefert im Standard-Budget (<code>16k</code>) beide fehlerfrei (<b>10/10</b>: LocalOS in <code>4:29 Min.</code>, Neon-Breakout in <code>2:54 Min.</code>).
+        <b>Qwen3.8-27B</b> verbrennt bei <code>16k</code> und selbst bei <code>32k</code> das gesamte Ausgabebudget fürs interne Vor-Entwerfen (<code>0 Bytes Code</code>).
+        Erst wenn man in Ollama <code>num_predict: 65536</code> &amp; <code>num_ctx: 73728</code> setzt, liefert Qwen3.8 beim Browser-OS ein starkes Ergebnis (<b>5/5</b>, unten live vergleichbar!) —
+        braucht dafür aber <code>47.766 Tokens</code> und <b><code>16:57 Min.</code></b> (<b>3,8× langsamer</b> als Qwen4). Beim Neon-Breakout reichen selbst <code>64k</code> Tokens und <code>18:14 Min.</code> nicht (weiterhin <code>0 Bytes Code</code>).
       </p>
       <div class="chips" style="margin-top:10px">
-        <button type="button" class="chip v2-chip active" data-v2src="demos/v2/qwen4-browser-os.html" data-v2meta="Qwen4-35B-A3B · LocalOS Browser-OS · 5/5 · 269,5 s · 55,0 tok/s · 0 JS-Fehler">Qwen4 · LocalOS (5/5)</button>
-        <button type="button" class="chip v2-chip" data-v2src="demos/v2/qwen4-neon-breakout.html" data-v2meta="Qwen4-35B-A3B · Neon-Breakout (60 fps) · 5/5 · 174,1 s · 60,4 tok/s · 0 JS-Fehler">Qwen4 · Neon-Breakout (5/5)</button>
-        <button type="button" class="chip v2-chip" data-v2src="demos/v2/qwen38-nothink-browser-os.html" data-v2meta="Kontrolllauf Qwen3.8 (think: false) · Browser-OS · 3/5 (bei 16k abgeschnitten)">Qwen3.8 (ohne Denken) · OS (3/5)</button>
-        <button type="button" class="chip v2-chip" data-v2src="demos/v2/qwen38-nothink-neon-breakout.html" data-v2meta="Kontrolllauf Qwen3.8 (think: false) · Neon-Breakout · 3/5 (JS-Fehler, steht)">Qwen3.8 (ohne Denken) · Spiel (3/5)</button>
+        <button type="button" class="chip v2-chip active" data-v2src="demos/v2/qwen4-browser-os.html" data-v2meta="Qwen4-35B-A3B (16k) · LocalOS Browser-OS · 5/5 · 4:29 Min. (13.944 Tokens) · 0 JS-Fehler">Qwen4 · LocalOS (5/5 · 4:29)</button>
+        <button type="button" class="chip v2-chip" data-v2src="demos/v2/qwen4-neon-breakout.html" data-v2meta="Qwen4-35B-A3B (16k) · Neon-Breakout (60 fps) · 5/5 · 2:54 Min. (10.405 Tokens) · 0 JS-Fehler">Qwen4 · Neon-Breakout (5/5 · 2:54)</button>
+        <button type="button" class="chip v2-chip" data-v2src="demos/v2/qwen38-64k-browser-os.html" data-v2meta="Fairness-Test Qwen3.8 (64k Budget · num_predict=65536) · LocalOS · 5/5 · 16:57 Min. (47.766 Tokens · 3,8× langsamer)">Qwen3.8 (64k Budget) · LocalOS (5/5 · 16:57)</button>
+        <button type="button" class="chip v2-chip" data-v2src="demos/v2/qwen38-nothink-browser-os.html" data-v2meta="Kontrolllauf Qwen3.8 (think: false · 16k) · Browser-OS · 3/5 (abgeschnitten)">Qwen3.8 (ohne Denken) · OS (3/5)</button>
+        <button type="button" class="chip v2-chip" data-v2src="demos/v2/qwen38-nothink-neon-breakout.html" data-v2meta="Kontrolllauf Qwen3.8 (think: false · 16k) · Neon-Breakout · 3/5 (JS-Fehler, steht)">Qwen3.8 (ohne Denken) · Spiel (3/5)</button>
       </div>
       <div class="demo-bar">
-        <span id="meta-v2" class="mono">Qwen4-35B-A3B · LocalOS Browser-OS · 5/5 · 269,5 s · 55,0 tok/s · 0 JS-Fehler</span>
+        <span id="meta-v2" class="mono">Qwen4-35B-A3B (16k) · LocalOS Browser-OS · 5/5 · 4:29 Min. (13.944 Tokens) · 0 JS-Fehler</span>
         <a id="open-v2" href="demos/v2/qwen4-browser-os.html" target="_blank" rel="noopener">Im neuen Tab öffnen ↗</a>
       </div>
       <iframe id="frame-v2" class="demo-frame tall" src="demos/v2/qwen4-browser-os.html" title="Live-Vorschau Visual Benchmark v2"></iframe>
+
+      <div style="margin-top:20px;padding-top:18px;border-top:1px solid var(--border)">
+        <div class="eyebrow" style="margin-bottom:6px">Fairness-Test · Reicht es, das Ollama-Token-Budget hochzudrehen?</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Modell &amp; Ollama-Einstellung</th>
+                <th>Browser-OS (LocalOS)</th>
+                <th>Neon-Breakout (60 fps)</th>
+                <th>Erkenntnis für die Praxis</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Qwen4-35B-A3B</b> · <code>16k</code> (<code>num_predict=16384</code>)</td>
+                <td><span class="badge badge-q4">5/5</span> · <b>4:29 Min.</b> · 13.944 Tok. (34,6 KB)</td>
+                <td><span class="badge badge-q4">5/5</span> · <b>2:54 Min.</b> · 10.405 Tok. (20,5 KB)</td>
+                <td>Effizientes Planen (~8–9k Zeichen), sofort sauberer Code im Standard-Budget.</td>
+              </tr>
+              <tr>
+                <td><b>Qwen3.8-27B</b> · <code>16k</code> (<code>num_predict=16384</code>)</td>
+                <td><span class="badge badge-q38">0/5</span> · 5:14 Min. · 0 Bytes Code</td>
+                <td><span class="badge badge-q38">0/5</span> · 6:08 Min. · 0 Bytes Code</td>
+                <td>Verbrennt alle 16.384 Tokens im internen Vor-Entwurf (&gt; 52k Zeichen).</td>
+              </tr>
+              <tr>
+                <td><b>Qwen3.8-27B</b> · <code>32k</code> (<code>num_predict=32768</code>, <code>num_ctx=40960</code>)</td>
+                <td><span class="badge badge-q38">0/5</span> · 12:10 Min. · 0 Bytes Code</td>
+                <td><span class="badge badge-q38">0/5</span> · 10:37 Min. · 0 Bytes Code</td>
+                <td>Selbst doppeltes Budget reicht nicht — Perfektionismus-Schleife im Denkblock (109k Zeichen).</td>
+              </tr>
+              <tr>
+                <td><b>Qwen3.8-27B</b> · <code>64k</code> (<code>num_predict=65536</code>, <code>num_ctx=73728</code>)</td>
+                <td><span class="badge badge-q4">5/5</span> · <b>16:57 Min.</b> · 47.766 Tok. (44,3 KB)</td>
+                <td><span class="badge badge-q38">0/5</span> · <b>18:14 Min.</b> · 65.536 Tok. (0 Bytes!)</td>
+                <td>Rettet das Browser-OS (oben live klickbar), kostet aber <b>3,8× Wartezeit</b>; beim Spiel trotzdem Abbruch.</td>
+              </tr>
+              <tr>
+                <td><b>Qwen3.8-27B</b> · <code>think: false</code> (<code>16k</code> Kontrolllauf)</td>
+                <td><span class="badge">3/5</span> · 4:43 Min. · abgeschnitten</td>
+                <td><span class="badge">3/5</span> · 3:49 Min. · JS-Fehler (Animation steht)</td>
+                <td>Denken abschalten umgeht das Budget-Limit, kostet aber Code-Qualität.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
 
     <div class="card">

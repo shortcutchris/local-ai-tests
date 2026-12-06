@@ -16,10 +16,14 @@ Qwen3.8 plant sich erneut fest (ohne Denken: JS-Fehler, 3/5). Stand 10 : 0.
 Runde 3: 3D-Windkraft mit Schnittansicht.
 Qwen3.8 holt 3/5 — Qwen4 liefert perfekt (5/5). Stand: 15 : 3.
 
-00:01:15.810 --> 00:01:27.095
-Finale bei 62.000 Tokens Kontext: Qwen4 bleibt 3,5× schneller.
-Klarer Sieger: Qwen4-35B-A3B mit 15 : 3 Punkten.
+00:01:15.810 --> 00:01:45.717
+Fairness-Test: Ollama-Budget (num_predict) auf 32k & 64k hochgedreht.
+32k: immer noch 0 Bytes. Erst bei 64k: OS 5/5 in 16:57 Min. (3,8× langsamer), Spiel weiter 0/5.
 
-00:01:27.750 --> 00:01:32.858
+00:01:47.720 --> 00:02:01.838
+62k Kontext: Qwen4 bleibt 3,5× schneller (57,8 vs. 16,5 tok/s).
+Endstand: 15 : 3 (16k Standard) · selbst mit 64k-Notbudget noch 15 : 8.
+
+00:02:02.490 --> 00:02:07.598
 Alle fertigen Beispiele und jeden Punktestand
 kannst du selbst im Browser testen.

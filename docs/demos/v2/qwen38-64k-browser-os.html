@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a0507">
+<title>LocalOS</title>
+<style>
+:root{
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'SF Mono', 'JetBrains Mono', 'Fira Code', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+  --glass: rgba(255,255,255,0.05);
+  --glass-strong: rgba(255,255,255,0.08);
+  --border: rgba(255,255,255,0.12);
+  --text: rgba(255,255,255,0.94);
+  --text-dim: rgba(255,255,255,0.55);
+  --text-faint: rgba(255,255,255,0.32);
+  --accent: #ff5a5f;
+  --shadow: 0 24px 70px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.04);
+}
+body[data-theme="rot"]{ --base:#0a0507; --c1:rgba(255,60,80,0.55); --c2:rgba(180,30,120,0.42); --c3:rgba(255,140,40,0.32); --accent:#ff5a5f; }
+body[data-theme="blau"]{ --base:#04070f; --c1:rgba(40,110,255,0.5); --c2:rgba(0,180,220,0.4); --c3:rgba(90,50,210,0.4); --accent:#4aa8ff; }
+body[data-theme="smaragd"]{ --base:#040a08; --c1:rgba(30,200,140,0.5); --c2:rgba(0,160,180,0.4); --c3:rgba(120,220,60,0.32); --accent:#35d69a; }
+
+*{ box-sizing:border-box; margin:0; padding:0; }
+html,body{ height:100%; }
+body{
+  font-family:var(--font-ui);
+  background:var(--base);
+  color:var(--text);
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+  user-select:none;
+  transition:background .6s ease;
+}
+input,textarea,.term-out,.calc-history,.notes-body,.notes-title,.ni-title,.ni-prev{ user-select:text; }
+
+/* ---------- Hintergrund ---------- */
+.bg{ position:fixed; inset:0; z-index:-3; background:var(--base); transition:background .6s ease; }
+.blob{ position:fixed; border-radius:50%; filter:blur(90px); opacity:.75; z-index:-2; pointer-events:none; }
+.blob.b1{ width:52vw; height:52vw; background:var(--c1); top:-12%; left:-6%; animation:drift1 24s ease-in-out infinite; }
+.blob.b2{ width:46vw; height:46vw; background:var(--c2); bottom:-16%; right:-10%; animation:drift2 28s ease-in-out infinite; }
+.blob.b3{ width:36vw; height:36vw; background:var(--c3); top:32%; left:42%; animation:drift3 32s ease-in-out infinite; }
+.vignette{ position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:radial-gradient(ellipse at 50% 40%, transparent 38%, rgba(0,0,0,0.6) 100%); }
+@keyframes drift1{ 0%,100%{transform:translate(0,0)} 50%{transform:translate(6vw,4vh)} }
+@keyframes drift2{ 0%,100%{transform:translate(0,0)} 50%{transform:translate(-5vw,-3vh)} }
+@keyframes drift3{ 0%,100%{transform:translate(0,0)} 50%{transform:translate(4vw,-5vh)} }
+@keyframes pulse{ 0%,100%{opacity:1} 50%{opacity:.25} }
+
+/* ---------- Menüleiste ---------- */
+.menu-bar{
+  position:fixed; top:0; left:0; right:0; height:34px; z-index:8000;
+  display:flex; align-items:center; justify-content:space-between; padding:0 16px;
+  background:rgba(10,10,14,0.5);
+  backdrop-filter:blur(26px) saturate(160%); -webkit-backdrop-filter:blur(26px) saturate(160%);
+  border-bottom:1px solid var(--border);
+  font-size:12px;
+}
+.mb-left,.mb-right{ display:flex; align-items:center; gap:16px; }
+.logo{ display:flex; align-items:center; gap:8px; font-weight:700; letter-spacing:.02em; font-size:13px; }
+.logo-mark{ width:14px; height:14px; border-radius:4px;
+  background:conic-gradient(from 210deg, var(--accent), #fff2, var(--accent));
+  box-shadow:0 0 12px var(--accent); }
+.mb-app{ color:var(--text-dim); font-weight:500; }
+.badge{ display:inline-flex; align-items:center; gap:7px; padding:3px 11px; border-radius:20px;
+  background:rgba(53,214,154,0.1); border:1px solid rgba(53,214,154,0.28);
+  color:#8ff0c8; font-size:11px; font-weight:600; letter-spacing:.02em; }
+.badge::before{ content:''; width:6px; height:6px; border-radius:50%; background:#35d69a;
+  box-shadow:0 0 8px #35d69a; animation:pulse 2s infinite; }
+.clock{ font-family:var(--font-mono); font-size:12px; color:var(--text); letter-spacing:.04em; }
+
+/* ---------- Dock ---------- */
+.dock{
+  position:fixed; bottom:14px; left:50%; transform:translateX(-50%); z-index:9000;
+  display:flex; gap:6px; padding:8px;
+  background:var(--glass-strong);
+  backdrop-filter:blur(30px) saturate(160%); -webkit-backdrop-filter:blur(30px) saturate(160%);
+  border:1px solid var(--border); border-radius:22px;
+  box-shadow:0 14px 44px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.09);
+}
+.dock-item{
+  position:relative; width:56px; height:60px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.05);
+  border-radius:15px; color:var(--text); cursor:pointer;
+  transition:transform .2s cubic-bezier(.2,.8,.2,1), background .2s, border-color .2s;
+}
+.dock-item:hover{ transform:translateY(-9px) scale(1.06); background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.14); }
+.dock-item:active{ transform:translateY(-3px) scale(.98); }
+.dock-item .di-icon svg{ width:24px; height:24px; stroke:var(--text); transition:stroke .2s; }
+.dock-item:hover .di-icon svg{ stroke:var(--accent); }
+.di-label{ font-size:9px; color:var(--text-dim); letter-spacing:.01em; }
+.di-dot{ position:absolute; bottom:-4px; width:4px; height:4px; border-radius:50%;
+  background:var(--accent); opacity:0; transition:opacity .2s; box-shadow:0 0 6px var(--accent); }
+.dock-item.running .di-dot{ opacity:1; }
+
+/* ---------- Fenster ---------- */
+.window{
+  position:absolute; min-width:240px; min-height:160px;
+  background:rgba(18,18,24,0.72);
+  backdrop-filter:blur(30px) saturate(150%); -webkit-backdrop-filter:blur(30px) saturate(150%);
+  border:1px solid var(--border); border-radius:14px;
+  box-shadow:var(--shadow);
+  display:flex; flex-direction:column; overflow:hidden;
+  transition:box-shadow .2s, opacity .25s, transform .25s, left .2s, top .2s, width .2s, height .2s;
+  animation:winIn .32s cubic-bezier(.2,.8,.2,1);
+}
+body.dragging .window{ transition:none; }
+.window.focused{ box-shadow:0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.13); }
+.window.minimized{ opacity:0; transform:translateY(46px) scale(.9); pointer-events:none; }
+@keyframes winIn{ from{opacity:0; transform:scale(.96) translateY(10px)} to{opacity:1; transform:none} }
+@keyframes winOut{ to{opacity:0; transform:scale(.95)} }
+
+.titlebar{
+  height:38px; display:flex; align-items:center; padding:0 12px; gap:10px;
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  background:rgba(255,255,255,0.02); cursor:default;
+}
+.traffic{ display:flex; gap:8px; }
+.tl{ width:12px; height:12px; border-radius:50%; border:none; cursor:pointer; position:relative; transition:filter .15s; }
+.tl:hover{ filter:brightness(1.15); }
+.tl.close{ background:#ff5f57; } .tl.min{ background:#febc2e; } .tl.max{ background:#28c840; }
+.tl::after{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font-size:9px; font-weight:800; color:rgba(0,0,0,0.55); opacity:0; transition:opacity .15s; }
+.traffic:hover .tl::after{ opacity:1; }
+.tl.close::after{ content:'×'; } .tl.min::after{ content:'–'; } .tl.max::after{ content:'+'; }
+.title{ flex:1; text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); letter-spacing:.01em; }
+.tb-spacer{ width:52px; }
+.content{ flex:1; position:relative; overflow:hidden; }
+
+/* ---------- Terminal ---------- */
+.term{ position:relative; height:100%; display:flex; flex-direction:column;
+  background:rgba(0,0,0,0.28); font-family:var(--font-mono); font-size:12.5px; }
+.term-out{ flex:1; overflow-y:auto; padding:12px 14px; line-height:1.55; color:#cfe8d8; white-space:pre-wrap; }
+.t-line{ white-space:pre-wrap; }
+.t-dim{ color:var(--text-faint); }
+.t-err{ color:#ff7a7a; }
+.t-ok{ color:#7ff0c8; }
+.t-key{ color:var(--accent); font-weight:600; }
+.t-neo{ color:#8ff0c8; font-size:12px; line-height:1.35; }
+.term-line{ display:flex; align-items:center; gap:8px; padding:9px 14px; border-top:1px solid rgba(255,255,255,0.06); }
+.term-prompt{ color:var(--accent); font-weight:600; white-space:nowrap; }
+.term-input{ flex:1; background:transparent; border:none; outline:none; color:#eafff0; font-family:inherit; font-size:12.5px; caret-color:var(--accent); }
+.term-matrix{ position:absolute; inset:0; z-index:5; background:#000; }
+.term.matrix-on .term-out, .term.matrix-on .term-line{ opacity:0; }
+
+/* ---------- Rechner ---------- */
+.calc{ display:flex; flex-direction:column; height:100%; padding:14px; gap:10px; }
+.calc-history{ min-height:38px; max-height:66px; overflow-y:auto; font-family:var(--font-mono);
+  font-size:11px; color:var(--text-faint); text-align:right; display:flex; flex-direction:column; justify-content:flex-end; }
+.calc-hist-line{ padding:1px 0; }
+.calc-display{ text-align:right; padding:4px 2px; overflow:hidden; }
+.calc-expr{ display:block; font-family:var(--font-mono); font-size:12px; color:var(--text-faint); min-height:16px; white-space:nowrap; overflow:hidden; }
+.calc-result{ display:block; font-family:var(--font-mono); font-size:34px; font-weight:600; color:var(--text); white-space:nowrap; overflow:hidden; }
+.calc-keys{ flex:1; display:grid; grid-template-columns:repeat(4,1fr); grid-auto-rows:1fr; gap:8px; }
+.ck{ border:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.05); color:var(--text);
+  border-radius:13px; font-size:17px; font-weight:500; cursor:pointer; font-family:var(--font-ui);
+  transition:background .12s, transform .08s, border-color .12s; }
+.ck:hover{ background:rgba(255,255,255,0.12); }
+.ck:active{ transform:scale(.94); }
+.ck-fn{ color:var(--text-dim); background:rgba(255,255,255,0.03); }
+.ck-op{ color:var(--accent); font-weight:700; }
+.ck-op:hover{ background:rgba(255,255,255,0.14); }
+.ck-eq{ background:var(--accent); color:#0a0a0a; font-weight:800; border-color:transparent; }
+.ck-eq:hover{ filter:brightness(1.1); }
+.ck-zero{ grid-column:span 2; }
+
+/* ---------- Notizen ---------- */
+.notes{ display:flex; height:100%; }
+.notes-list{ width:172px; border-right:1px solid rgba(255,255,255,0.06); display:flex; flex-direction:column; }
+.notes-new{ padding:11px 12px; background:transparent; border:none; border-bottom:1px solid rgba(255,255,255,0.06);
+  color:var(--accent); font-family:var(--font-ui); font-size:12px; font-weight:600; cursor:pointer; text-align:left; transition:background .15s; }
+.notes-new:hover{ background:rgba(255,255,255,0.05); }
+.notes-items{ flex:1; overflow-y:auto; }
+.note-item{ padding:10px 12px; border-bottom:1px solid rgba(255,255,255,0.04); cursor:pointer; transition:background .15s; }
+.note-item:hover{ background:rgba(255,255,255,0.04); }
+.note-item.active{ background:rgba(255,255,255,0.08); }
+.ni-title{ font-size:12.5px; font-weight:600; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ni-prev{ font-size:10.5px; color:var(--text-faint); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.notes-editor{ flex:1; display:flex; flex-direction:column; padding:14px; gap:10px; }
+.notes-title{ background:transparent; border:none; outline:none; color:var(--text); font-family:var(--font-ui);
+  font-size:18px; font-weight:700; }
+.notes-body{ flex:1; resize:none; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06);
+  border-radius:10px; padding:10px; color:var(--text); font-family:var(--font-ui); font-size:13px; line-height:1.5; outline:none; }
+.notes-body:focus{ border-color:var(--accent); }
+.notes-foot{ display:flex; justify-content:space-between; align-items:center; }
+.notes-meta{ font-size:11px; color:var(--text-faint); }
+.notes-del{ background:rgba(255,90,90,0.1); border:1px solid rgba(255,90,90,0.25); color:#ff9a9a;
+  padding:5px 12px; border-radius:8px; font-size:11px; cursor:pointer; font-family:var(--font-ui); transition:background .15s; }
+.notes-del:hover{ background:rgba(255,90,90,0.2); }
+
+/* ---------- Snake ---------- */
+.snake{ display:flex; flex-direction:column; height:100%; padding:14px; gap:10px; align-items:center; }
+.snake-top{ display:flex; justify-content:space-between; align-items:center; width:100%; }
+.snake-score{ font-family:var(--font-mono); font-size:14px; font-weight:600; color:var(--accent); }
+.snake-btn{ background:var(--accent); color:#0a0a0a; border:none; padding:7px 18px; border-radius:9px;
+  font-family:var(--font-ui); font-size:12px; font-weight:700; cursor:pointer; transition:filter .15s, transform .08s; }
+.snake-btn:hover{ filter:brightness(1.1); } .snake-btn:active{ transform:scale(.95); }
+.snake-canvas{ border-radius:10px; border:1px solid rgba(255,255,255,0.08); background:rgba(0,0,0,0.35); }
+.snake-hint{ font-size:11px; color:var(--text-faint); text-align:center; }
+
+/* ---------- Einstellungen ---------- */
+.settings{ padding:18px; height:100%; overflow:auto; }
+.set-head h3{ font-size:16px; font-weight:700; }
+.set-sub{ font-size:12px; color:var(--text-dim); margin-top:3px; }
+.theme-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:16px; }
+.theme-card{ display:flex; flex-direction:column; gap:8px; padding:8px; border-radius:12px;
+  background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); cursor:pointer;
+  transition:border-color .18s, box-shadow .18s, transform .12s; }
+.theme-card:hover{ transform:translateY(-3px); }
+.theme-card.active{ border-color:var(--accent); box-shadow:0 0 0 1px var(--accent), 0 10px 26px rgba(0,0,0,0.4); }
+.tc-prev{ height:64px; border-radius:8px; border:1px solid rgba(255,255,255,0.1); }
+.tc-name{ font-size:12px; font-weight:600; text-align:center; }
+.set-info{ margin-top:18px; border-top:1px solid rgba(255,255,255,0.06); padding-top:14px; }
+.set-row{ display:flex; justify-content:space-between; padding:6px 0; font-size:12px; }
+.set-row span{ color:var(--text-dim); } .set-row b{ font-weight:600; }
+
+/* ---------- Scrollbar ---------- */
+::-webkit-scrollbar{ width:8px; height:8px; }
+::-webkit-scrollbar-thumb{ background:rgba(255,255,255,0.13); border-radius:4px; }
+::-webkit-scrollbar-thumb:hover{ background:rgba(255,255,255,0.22); }
+::-webkit-scrollbar-track{ background:transparent; }
+::selection{ background:var(--accent); color:#0a0a0a; }
+</style>
+</head>
+<body data-theme="rot">
+  <div class="bg"></div>
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+  <div class="vignette"></div>
+
+  <div class="menu-bar">
+    <div class="mb-left">
+      <span class="logo"><span class="logo-mark"></span>LocalOS</span>
+      <span class="mb-app" id="activeTitle">Desktop</span>
+    </div>
+    <div class="mb-right">
+      <span class="badge">100 % lokal</span>
+      <span class="clock" id="clock">--:--:--</span>
+    </div>
+  </div>
+
+  <div class="dock">
+    <button class="dock-item" data-app="terminal">
+      <span class="di-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7l4 5-4 5"/><path d="M12 17h7"/></svg></span>
+      <span class="di-label">Terminal</span><span class="di-dot"></span>
+    </button>
+    <button class="dock-item" data-app="rechner">
+      <span class="di-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8.5" y1="12" x2="8.5" y2="12"/><line x1="12" y1="12" x2="12" y2="12"/><line x1="15.5" y1="12" x2="15.5" y2="12"/><line x1="8.5" y1="16" x2="8.5" y2="16"/><line x1="12" y1="16" x2="12" y2="16"/><line x1="15.5" y1="16" x2="15.5" y2="16"/></svg></span>
+      <span class="di-label">Rechner</span><span class="di-dot"></span>
+    </button>
+    <button class="dock-item" data-app="notizen">
+      <span class="di-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5"/><path d="M8 13h8M8 17h5"/></svg></span>
+      <span class="di-label">Notizen</span><span class="di-dot"></span>
+    </button>
+    <button class="dock-item" data-app="snake">
+      <span class="di-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c2.5-3.5 5-3.5 7.5 0s5 3.5 7.5 0"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg></span>
+      <span class="di-label">Snake</span><span class="di-dot"></span>
+    </button>
+    <button class="dock-item" data-app="einstellungen">
+      <span class="di-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.5M12 19v2.5M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2.5 12H5M19 12h2.5M4.2 19.8L6 18M18 6l1.8-1.8"/></svg></span>
+      <span class="di-label">Einstellungen</span><span class="di-dot"></span>
+    </button>
+  </div>
+
+<script>
+"use strict";
+const bootTime = Date.now();
+
+/* ============ App-Definitionen ============ */
+const apps = {
+  terminal:      { title:'Terminal',      width:560, height:380, create:createTerminal },
+  rechner:       { title:'Rechner',       width:300, height:470, create:createCalculator },
+  notizen:       { title:'Notizen',       width:480, height:420, create:createNotes },
+  snake:         { title:'Snake',         width:400, height:500, create:createSnake },
+  einstellungen: { title:'Einstellungen', width:440, height:400, create:createSettings }
+};
+
+/* ============ Zustand ============ */
+const windows = {};
+const controllers = {};
+let zTop = 100;
+let cascade = 0;
+let activeWindow = null;
+let currentTheme = 'rot';
+
+/* ============ Hilfsfunktionen ============ */
+function escapeHtml(s){
+  return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+function clampPos(x, y, w, h){
+  x = Math.max(8, Math.min(x, window.innerWidth - w - 8));
+  y = Math.max(42, Math.min(y, window.innerHeight - h - 84));
+  return { x, y };
+}
+
+/* ============ Fenster-Manager ============ */
+function openApp(id, pos){
+  if(windows[id]){
+    const w = windows[id];
+    if(w.classList.contains('minimized')) w.classList.remove('minimized');
+    focusWindow(w);
+    return;
+  }
+  createWindow(id, pos);
+}
+
+function createWindow(id, pos){
+  const app = apps[id];
+  const w = document.createElement('div');
+  w.className = 'window';
+  w.dataset.app = id;
+  const width = app.width, height = app.height;
+  let p = pos || { x: 80 + cascade*26, y: 60 + cascade*26 };
+  cascade++;
+  p = clampPos(p.x, p.y, width, height);
+  w.style.left = p.x + 'px';
+  w.style.top = p.y + 'px';
+  w.style.width = width + 'px';
+  w.style.height = height + 'px';
+  w.innerHTML =
+    '<div class="titlebar">' +
+      '<div class="traffic">' +
+        '<button class="tl close" title="Schließen"></button>' +
+        '<button class="tl min" title="Minimieren"></button>' +
+        '<button class="tl max" title="Maximieren"></button>' +
+      '</div>' +
+      '<div class="title">' + app.title + '</div>' +
+      '<div class="tb-spacer"></div>' +
+    '</div>' +
+    '<div class="content"></div>';
+  document.body.appendChild(w);
+  windows[id] = w;
+
+  w.querySelector('.tl.close').addEventListener('click', e => { e.stopPropagation(); closeWindow(id); });
+  w.querySelector('.tl.min').addEventListener('click', e => { e.stopPropagation(); minimizeWindow(w); });
+  w.querySelector('.tl.max').addEventListener('click', e => { e.stopPropagation(); toggleMaximize(w); });
+  w.querySelector('.titlebar').addEventListener('dblclick', e => { if(!e.target.closest('.tl')) toggleMaximize(w); });
+  w.addEventListener('mousedown', () => focusWindow(w));
+  makeDraggable(w, w.querySelector('.titlebar'));
+
+  const ctrl = app.create(w);
+  controllers[id] = ctrl;
+  updateDock();
+  focusWindow(w);
+  return w;
+}
+
+function focusWindow(w){
+  const ae = document.activeElement;
+  if(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') && !w.contains(ae)) ae.blur();
+  activeWindow = w;
+  zTop++;
+  w.style.zIndex = zTop;
+  document.querySelectorAll('.window').forEach(x => x.classList.remove('focused'));
+  w.classList.add('focused');
+  document.getElementById('activeTitle').textContent = apps[w.dataset.app].title;
+  const ctrl = controllers[w.dataset.app];
+  if(ctrl && ctrl.focus) ctrl.focus();
+}
+
+function closeWindow(id){
+  const w = windows[id];
+  if(!w) return;
+  if(controllers[id] && controllers[id].destroy) controllers[id].destroy();
+  delete controllers[id];
+  if(activeWindow === w){ activeWindow = null; document.getElementById('activeTitle').textContent = 'Desktop'; }
+  w.style.animation = 'winOut .2s forwards';
+  setTimeout(() => w.remove(), 200);
+  delete windows[id];
+  updateDock();
+}
+
+function minimizeWindow(w){
+  w.classList.add('minimized');
+  if(activeWindow === w){ activeWindow = null; document.getElementById('activeTitle').textContent = 'Desktop'; }
+}
+
+function toggleMaximize(w){
+  if(w.classList.contains('maximized')){
+    w.classList.remove('maximized');
+    w.style.left = w.dataset.px; w.style.top = w.dataset.py;
+    w.style.width = w.dataset.pw; w.style.height = w.dataset.ph;
+  } else {
+    w.dataset.px = w.style.left; w.dataset.py = w.style.top;
+    w.dataset.pw = w.style.width; w.dataset.ph = w.style.height;
+    w.classList.add('maximized');
+    w.style.left = '8px'; w.style.top = '42px';
+    w.style.width = (window.innerWidth - 16) + 'px';
+    w.style.height = (window.innerHeight - 42 - 84) + 'px';
+  }
+}
+
+function makeDraggable(w, handle){
+  handle.addEventListener('mousedown', e => {
+    if(e.target.closest('.tl')) return;
+    if(w.classList.contains('maximized')) return;
+    focusWindow(w);
+    const rect = w.getBoundingClientRect();
+    const offX = e.clientX - rect.left;
+    const offY = e.clientY - rect.top;
+    function move(ev){
+      let x = ev.clientX - offX;
+      let y = ev.clientY - offY;
+      x = Math.max(0, Math.min(x, window.innerWidth - 60));
+      y = Math.max(40, Math.min(y, window.innerHeight - 40));
+      w.style.left = x + 'px';
+      w.style.top = y + 'px';
+    }
+    function up(){
+      document.removeEventListener('mousemove', move);
+      document.removeEventListener('mouseup', up);
+      document.body.classList.remove('dragging');
+    }
+    document.addEventListener('mousemove', move);
+    document.addEventListener('mouseup', up);
+    document.body.classList.add('dragging');
+  });
+}
+
+function updateDock(){
+  document.querySelectorAll('.dock-item').forEach(item => {
+    item.classList.toggle('running', !!windows[item.dataset.app]);
+  });
+}
+
+/* ============ Terminal ============ */
+function createTerminal(w){
+  const content = w.querySelector('.content');
+  content.innerHTML =
+    '<div class="term">' +
+      '<div class="term-out"></div>' +
+      '<div class="term-line"><span class="term-prompt">localos:~$</span>' +
+      '<input class="term-input" autocomplete="off" spellcheck="false" aria-label="Terminal-Eingabe"></div>' +
+      '<canvas class="term-matrix" hidden></canvas>' +
+    '</div>';
+  const termEl = content.querySelector('.term');
+  const out = content.querySelector('.term-out');
+  const input = content.querySelector('.term-input');
+  const canvas = content.querySelector('.term-matrix');
+  const ctx = canvas.getContext('2d');
+  let matrixActive = false, matrixRaf = null;
+  const history = [];
+  let histIdx = -1;
+
+  function print(html){
+    const div = document.createElement('div');
+    div.className = 't-line';
+    div.innerHTML = html;
+    out.appendChild(div);
+    out.scrollTop = out.scrollHeight;
+  }
+
+  print('<span class="t-dim">LocalOS Terminal · v1.0 · 100 % lokal</span>');
+  print('<span class="t-dim">Keine Verbindung nötig. Tippe <span class="t-key">help</span> für die Befehle.</span>');
+  print('');
+
+  function runCommand(raw){
+    const line = raw.trim();
+    print('<span class="term-prompt">localos:~$</span> ' + escapeHtml(line));
+    if(!line) return;
+    history.push(line);
+    histIdx = history.length;
+    const parts = line.split(/\s+/);
+    const cmd = parts[0].toLowerCase();
+    const arg = parts.slice(1).join(' ');
+    switch(cmd){
+      case 'help': cmdHelp(); break;
+      case 'ls': print('<span class="t-dim">apps/  notizen/  system/  .config/  readme.txt  localos.iso</span>'); break;
+      case 'whoami': print('localos — lokaler Benutzer (kein Konto, keine Cloud)'); break;
+      case 'date': print(new Date().toLocaleString('de-DE', { dateStyle:'full', timeStyle:'medium' })); break;
+      case 'neofetch': cmdNeofetch(); break;
+      case 'calc': cmdCalc(arg); break;
+      case 'matrix': startMatrix(); break;
+      case 'clear': out.innerHTML = ''; return;
+      default: print('<span class="t-err">Befehl nicht gefunden: ' + escapeHtml(cmd) + ' — tippe <span class="t-key">help</span></span>');
+    }
+  }
+
+  function cmdHelp(){
+    const rows = [
+      ['help', 'diese Übersicht anzeigen'],
+      ['ls', 'Dateien auflisten'],
+      ['whoami', 'aktuellen Benutzer zeigen'],
+      ['date', 'aktuelles Datum & Uhrzeit'],
+      ['neofetch', 'System-Info als ASCII-Box'],
+      ['calc <Ausdruck>', 'Rechnen, z. B. calc 2*(3+4)'],
+      ['matrix', 'Matrix-Regen starten (Klick/Taste beendet)'],
+      ['clear', 'Terminal leeren']
+    ];
+    print('<span class="t-ok">Verfügbare Befehle:</span>');
+    rows.forEach(r => print('  <span class="t-key">' + r[0] + '</span>  <span class="t-dim">' + r[1] + '</span>'));
+  }
+
+  function cmdNeofetch(){
+    const up = Math.floor((Date.now() - bootTime) / 1000);
+    const mm = String(Math.floor(up / 60)).padStart(2, '0');
+    const ss = String(up % 60).padStart(2, '0');
+    const themeName = { rot:'Aurora Rot', blau:'Tiefsee Blau', smaragd:'Smaragd' }[currentTheme] || 'Aurora Rot';
+    const W = 24;
+    const row = s => '   ║ ' + s.padEnd(W).slice(0, W) + ' ║';
+    const top = '   ╔' + '═'.repeat(W + 2) + '╗';
+    const bot = '   ╚' + '═'.repeat(W + 2) + '╝';
+    const lines = [
+      top,
+      row('LocalOS  v1.0'),
+      row('────────────────────'),
+      row('System:  LocalOS 1.0'),
+      row('Kernel:  browser-os'),
+      row('Uptime:  ' + mm + ':' + ss),
+      row('Speicher: 100 % lokal'),
+      row('Apps:    5 installiert'),
+      row('Theme:   ' + themeName),
+      bot
+    ];
+    print('<pre class="t-neo">' + escapeHtml(lines.join('\n')) + '</pre>');
+  }
+
+  function cmdCalc(arg){
+    if(!arg){ print('<span class="t-err">Verwendung: calc <Ausdruck>  (z. B. calc 2*(3+4))</span>'); return; }
+    let expr = arg.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+    if(!/^[0-9+\-*/().%\s]+$/.test(expr)){ print('<span class="t-err">Ungültiger Ausdruck</span>'); return; }
+    try{
+      const val = Function('"use strict"; return (' + expr + ')')();
+      if(val === undefined || isNaN(val)){ print('<span class="t-err">Kein gültiges Ergebnis</span>'); return; }
+      print('<span class="t-ok">' + escapeHtml(arg) + ' = ' + String(val) + '</span>');
+    }catch(e){
+      print('<span class="t-err">Fehler in Ausdruck</span>');
+    }
+  }
+
+  function startMatrix(){
+    if(matrixActive) return;
+    matrixActive = true;
+    input.blur();
+    termEl.classList.add('matrix-on');
+    canvas.hidden = false;
+    canvas.width = termEl.clientWidth;
+    canvas.height = termEl.clientHeight;
+    const chars = 'アイウエオカキクケコサシスセソ0123456789ABCDEFλΣΩ';
+    const fs = 15;
+    const cols = Math.max(1, Math.floor(canvas.width / fs));
+    const drops = new Array(cols).fill(0).map(() => Math.random() * canvas.height / fs);
+    function draw(){
+      ctx.fillStyle = 'rgba(0,0,0,0.09)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.font = fs + 'px monospace';
+      for(let i = 0; i < drops.length; i++){
+        const ch = chars[Math.floor(Math.random() * chars.length)];
+        const x = i * fs;
+        const y = drops[i] * fs;
+        ctx.fillStyle = Math.random() > 0.975 ? '#eafff0' : '#35d69a';
+        ctx.fillText(ch, x, y);
+        if(y > canvas.height && Math.random() > 0.975) drops[i] = 0;
+        drops[i]++;
+      }
+      matrixRaf = requestAnimationFrame(draw);
+    }
+    draw();
+  }
+
+  function stopMatrix(){
+    if(!matrixActive) return;
+    matrixActive = false;
+    cancelAnimationFrame(matrixRaf);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    canvas.hidden = true;
+    termEl.classList.remove('matrix-on');
+    print('<span class="t-dim">[matrix gestoppt]</span>');
+    input.focus();
+  }
+
+  input.addEventListener('keydown', e => {
+    if(e.key === 'Enter'){
+      runCommand(input.value);
+      input.value = '';
+    } else if(e.key === 'ArrowUp'){
+      e.preventDefault();
+      if(histIdx > 0){ histIdx--; input.value = history[histIdx] || ''; }
+    } else if(e.key === 'ArrowDown'){
+      e.preventDefault();
+      if(histIdx < history.length - 1){ histIdx++; input.value = history[histIdx] || ''; }
+      else { histIdx = history.length; input.value = ''; }
+    }
+  });
+
+  termEl.addEventListener('click', () => {
+    if(matrixActive) stopMatrix();
+    else input.focus();
+  });
+
+  return {
+    focus(){ if(!matrixActive) input.focus(); },
+    onKey(e){ if(matrixActive){ stopMatrix(); e.preventDefault(); } },
+    destroy(){ if(matrixActive) stopMatrix(); }
+  };
+}
+
+/* ============ Rechner ============ */
+function createCalculator(w){
+  const content = w.querySelector('.content');
+  content.innerHTML =
+    '<div class="calc">' +
+      '<div class="calc-history" id="calcHist"></div>' +
+      '<div class="calc-display"><span class="calc-expr"></span><span class="calc-result">0</span></div>' +
+      '<div class="calc-keys">' +
+        '<button class="ck ck-fn" data-act="clear">C</button>' +
+        '<button class="ck ck-fn" data-act="sign">±</button>' +
+        '<button class="ck ck-fn" data-act="percent">%</button>' +
+        '<button class="ck ck-op" data-op="÷">÷</button>' +
+        '<button class="ck" data-d="7">7</button>' +
+        '<button class="ck" data-d="8">8</button>' +
+        '<button class="ck" data-d="9">9</button>' +
+        '<button class="ck ck-op" data-op="×">×</button>' +
+        '<button class="ck" data-d="4">4</button>' +
+        '<button class="ck" data-d="5">5</button>' +
+        '<button class="ck" data-d="6">6</button>' +
+        '<button class="ck ck-op" data-op="-">−</button>' +
+        '<button class="ck" data-d="1">1</button>' +
+        '<button class="ck" data-d="2">2</button>' +
+        '<button class="ck" data-d="3">3</button>' +
+        '<button class="ck ck-op" data-op="+">+</button>' +
+        '<button class="ck ck-zero" data-d="0">0</button>' +
+        '<button class="ck" data-d=".">.</button>' +
+        '<button class="ck ck-eq" data-act="equals">=</button>' +
+      '</div>' +
+    '</div>';
+  const exprEl = content.querySelector('.calc-expr');
+  const resEl = content.querySelector('.calc-result');
+  const histEl = content.querySelector('.calcHist');
+  let cur = '0', prev = null, op = null, overwrite = true, expr = '';
+  const history = [];
+
+  function fmt(n){
+    if(!isFinite(n)) return 'Fehler';
+    return parseFloat(n.toPrecision(12)).toString();
+  }
+  function update(){ resEl.textContent = cur; exprEl.textContent = expr; }
+  function digit(d){
+    if(cur === 'Fehler') cur = '0';
+    if(overwrite){ cur = d; overwrite = false; }
+    else cur = cur === '0' ? d : cur + d;
+    update();
+  }
+  function decimal(){
+    if(overwrite){ cur = '0.'; overwrite = false; update(); return; }
+    if(!cur.includes('.')) cur += '.';
+    update();
+  }
+  function operator(o){
+    if(op && !overwrite) equals();
+    prev = parseFloat(cur);
+    op = o; overwrite = true;
+    expr = fmt(prev) + ' ' + o;
+    update();
+  }
+  function equals(){
+    if(op === null || prev === null) return;
+    const b = parseFloat(cur);
+    let r;
+    if(op === '+') r = prev + b;
+    else if(op === '-') r = prev - b;
+    else if(op === '×') r = prev * b;
+    else if(op === '÷') r = b === 0 ? NaN : prev / b;
+    expr = fmt(prev) + ' ' + op + ' ' + fmt(b) + ' =';
+    cur = isNaN(r) ? 'Fehler' : fmt(r);
+    overwrite = true; op = null; prev = null;
+    history.unshift(expr + ' ' + cur);
+    if(history.length > 6) history.pop();
+    renderHist();
+    update();
+  }
+  function clearAll(){ cur = '0'; prev = null; op = null; overwrite = true; expr = ''; update(); }
+  function sign(){ if(cur !== '0' && cur !== 'Fehler') cur = cur.startsWith('-') ? cur.slice(1) : '-' + cur; update(); }
+  function percent(){ cur = fmt(parseFloat(cur) / 100); overwrite = true; update(); }
+  function backspace(){ if(overwrite) return; cur = cur.length > 1 ? cur.slice(0, -1) : '0'; if(cur === '-') cur = '0'; update(); }
+  function renderHist(){ histEl.innerHTML = history.map(h => '<div class="calc-hist-line">' + escapeHtml(h) + '</div>').join(''); }
+
+  content.querySelectorAll('.ck').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if(btn.dataset.d !== undefined){ if(btn.dataset.d === '.') decimal(); else digit(btn.dataset.d); }
+      else if(btn.dataset.op) operator(btn.dataset.op);
+      else if(btn.dataset.act === 'clear') clearAll();
+      else if(btn.dataset.act === 'sign') sign();
+      else if(btn.dataset.act === 'percent') percent();
+      else if(btn.dataset.act === 'equals') equals();
+    });
+  });
+  update();
+
+  return {
+    onKey(e){
+      const k = e.key;
+      if(/[0-9]/.test(k)) digit(k);
+      else if(k === '.') decimal();
+      else if(k === '+') operator('+');
+      else if(k === '-') operator('-');
+      else if(k === '*') operator('×');
+      else if(k === '/'){ e.preventDefault(); operator('÷'); }
+      else if(k === 'Enter' || k === '='){ e.preventDefault(); equals(); }
+      else if(k === 'Backspace') backspace();
+      else if(k === 'Escape') clearAll();
+      else if(k === '%') percent();
+    }
+  };
+}
+
+/* ============ Notizen ============ */
+function createNotes(w){
+  const content = w.querySelector('.content');
+  content.innerHTML =
+    '<div class="notes">' +
+      '<div class="notes-list">' +
+        '<button class="notes-new">+ Neue Notiz</button>' +
+        '<div class="notes-items"></div>' +
+      '</div>' +
+      '<div class="notes-editor">' +
+        '<input class="notes-title" placeholder="Titel">' +
+        '<textarea class="notes-body" placeholder="Notiz schreiben …"></textarea>' +
+        '<div class="notes-foot"><span class="notes-meta"></span><button class="notes-del">Löschen</button></div>' +
+      '</div>' +
+    '</div>';
+  const itemsEl = content.querySelector('.notes-items');
+  const titleEl = content.querySelector('.notes-title');
+  const bodyEl = content.querySelector('.notes-body');
+  const metaEl = content.querySelector('.notes-meta');
+  const delBtn = content.querySelector('.notes-del');
+  const newBtn = content.querySelector('.notes-new');
+
+  function loadNotes(){
+    let data = null;
+    try{ data = JSON.parse(localStorage.getItem('localos.notes')); }catch(e){}
+    if(!data || !Array.isArray(data) || !data.length){
+      data = [
+        { id:1, title:'Willkommen', body:'LocalOS läuft komplett in deinem Browser – 100 % lokal, keine Cloud.\n\nTippe hier und es wird automatisch gespeichert.', updated:Date.now() },
+        { id:2, title:'To-do', body:'• Terminal-Befehle ausprobieren\n• Snake spielen\n• Hintergrund wechseln', updated:Date.now() - 86400000 }
+      ];
+      saveNotes(data);
+    }
+    return data;
+  }
+  function saveNotes(d){ localStorage.setItem('localos.notes', JSON.stringify(d)); }
+
+  let notes = loadNotes();
+  let activeId = notes.length ? notes[0].id : null;
+
+  function render(){
+    itemsEl.innerHTML = '';
+    notes.forEach(n => {
+      const el = document.createElement('div');
+      el.className = 'note-item' + (n.id === activeId ? ' active' : '');
+      el.innerHTML = '<div class="ni-title">' + escapeHtml(n.title || 'Ohne Titel') + '</div>' +
+                     '<div class="ni-prev">' + escapeHtml((n.body || '').slice(0, 40) || 'Leer') + '</div>';
+      el.addEventListener('click', () => { activeId = n.id; loadNote(); render(); });
+      itemsEl.appendChild(el);
+    });
+  }
+  function loadNote(){
+    const n = notes.find(x => x.id === activeId);
+    if(!n){ titleEl.value = ''; bodyEl.value = ''; metaEl.textContent = ''; return; }
+    titleEl.value = n.title;
+    bodyEl.value = n.body;
+    metaEl.textContent = 'Aktualisiert ' + new Date(n.updated).toLocaleString('de-DE',
+      { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+  }
+  function save(){
+    const n = notes.find(x => x.id === activeId);
+    if(!n) return;
+    n.title = titleEl.value;
+    n.body = bodyEl.value;
+    n.updated = Date.now();
+    saveNotes(notes);
+    render();
+    metaEl.textContent = 'Gespeichert ✓';
+  }
+  newBtn.addEventListener('click', () => {
+    const id = Date.now();
+    notes.unshift({ id, title:'Neue Notiz', body:'', updated:Date.now() });
+    activeId = id;
+    saveNotes(notes);
+    render(); loadNote();
+    titleEl.focus();
+  });
+  delBtn.addEventListener('click', () => {
+    if(!activeId) return;
+    notes = notes.filter(n => n.id !== activeId);
+    activeId = notes.length ? notes[0].id : null;
+    saveNotes(notes);
+    render(); loadNote();
+  });
+  titleEl.addEventListener('input', save);
+  bodyEl.addEventListener('input', save);
+  render(); loadNote();
+  return {};
+}
+
+/* ============ Snake ============ */
+function createSnake(w){
+  const content = w.querySelector('.content');
+  content.innerHTML =
+    '<div class="snake">' +
+      '<div class="snake-top"><span class="snake-score">Punkte: 0</span><button class="snake-btn">Start</button></div>' +
+      '<canvas class="snake-canvas"></canvas>' +
+      '<div class="snake-hint">Pfeiltasten / WASD · Leertaste = Pause</div>' +
+    '</div>';
+  const canvas = content.querySelector('.snake-canvas');
+  const ctx = canvas.getContext('2d');
+  const scoreEl = content.querySelector('.snake-score');
+  const btn = content.querySelector('.snake-btn');
+  const hint = content.querySelector('.snake-hint');
+  const cell = 22, cols = 16, rows = 16;
+  canvas.width = cols * cell;
+  canvas.height = rows * cell;
+  let snake, dir, nextDir, food, score, loop = null, running = false, paused = false;
+
+  function reset(){
+    snake = [{x:8,y:8},{x:7,y:8},{x:6,y:8}];
+    dir = {x:1,y:0}; nextDir = {x:1,y:0};
+    score = 0; paused = false;
+    placeFood();
+    scoreEl.textContent = 'Punkte: 0';
+  }
+  function placeFood(){
+    let f;
+    do{ f = { x:Math.floor(Math.random()*cols), y:Math.floor(Math.random()*rows) }; }
+    while(snake.some(s => s.x === f.x && s.y === f.y));
+    food = f;
+  }
+  function start(){
+    reset();
+    running = true;
+    btn.textContent = 'Neustart';
+    hint.textContent = 'Pfeiltasten / WASD · Leertaste = Pause';
+    if(loop) clearInterval(loop);
+    loop = setInterval(tick, 120);
+  }
+  function tick(){
+    if(paused) return;
+    dir = nextDir;
+    const head = { x:snake[0].x + dir.x, y:snake[0].y + dir.y };
+    if(head.x < 0 || head.x >= cols || head.y < 0 || head.y >= rows ||
+       snake.some(s => s.x === head.x && s.y === head.y)){ gameOver(); return; }
+    snake.unshift(head);
+    if(head.x === food.x && head.y === food.y){ score++; scoreEl.textContent = 'Punkte: ' + score; placeFood(); }
+    else snake.pop();
+    draw();
+  }
+  function gameOver(){
+    running = false;
+    if(loop) clearInterval(loop);
+    btn.textContent = 'Neustart';
+    hint.textContent = 'Game Over · Punkte: ' + score;
+    draw();
+  }
+  function roundRect(c, x, y, wd, ht, r){
+    c.beginPath();
+    c.moveTo(x+r, y);
+    c.arcTo(x+wd, y, x+wd, y+ht, r);
+    c.arcTo(x+wd, y+ht, x, y+ht, r);
+    c.arcTo(x, y+ht, x, y, r);
+    c.arcTo(x, y, x+wd, y, r);
+    c.closePath();
+  }
+  function draw(){
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+    ctx.lineWidth = 1;
+    for(let i = 0; i <= cols; i++){ ctx.beginPath(); ctx.moveTo(i*cell, 0); ctx.lineTo(i*cell, canvas.height); ctx.stroke(); }
+    for(let j = 0; j <= rows; j++){ ctx.beginPath(); ctx.moveTo(0, j*cell); ctx.lineTo(canvas.width, j*cell); ctx.stroke(); }
+    ctx.save();
+    ctx.shadowColor = '#ff3b6b'; ctx.shadowBlur = 12; ctx.fillStyle = '#ff3b6b';
+    ctx.beginPath();
+    ctx.arc(food.x*cell + cell/2, food.y*cell + cell/2, cell/2 - 3, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.shadowColor = '#35d69a'; ctx.shadowBlur = 10;
+    snake.forEach((s, i) => {
+      const t = i / snake.length;
+      ctx.fillStyle = i === 0 ? '#eafff0' : 'rgba(53,214,154,' + (1 - t*0.5) + ')';
+      roundRect(ctx, s.x*cell + 2, s.y*cell + 2, cell - 4, cell - 4, 5);
+      ctx.fill();
+    });
+    ctx.restore();
+  }
+  function setDir(nx, ny){
+    if(dir.x === -nx && dir.y === -ny) return;
+    nextDir = { x:nx, y:ny };
+  }
+  btn.addEventListener('click', start);
+  reset();
+  draw();
+
+  return {
+    onKey(e){
+      const k = e.key.toLowerCase();
+      if(k === 'arrowup' || k === 'w'){ setDir(0, -1); e.preventDefault(); }
+      else if(k === 'arrowdown' || k === 's'){ setDir(0, 1); e.preventDefault(); }
+      else if(k === 'arrowleft' || k === 'a'){ setDir(-1, 0); e.preventDefault(); }
+      else if(k === 'arrowright' || k === 'd'){ setDir(1, 0); e.preventDefault(); }
+      else if(k === ' '){
+        e.preventDefault();
+        if(running){ paused = !paused; hint.textContent = paused ? 'Pausiert – Leertaste zum Fortsetzen' : 'Pfeiltasten / WASD · Leertaste = Pause'; }
+      }
+    },
+    destroy(){ if(loop) clearInterval(loop); }
+  };
+}
+
+/* ============ Einstellungen ============ */
+function createSettings(w){
+  const content = w.querySelector('.content');
+  content.innerHTML =
+    '<div class="settings">' +
+      '<div class="set-head"><h3>Desktop-Hintergrund</h3><p class="set-sub">Wähle ein edles dunkles Theme.</p></div>' +
+      '<div class="theme-grid">' +
+        '<button class="theme-card" data-theme="rot"><span class="tc-prev" style="background:linear-gradient(135deg,#1a0508,#ff3b52 60%,#ff8a2b)"></span><span class="tc-name">Aurora Rot</span></button>' +
+        '<button class="theme-card" data-theme="blau"><span class="tc-prev" style="background:linear-gradient(135deg,#04070f,#2a6eff 55%,#00b4dc)"></span><span class="tc-name">Tiefsee Blau</span></button>' +
+        '<button class="theme-card" data-theme="smaragd"><span class="tc-prev" style="background:linear-gradient(135deg,#040a08,#1ec88c 55%,#78dc3c)"></span><span class="tc-name">Smaragd</span></button>' +
+      '</div>' +
+      '<div class="set-info">' +
+        '<div class="set-row"><span>Aktiv</span><b id="setActive">Aurora Rot</b></div>' +
+        '<div class="set-row"><span>Speicherort</span><b>localStorage</b></div>' +
+        '<div class="set-row"><span>Verbindung</span><b>keine · 100 % lokal</b></div>' +
+      '</div>' +
+    '</div>';
+  const cards = content.querySelectorAll('.theme-card');
+  const activeEl = content.querySelector('#setActive');
+  const names = { rot:'Aurora Rot', blau:'Tiefsee Blau', smaragd:'Smaragd' };
+  function mark(){
+    cards.forEach(c => c.classList.toggle('active', c.dataset.theme === currentTheme));
+    activeEl.textContent = names[currentTheme];
+  }
+  cards.forEach(c => c.addEventListener('click', () => { setTheme(c.dataset.theme); mark(); }));
+  mark();
+  return {};
+}
+
+/* ============ Theme ============ */
+function setTheme(t){
+  currentTheme = t;
+  document.body.dataset.theme = t;
+  localStorage.setItem('localos.theme', t);
+}
+function loadTheme(){
+  const t = localStorage.getItem('localos.theme');
+  if(t && ['rot','blau','smaragd'].includes(t)) currentTheme = t;
+  document.body.dataset.theme = currentTheme;
+}
+
+/* ============ Uhr ============ */
+function startClock(){
+  const el = document.getElementById('clock');
+  function tick(){
+    el.textContent = new Date().toLocaleTimeString('de-DE', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+  }
+  tick();
+  setInterval(tick, 1000);
+}
+
+/* ============ Globale Tasten ============ */
+document.addEventListener('keydown', e => {
+  if(!activeWindow) return;
+  const ctrl = controllers[activeWindow.dataset.app];
+  if(ctrl && ctrl.onKey) ctrl.onKey(e);
+});
+
+/* ============ Init ============ */
+function init(){
+  loadTheme();
+  startClock();
+  document.querySelectorAll('.dock-item').forEach(item => {
+    item.addEventListener('click', () => openApp(item.dataset.app));
+  });
+  openApp('terminal', { x:40, y:60 });
+  openApp('rechner', { x:620, y:92 });
+}
+init();
+</script>
+</body>
+</html>

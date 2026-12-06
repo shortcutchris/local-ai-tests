@@ -10,19 +10,19 @@
       "hardware": "Mac Studio · 64 GB M1 Ultra (Ollama 0.40.21)",
       "models": [
         "Qwen4-35B-A3B (NVFP4 MLX)",
-        "Qwen3.8-27B (think: medium & false)"
+        "Qwen3.8-27B (16k / 32k / 64k Budget & think: false)"
       ],
-      "badge": "Neu · Visual v2",
+      "badge": "Neu · Visual v2 + Budget-Test",
       "video": {
         "mp4": "media/showdown-qwen4-16x9.mp4",
         "poster": "media/poster-16x9.jpg",
         "vtt": "media/showdown-qwen4.vtt",
-        "duration_s": 62.7
+        "duration_s": 129.4
       },
-      "summary": "Unter identischer Denkstufe (think: medium, 16k-Budget) holt Qwen4 10/10 (34,6 KB LocalOS + 20,5 KB Neon-Breakout, 55–60 tok/s, 0 JS-Fehler), während Qwen3.8 in beiden Aufgaben in eine Endlos-Denkschleife (> 52k Zeichen, 0 Bytes HTML) läuft. Selbst im Kontrolllauf ohne Denken (think: false) landet Qwen3.8 bei 3/5 (abgeschnitten) und 3/5 (JS-Fehler, Animation steht).",
+      "summary": "Unter identischer Denkstufe (think: medium, 16k-Budget) holt Qwen4 10/10 (34,6 KB LocalOS in 4:29 Min. + 20,5 KB Neon-Breakout in 2:54 Min., 0 JS-Fehler), während Qwen3.8 das gesamte 16k-Budget fürs Planen verbraucht (0 Bytes Code). Fairness-Test mit erhöhtem Ollama-Budget (num_predict): Bei 32k immer noch 0 Bytes in beiden Aufgaben (12:10 Min. / 10:37 Min.). Erst bei 64k (num_predict=65536, num_ctx=73728) liefert Qwen3.8 ein starkes Browser-OS (5/5, 44,3 KB) — braucht dafür aber 47.766 Tokens und 16:57 Min. (3,8× langsamer als Qwen4); beim Neon-Breakout reichen selbst 64k und 18:14 Min. nicht (0 Bytes Code).",
       "demos": [
         {
-          "label": "Qwen4 · LocalOS (Browser-OS)",
+          "label": "Qwen4 · LocalOS (16k · 4:29 Min.)",
           "model": "Mac Studio · Qwen4-35B-A3B",
           "task": "Browser-OS",
           "score": "5/5",
@@ -31,13 +31,22 @@
           "url": "demos/v2/qwen4-browser-os.html"
         },
         {
-          "label": "Qwen4 · Neon-Breakout (60 fps)",
+          "label": "Qwen4 · Neon-Breakout (16k · 2:54 Min.)",
           "model": "Mac Studio · Qwen4-35B-A3B",
           "task": "Neon-Breakout",
           "score": "5/5",
           "time": "174,1 s",
           "tps": "60,4 tok/s",
           "url": "demos/v2/qwen4-neon-breakout.html"
+        },
+        {
+          "label": "Qwen3.8 (64k Budget) · LocalOS (16:57 Min.)",
+          "model": "Mac Studio · Qwen3.8-27B (num_predict=65536)",
+          "task": "Browser-OS (64k Fairness-Test)",
+          "score": "5/5",
+          "time": "1.017,2 s",
+          "tps": "47,3 tok/s",
+          "url": "demos/v2/qwen38-64k-browser-os.html"
         },
         {
           "label": "Qwen3.8 (ohne Denken) · Browser-OS",
@@ -75,7 +84,7 @@
         "mp4": "media/showdown-qwen4-16x9.mp4",
         "poster": "media/poster-16x9.jpg",
         "vtt": "media/showdown-qwen4.vtt",
-        "duration_s": 59.8
+        "duration_s": 129.4
       },
       "summary": "Qwen4-35B-A3B holt 24/24 Punkte auf beiden Maschinen, bleibt bei 62k Kontext auf 24 GB VRAM 3,5× schneller (57,8 vs. 16,5 tok/s) und halbiert die Laufzeit auf dem Mac Studio (373 s vs. 752 s).",
       "demos": [

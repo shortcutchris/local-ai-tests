@@ -1,0 +1,16 @@
+{
+  "browser-os": {
+    "punkte": 0,
+    "max": 5,
+    "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-06-v2-visual-showdown/mac-qwen38-32k/browser-os/os.html",
+    "js_errors": [],
+    "fehlt": true
+  },
+  "mini-game": {
+    "punkte": 0,
+    "max": 5,
+    "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-06-v2-visual-showdown/mac-qwen38-32k/mini-game/game.html",
+    "js_errors": [],
+    "fehlt": true
+  }
+}
