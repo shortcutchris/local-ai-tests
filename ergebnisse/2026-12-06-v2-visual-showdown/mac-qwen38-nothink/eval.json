@@ -1,0 +1,29 @@
+{
+  "browser-os": {
+    "punkte": 3,
+    "max": 5,
+    "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-06-v2-visual-showdown/mac-qwen38-nothink/browser-os/os.html",
+    "js_errors": [],
+    "k1_geruest_und_apps": false,
+    "k2_fehlerfrei": true,
+    "unique_colors": 650,
+    "k3_visuell_reich": true,
+    "k4_terminal_interaktiv": false,
+    "k5_dock_und_apps": true
+  },
+  "mini-game": {
+    "punkte": 3,
+    "max": 5,
+    "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-06-v2-visual-showdown/mac-qwen38-nothink/mini-game/game.html",
+    "js_errors": [
+      "h.replace is not a function"
+    ],
+    "k1_geruest_canvas": true,
+    "k2_fehlerfrei": false,
+    "unique_colors": 2517,
+    "k3_neon_optik": true,
+    "anim_diff_px": 0,
+    "k4_animation_laeuft": false,
+    "k5_hud_und_controls": true
+  }
+}

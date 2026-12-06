@@ -1,0 +1,22 @@
+{
+  "label": "mac-qwen38-nothink",
+  "machine": "mac-studio",
+  "model": "qwen3.8:27b",
+  "think": false,
+  "tasks": {
+    "browser-os": {
+      "wall_s": 283.02,
+      "eval_tokens": 16384,
+      "eval_tok_s": 58.0,
+      "done_reason": "length",
+      "html_bytes": 48766
+    },
+    "mini-game": {
+      "wall_s": 228.75,
+      "eval_tokens": 14971,
+      "eval_tok_s": 65.5,
+      "done_reason": "stop",
+      "html_bytes": 41564
+    }
+  }
+}

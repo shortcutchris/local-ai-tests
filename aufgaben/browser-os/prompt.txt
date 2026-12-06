@@ -1,0 +1,18 @@
+Erzeuge eine einzelne, vollständige HTML-Datei für ein modernes Browser-Betriebssystem namens „LocalOS“ im edlen Dark-Glass-Design (macOS-/Obsidian-Anmutung, tiefdunkler Aurora-Hintergrund, feine 1px-Glasrahmen mit backdrop-filter: blur, gestochen scharfe Sans- und Monospace-Typografie — ausdrücklich KEIN altbackenes graues Standard-HTML):
+
+1. Desktop & Oberfläche:
+   - Obere Menüleiste mit „LocalOS“, aktivem Fenstertitel, Live-Uhrzeit und Status-Badge („100 % lokal“).
+   - Schwebendes Glas-Dock am unteren Rand mit 5 klar beschrifteten App-Symbolen: Terminal, Rechner, Notizen, Snake und Einstellungen.
+   - Echter Fenster-Manager: Jedes Fenster lässt sich an seiner Titelleiste frei per Maus ziehen, Klick holt es in den Vordergrund (z-index), Ampel-Buttons zum Schließen, Minimieren und Maximieren.
+
+2. Vier voll funktionsfähige Apps + Einstellungen:
+   - Terminal: Echte Eingabezeile (Enter führt aus) mit den Befehlen `help`, `ls`, `whoami`, `date`, `neofetch` (zeigt LocalOS-Systeminfo als ASCII-Box), `calc <Ausdruck>`, `matrix` (animierter grüner Matrix-Regen im Terminal-Fenster, per Klick oder Taste beendbar) und `clear`.
+   - Rechner: Moderner Glas-Taschenrechner mit funktionierenden Ziffern- und Rechentasten (+, -, ×, ÷, =, C) sowie Tastatureingabe und kurzer Rechenhistorie.
+   - Notizen: Neue Notizen anlegen, auswählen, bearbeiten und im localStorage speichern (2 sinnvolle Beispielnotizen vorbelegt).
+   - Snake: Spielbares Neon-Snake-Spiel im eigenen Fenster auf Canvas mit Punktestand, Pfeiltasten/WASD und Start-/Neustart-Button.
+   - Einstellungen: 3 wählbare edle dunkle Desktop-Hintergründe (Aurora Rot, Tiefsee Blau, Smaragd) per Klick umschaltbar.
+
+3. Startzustand:
+   - Beim Öffnen sind Terminal (mit Willkommensausgabe) und Rechner sauber nebeneinander/versetzt geöffnet, sodass das OS sofort hochwertig und einsatzbereit aussieht.
+
+Alles in einer einzigen HTML-Datei, ohne Build-Schritt, ohne externe Skripte oder Bilder, deutsche UI-Beschriftungen, fehlerfreies JavaScript. Antworte ausschließlich mit dem vollständigen HTML-Code (beginnend mit <!DOCTYPE html>).

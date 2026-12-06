@@ -36,7 +36,8 @@ def fmt_de(val, decimals=1):
     return f"{val:,.{decimals}f}".replace(",", "_").replace(".", ",").replace("_", ".")
 
 
-VIDEO_WORK = REPO / "_video_work" / "2026-12-05-qwen4-showdown"
+VIDEO_WORK = REPO / "_video_work" / "2026-12-06-v2-cdb-film"
+V2_RUN_DIR = REPO / "ergebnisse" / "2026-12-06-v2-visual-showdown"
 
 ARCHIVED_RUNS = [
     {
@@ -117,6 +118,19 @@ def copy_assets():
         src_f = VIDEO_WORK / fname
         if src_f.exists():
             shutil.copy2(src_f, DOCS / "media" / fname)
+
+    v2_dst = DOCS / "demos" / "v2"
+    v2_dst.mkdir(parents=True, exist_ok=True)
+    v2_map = [
+        ("mac-qwen4/browser-os/os.html", "qwen4-browser-os.html"),
+        ("mac-qwen4/mini-game/game.html", "qwen4-neon-breakout.html"),
+        ("mac-qwen38-nothink/browser-os/os.html", "qwen38-nothink-browser-os.html"),
+        ("mac-qwen38-nothink/mini-game/game.html", "qwen38-nothink-neon-breakout.html"),
+    ]
+    for rel, outname in v2_map:
+        sf = V2_RUN_DIR / rel
+        if sf.exists():
+            shutil.copy2(sf, v2_dst / outname)
 
     for run in ARCHIVED_RUNS:
         for d in run["demos"]:
@@ -306,6 +320,29 @@ def build():
 
     runs_catalog = [
         {
+            "id": "2026-12-06-v2-visual-showdown",
+            "date": "2026-12-06",
+            "date_de": "06.12.2026",
+            "title": "Visual-Benchmark v2 · Browser-OS & Neon-Breakout (Qwen4 vs. Qwen3.8)",
+            "subtitle": "Moderne Single-HTML-Härtetests (Dark-Glass LocalOS & 60-fps-Physik-Game) auf Mac Studio M1 Ultra",
+            "hardware": "Mac Studio · 64 GB M1 Ultra (Ollama 0.40.21)",
+            "models": ["Qwen4-35B-A3B (NVFP4 MLX)", "Qwen3.8-27B (think: medium & false)"],
+            "badge": "Neu · Visual v2",
+            "video": {
+                "mp4": "media/showdown-qwen4-16x9.mp4",
+                "poster": "media/poster-16x9.jpg",
+                "vtt": "media/showdown-qwen4.vtt",
+                "duration_s": 62.7,
+            },
+            "summary": "Unter identischer Denkstufe (think: medium, 16k-Budget) holt Qwen4 10/10 (34,6 KB LocalOS + 20,5 KB Neon-Breakout, 55–60 tok/s, 0 JS-Fehler), während Qwen3.8 in beiden Aufgaben in eine Endlos-Denkschleife (> 52k Zeichen, 0 Bytes HTML) läuft. Selbst im Kontrolllauf ohne Denken (think: false) landet Qwen3.8 bei 3/5 (abgeschnitten) und 3/5 (JS-Fehler, Animation steht).",
+            "demos": [
+                {"label": "Qwen4 · LocalOS (Browser-OS)", "model": "Mac Studio · Qwen4-35B-A3B", "task": "Browser-OS", "score": "5/5", "time": "269,5 s", "tps": "55,0 tok/s", "url": "demos/v2/qwen4-browser-os.html"},
+                {"label": "Qwen4 · Neon-Breakout (60 fps)", "model": "Mac Studio · Qwen4-35B-A3B", "task": "Neon-Breakout", "score": "5/5", "time": "174,1 s", "tps": "60,4 tok/s", "url": "demos/v2/qwen4-neon-breakout.html"},
+                {"label": "Qwen3.8 (ohne Denken) · Browser-OS", "model": "Mac Studio · Qwen3.8-27B (think:false)", "task": "Browser-OS (abgeschnitten)", "score": "3/5", "time": "283,0 s", "tps": "58,0 tok/s", "url": "demos/v2/qwen38-nothink-browser-os.html"},
+                {"label": "Qwen3.8 (ohne Denken) · Neon-Breakout", "model": "Mac Studio · Qwen3.8-27B (think:false)", "task": "Neon-Breakout (JS-Fehler)", "score": "3/5", "time": "228,8 s", "tps": "65,5 tok/s", "url": "demos/v2/qwen38-nothink-neon-breakout.html"},
+            ],
+        },
+        {
             "id": "2026-12-05-qwen4-vs-qwen38",
             "date": "2026-12-05",
             "date_de": "05.12.2026",
@@ -346,7 +383,7 @@ def build():
                 for d in ar["demos"]
             ],
         })
-    (DOCS / "runs.json").write_text(json.dumps({"updated_at": "2026-12-05", "runs": runs_catalog}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (DOCS / "runs.json").write_text(json.dumps({"updated_at": "2026-12-06", "runs": runs_catalog}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     total_live_demos = sum(len(r["demos"]) for r in runs_catalog)
 
     switcher_btns_3d = "\n".join(
@@ -654,10 +691,10 @@ pre.code {{
     <div class="video-card">
       <div class="video-head">
         <div>
-          <div class="eyebrow" style="margin-bottom:4px">Demo-Film · 60 Sekunden · Echte Browser-Aufnahmen</div>
-          <h2 style="margin:0">Qwen4-35B-A3B vs. Qwen3.8-27B live in Aktion</h2>
+          <div class="eyebrow" style="margin-bottom:4px">Demo-Film v2 · 62 Sekunden · Browser-OS, Neon-Breakout &amp; 3D-Windkraft</div>
+          <h2 style="margin:0">Qwen4-35B-A3B vs. Qwen3.8-27B live im Härtetest</h2>
         </div>
-        <span class="mono muted" style="font-size:12.5px">1920×1080 · DE-Vertonung &amp; Untertitel (.vtt)</span>
+        <span class="mono muted" style="font-size:12.5px">1920×1080 BT.709 · 120-BPM-Beat, SFX &amp; Untertitel (.vtt)</span>
       </div>
       <div class="video-shell">
         <video id="showcase-video" controls preload="metadata" playsinline poster="media/poster-16x9.jpg">
@@ -667,13 +704,35 @@ pre.code {{
         </video>
       </div>
       <div class="chapters" aria-label="Videokapitel direkt anspringen">
-        <button type="button" class="chap-btn" data-seek="0">0:00 Setup</button>
-        <button type="button" class="chap-btn" data-seek="8.1">0:08 3D-Windkraft</button>
-        <button type="button" class="chap-btn" data-seek="18.6">0:18 Skizze → App</button>
-        <button type="button" class="chap-btn" data-seek="27.4">0:27 Kalkulator live</button>
-        <button type="button" class="chap-btn" data-seek="39.4">0:39 62k-Kliff</button>
-        <button type="button" class="chap-btn" data-seek="52.6">0:52 Fazit &amp; Code</button>
+        <button type="button" class="chap-btn" data-seek="0">0:00 Auftakt</button>
+        <button type="button" class="chap-btn" data-seek="6.8">0:07 Browser-OS</button>
+        <button type="button" class="chap-btn" data-seek="18.7">0:19 Neon-Breakout</button>
+        <button type="button" class="chap-btn" data-seek="30.0">0:30 3D-Windkraft</button>
+        <button type="button" class="chap-btn" data-seek="41.0">0:41 Härtetest &amp; 62k</button>
+        <button type="button" class="chap-btn" data-seek="54.8">0:55 Fazit &amp; Code</button>
       </div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">Neu · Visual-Benchmark v2 (06.12.2026) · Direkt hier im Browser ausprobieren</div>
+      <h2>Browser-OS „LocalOS“ &amp; Neon-Breakout (Qwen4: 10/10 · Qwen3.8: 0/10 Denkschleife)</h2>
+      <p class="muted">
+        Statt trockener Formulare testen wir lokale Modelle jetzt zusätzlich an zwei modernen Ein-Befehl-Härtetests:
+        einem kompletten Dark-Glass-Desktop-OS (Terminal mit <code>neofetch</code>/<code>matrix</code>, Rechner, Notizen, Snake &amp; Wallpaper)
+        und einem spielbaren 60-fps-Neon-Arcade-Spiel. <b>Qwen4-35B-A3B</b> liefert beide fehlerfrei (<b>10/10</b>);
+        <b>Qwen3.8-27B</b> verfängt sich bei gleicher Denkstufe (<code>think: medium</code>) in einer 52k-Zeichen-Denkschleife (<code>0/10</code>) und schafft selbst im Kontrolllauf ohne Denken nur 3/5 bzw. 3/5.
+      </p>
+      <div class="chips" style="margin-top:10px">
+        <button type="button" class="chip v2-chip active" data-v2src="demos/v2/qwen4-browser-os.html" data-v2meta="Qwen4-35B-A3B · LocalOS Browser-OS · 5/5 · 269,5 s · 55,0 tok/s · 0 JS-Fehler">Qwen4 · LocalOS (5/5)</button>
+        <button type="button" class="chip v2-chip" data-v2src="demos/v2/qwen4-neon-breakout.html" data-v2meta="Qwen4-35B-A3B · Neon-Breakout (60 fps) · 5/5 · 174,1 s · 60,4 tok/s · 0 JS-Fehler">Qwen4 · Neon-Breakout (5/5)</button>
+        <button type="button" class="chip v2-chip" data-v2src="demos/v2/qwen38-nothink-browser-os.html" data-v2meta="Kontrolllauf Qwen3.8 (think: false) · Browser-OS · 3/5 (bei 16k abgeschnitten)">Qwen3.8 (ohne Denken) · OS (3/5)</button>
+        <button type="button" class="chip v2-chip" data-v2src="demos/v2/qwen38-nothink-neon-breakout.html" data-v2meta="Kontrolllauf Qwen3.8 (think: false) · Neon-Breakout · 3/5 (JS-Fehler, steht)">Qwen3.8 (ohne Denken) · Spiel (3/5)</button>
+      </div>
+      <div class="demo-bar">
+        <span id="meta-v2" class="mono">Qwen4-35B-A3B · LocalOS Browser-OS · 5/5 · 269,5 s · 55,0 tok/s · 0 JS-Fehler</span>
+        <a id="open-v2" href="demos/v2/qwen4-browser-os.html" target="_blank" rel="noopener">Im neuen Tab öffnen ↗</a>
+      </div>
+      <iframe id="frame-v2" class="demo-frame tall" src="demos/v2/qwen4-browser-os.html" title="Live-Vorschau Visual Benchmark v2"></iframe>
     </div>
 
     <div class="card">
@@ -1110,11 +1169,24 @@ function renderGallery() {{
 if (DEMOS.length) {{
   ['3d', 'sk', 'ak', 'gi'].forEach(g => selectDemo(g, DEMOS[0].id));
 }}
+document.querySelectorAll('.v2-chip').forEach(btn => {{
+  btn.addEventListener('click', () => {{
+    document.querySelectorAll('.v2-chip').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const fr = document.getElementById('frame-v2');
+    const op = document.getElementById('open-v2');
+    const mt = document.getElementById('meta-v2');
+    if (fr) fr.src = btn.dataset.v2src;
+    if (op) op.href = btn.dataset.v2src;
+    if (mt) mt.textContent = btn.dataset.v2meta;
+  }});
+}});
+
 if (RUNS_CATALOG.length) {{
-  const firstArchive = RUNS_CATALOG.find(r => r.id !== '2026-12-05-qwen4-vs-qwen38') || RUNS_CATALOG[0];
-  activeGalUrl = firstArchive.demos[0].url;
+  const firstRun = RUNS_CATALOG[0];
+  activeGalUrl = firstRun.demos[0].url;
   renderGallery();
-  openGalDemo(firstArchive.title, firstArchive.demos[0]);
+  openGalDemo(firstRun.title, firstRun.demos[0]);
 }}
 </script>
 </body>

@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LocalOS</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; overflow:hidden; }
+  body {
+    font-family: -apple-system, "SF Pro Display", "Segoe UI", Inter, Roboto, sans-serif;
+    color:#e9ecf3;
+    background:#07080c;
+    user-select:none;
+  }
+  /* ---------- Hintergründe ---------- */
+  body.bg-rot {
+    background:
+      radial-gradient(1100px 750px at 12% 8%, rgba(196,32,68,.38), transparent 62%),
+      radial-gradient(950px 700px at 88% 85%, rgba(126,38,168,.32), transparent 60%),
+      radial-gradient(700px 500px at 70% 20%, rgba(255,90,60,.12), transparent 65%),
+      #08070b;
+  }
+  body.bg-blau {
+    background:
+      radial-gradient(1100px 750px at 15% 10%, rgba(20,90,200,.38), transparent 62%),
+      radial-gradient(950px 700px at 85% 80%, rgba(10,160,190,.28), transparent 60%),
+      radial-gradient(700px 500px at 40% 90%, rgba(60,40,180,.18), transparent 65%),
+      #05070d;
+  }
+  body.bg-smaragd {
+    background:
+      radial-gradient(1100px 750px at 15% 10%, rgba(16,170,110,.34), transparent 62%),
+      radial-gradient(950px 700px at 85% 80%, rgba(20,120,90,.30), transparent 60%),
+      radial-gradient(700px 500px at 60% 15%, rgba(140,220,80,.10), transparent 65%),
+      #060a08;
+  }
+  body::after {
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.45) 100%);
+  }
+  .mono { font-family: "SF Mono", "JetBrains Mono", "Cascadia Code", Consolas, monospace; }
+
+  /* ---------- Glas-Basis ---------- */
+  .glass {
+    background: rgba(18,20,28,.58);
+    backdrop-filter: blur(20px) saturate(1.3);
+    -webkit-backdrop-filter: blur(20px) saturate(1.3);
+    border: 1px solid rgba(255,255,255,.09);
+    box-shadow: 0 24px 70px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+
+  /* ---------- Menüleiste ---------- */
+  #menubar {
+    position:fixed; top:0; left:0; right:0; height:38px; z-index:9000;
+    display:flex; align-items:center; gap:18px; padding:0 16px;
+    background: rgba(14,15,22,.55);
+    backdrop-filter: blur(22px) saturate(1.4);
+    -webkit-backdrop-filter: blur(22px) saturate(1.4);
+    border-bottom:1px solid rgba(255,255,255,.08);
+    font-size:13px;
+  }
+  #menubar .logo { font-weight:700; letter-spacing:.4px; }
+  #menubar .logo span { color:#7dd3a8; }
+  #activeTitle { opacity:.75; font-weight:500; }
+  #menubar .spacer { flex:1; }
+  #badge {
+    font-size:11px; font-weight:600; letter-spacing:.3px;
+    padding:3px 10px; border-radius:999px;
+    color:#8ef0b8; background:rgba(40,190,110,.14);
+    border:1px solid rgba(80,220,140,.35);
+  }
+  #clock { font-variant-numeric: tabular-nums; opacity:.9; }
+
+  /* ---------- Dock ---------- */
+  #dock {
+    position:fixed; bottom:14px; left:50%; transform:translateX(-50%);
+    z-index:9000; display:flex; gap:10px; padding:10px 14px; border-radius:20px;
+  }
+  .dock-item {
+    width:64px; display:flex; flex-direction:column; align-items:center; gap:5px;
+    cursor:pointer; transition: transform .15s ease;
+  }
+  .dock-item:hover { transform: translateY(-5px) scale(1.06); }
+  .dock-icon {
+    width:46px; height:46px; border-radius:13px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:20px; font-weight:700;
+    border:1px solid rgba(255,255,255,.12);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 6px 16px rgba(0,0,0,.4);
+  }
+  .dock-item small { font-size:10px; opacity:.75; letter-spacing:.2px; }
+  .di-term  { background:linear-gradient(145deg,#1c2430,#0e1218); color:#7dd3a8; }
+  .di-calc  { background:linear-gradient(145deg,#2a2438,#141020); color:#c9b8ff; }
+  .di-notes { background:linear-gradient(145deg,#332a1a,#181208); color:#ffd47e; }
+  .di-snake { background:linear-gradient(145deg,#12301f,#08150d); color:#6ef0a0; }
+  .di-set   { background:linear-gradient(145deg,#26262e,#101014); color:#aeb6c6; }
+
+  /* ---------- Fenster ---------- */
+  .window {
+    position:absolute; z-index:100; border-radius:14px; overflow:hidden;
+    display:flex; flex-direction:column; min-width:280px; min-height:180px;
+  }
+  .window.hidden { display:none; }
+  .window.maximized {
+    left:10px !important; top:48px !important;
+    width:calc(100vw - 20px) !important;
+    height:calc(100vh - 130px) !important;
+  }
+  .titlebar {
+    height:38px; display:flex; align-items:center; gap:12px; padding:0 14px;
+    background: rgba(255,255,255,.035);
+    border-bottom:1px solid rgba(255,255,255,.07);
+    cursor:grab; flex-shrink:0;
+  }
+  .titlebar:active { cursor:grabbing; }
+  .traffic { display:flex; gap:8px; }
+  .tl { width:12px; height:12px; border-radius:50%; cursor:pointer; border:none; }
+  .tl-close { background:#ff5f57; }
+  .tl-min   { background:#febc2e; }
+  .tl-max   { background:#28c840; }
+  .tl:hover { filter:brightness(1.2); }
+  .wtitle { font-size:12.5px; font-weight:600; letter-spacing:.3px; opacity:.85; }
+  .winbody { flex:1; overflow:auto; position:relative; }
+
+  /* ---------- Terminal ---------- */
+  #termBody {
+    padding:14px; font-size:13px; line-height:1.55;
+    font-family:"SF Mono","JetBrains Mono",Consolas,monospace;
+    color:#c8f5dc; user-select:text;
+  }
+  #termBody .dim { color:#6b7a8a; }
+  #termBody .accent { color:#7dd3a8; }
+  #termBody pre { font-family:inherit; }
+  .term-inputline { display:flex; gap:8px; align-items:center; margin-top:4px; }
+  .term-inputline .prompt { color:#7dd3a8; font-weight:700; }
+  #termInput {
+    flex:1; background:transparent; border:none; outline:none;
+    color:#e9ecf3; font:inherit; caret-color:#7dd3a8;
+  }
+  .matrix { color:#3dff7a !important; text-shadow:0 0 8px rgba(60,255,120,.6); cursor:pointer; }
+
+  /* ---------- Rechner ---------- */
+  #calcWrap { display:flex; flex-direction:column; height:100%; padding:14px; gap:10px; }
+  #calcHistory {
+    font-family:"SF Mono",Consolas,monospace; font-size:11px; color:#8b93a7;
+    min-height:44px; text-align:right; line-height:1.5; user-select:text;
+  }
+  #calcDisplay {
+    text-align:right; font-size:34px; font-weight:300; letter-spacing:1px;
+    font-family:"SF Mono",Consolas,monospace;
+    padding:8px 4px; border-bottom:1px solid rgba(255,255,255,.08);
+    overflow:hidden; white-space:nowrap;
+  }
+  #calcGrid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; flex:1; }
+  .cbtn {
+    border:1px solid rgba(255,255,255,.08); border-radius:12px;
+    background:rgba(255,255,255,.05); color:#e9ecf3;
+    font-size:17px; font-weight:500; cursor:pointer;
+    transition: background .12s, transform .08s;
+  }
+  .cbtn:hover { background:rgba(255,255,255,.12); }
+  .cbtn:active { transform:scale(.95); }
+  .cbtn.op { color:#c9b8ff; background:rgba(140,110,255,.12); }
+  .cbtn.eq { color:#0b0d12; background:linear-gradient(145deg,#8ef0b8,#4ecf8a); font-weight:700; }
+  .cbtn.clr { color:#ff9d97; background:rgba(255,90,80,.12); }
+
+  /* ---------- Notizen ---------- */
+  #notesWrap { display:flex; height:100%; }
+  #notesList {
+    width:150px; border-right:1px solid rgba(255,255,255,.07);
+    overflow-y:auto; flex-shrink:0; padding:8px;
+  }
+  .note-item {
+    padding:9px 10px; border-radius:9px; font-size:12.5px; cursor:pointer;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    color:#b9c0d0; margin-bottom:4px;
+  }
+  .note-item:hover { background:rgba(255,255,255,.06); }
+  .note-item.active { background:rgba(255,212,126,.14); color:#ffd47e; }
+  #notesMain { flex:1; display:flex; flex-direction:column; padding:12px; gap:10px; }
+  #notesActions { display:flex; gap:8px; }
+  .nbtn {
+    border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.06);
+    color:#e9ecf3; border-radius:9px; padding:6px 14px; font-size:12px; cursor:pointer;
+  }
+  .nbtn:hover { background:rgba(255,255,255,.13); }
+  #noteEditor {
+    flex:1; resize:none; outline:none; border-radius:10px;
+    background:rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.07);
+    color:#e9ecf3; padding:12px; font:13px/1.6 inherit; user-select:text;
+  }
+  #noteStatus { font-size:11px; color:#6ef0a0; opacity:0; transition:opacity .3s; }
+  #noteStatus.show { opacity:1; }
+
+  /* ---------- Snake ---------- */
+  #snakeWrap { display:flex; flex-direction:column; align-items:center; gap:10px; padding:14px; height:100%; }
+  #snakeHud { display:flex; gap:16px; align-items:center; font-size:13px; }
+  #snakeScore { font-family:"SF Mono",Consolas,monospace; color:#6ef0a0; font-weight:700; }
+  #snakeCanvas {
+    border-radius:12px; border:1px solid rgba(110,240,160,.25);
+    background:rgba(0,0,0,.4);
+    box-shadow:0 0 30px rgba(60,220,130,.12), inset 0 0 40px rgba(0,0,0,.5);
+  }
+  #snakeBtn {
+    border:1px solid rgba(110,240,160,.4); background:rgba(60,220,130,.14);
+    color:#8ef0b8; border-radius:10px; padding:7px 22px; font-size:13px;
+    font-weight:600; cursor:pointer;
+  }
+  #snakeBtn:hover { background:rgba(60,220,130,.25); }
+  #snakeMsg { font-size:12px; color:#8b93a7; }
+
+  /* ---------- Einstellungen ---------- */
+  #settingsWrap { padding:18px; display:flex; flex-direction:column; gap:14px; }
+  #settingsWrap h3 { font-size:14px; font-weight:600; letter-spacing:.3px; }
+  #settingsWrap p { font-size:12px; color:#8b93a7; }
+  .bg-row { display:flex; gap:12px; }
+  .bg-swatch {
+    width:110px; height:70px; border-radius:12px; cursor:pointer;
+    border:2px solid rgba(255,255,255,.1); transition:transform .12s, border-color .12s;
+    position:relative; overflow:hidden;
+  }
+  .bg-swatch:hover { transform:translateY(-2px); }
+  .bg-swatch.active { border-color:#7dd3a8; box-shadow:0 0 14px rgba(125,211,168,.35); }
+  .bg-swatch span {
+    position:absolute; bottom:0; left:0; right:0; font-size:10px; text-align:center;
+    padding:4px; background:rgba(0,0,0,.55); letter-spacing:.3px;
+  }
+  .sw-rot { background:radial-gradient(circle at 30% 30%, rgba(196,32,68,.8), transparent 70%), #14060a; }
+  .sw-blau { background:radial-gradient(circle at 30% 30%, rgba(20,90,200,.8), transparent 70%), #050a14; }
+  .sw-smaragd { background:radial-gradient(circle at 30% 30%, rgba(16,170,110,.8), transparent 70%), #06120c; }
+
+  ::-webkit-scrollbar { width:8px; height:8px; }
+  ::-webkit-scrollbar-thumb { background:rgba(255,255,255,.12); border-radius:4px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+</style>
+</head>
+<body class="bg-rot">
+
+  <!-- Menüleiste -->
+  <div id="menubar">
+    <div class="logo">◈ Local<span>OS</span></div>
+    <div id="activeTitle">LocalOS</div>
+    <div class="spacer"></div>
+    <div id="badge">● 100 % lokal</div>
+    <div id="clock" class="mono">--:--:--</div>
+  </div>
+
+  <!-- Fenster: Terminal -->
+  <div class="window glass" id="win-terminal" style="left:60px; top:70px; width:520px; height:380px;">
+    <div class="titlebar">
+      <div class="traffic">
+        <button class="tl tl-close" title="Schließen"></button>
+        <button class="tl tl-min" title="Minimieren"></button>
+        <button class="tl tl-max" title="Maximieren"></button>
+      </div>
+      <div class="wtitle">Terminal</div>
+    </div>
+    <div class="winbody" id="termBody">
+      <div id="termOut"></div>
+      <div class="term-inputline">
+        <span class="prompt">❯</span>
+        <input id="termInput" autocomplete="off" spellcheck="false" placeholder="Befehl eingeben … (help)">
+      </div>
+    </div>
+  </div>
+
+  <!-- Fenster: Rechner -->
+  <div class="window glass" id="win-calculator" style="left:620px; top:120px; width:300px; height:430px;">
+    <div class="titlebar">
+      <div class="traffic">
+        <button class="tl tl-close" title="Schließen"></button>
+        <button class="tl tl-min" title="Minimieren"></button>
+        <button class="tl tl-max" title="Maximieren"></button>
+      </div>
+      <div class="wtitle">Rechner</div>
+    </div>
+    <div class="winbody">
+      <div id="calcWrap">
+        <div id="calcHistory"></div>
+        <div id="calcDisplay">0</div>
+        <div id="calcGrid">
+          <button class="cbtn clr" data-k="C">C</button>
+          <button class="cbtn op" data-k="/">÷</button>
+          <button class="cbtn op" data-k="*">×</button>
+          <button class="cbtn op" data-k="-">−</button>
+          <button class="cbtn" data-k="7">7</button>
+          <button class="cbtn" data-k="8">8</button>
+          <button class="cbtn" data-k="9">9</button>
+          <button class="cbtn op" data-k="+">+</button>
+          <button class="cbtn" data-k="4">4</button>
+          <button class="cbtn" data-k="5">5</button>
+          <button class="cbtn" data-k="6">6</button>
+          <button class="cbtn" data-k=".">,</button>
+          <button class="cbtn" data-k="1">1</button>
+          <button class="cbtn" data-k="2">2</button>
+          <button class="cbtn" data-k="3">3</button>
+          <button class="cbtn eq" data-k="=" style="grid-row:span 2;">=</button>
+          <button class="cbtn" data-k="0" style="grid-column:span 2;">0</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fenster: Notizen -->
+  <div class="window glass hidden" id="win-notes" style="left:180px; top:110px; width:520px; height:380px;">
+    <div class="titlebar">
+      <div class="traffic">
+        <button class="tl tl-close" title="Schließen"></button>
+        <button class="tl tl-min" title="Minimieren"></button>
+        <button class="tl tl-max" title="Maximieren"></button>
+      </div>
+      <div class="wtitle">Notizen</div>
+    </div>
+    <div class="winbody">
+      <div id="notesWrap">
+        <div id="notesList"></div>
+        <div id="notesMain">
+          <div id="notesActions">
+            <button class="nbtn" id="noteNew">＋ Neue Notiz</button>
+            <span id="noteStatus">✓ gespeichert</span>
+          </div>
+          <textarea id="noteEditor" placeholder="Notiz schreiben …"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fenster: Snake -->
+  <div class="window glass hidden" id="win-snake" style="left:300px; top:100px; width:360px; height:440px;">
+    <div class="titlebar">
+      <div class="traffic">
+        <button class="tl tl-close" title="Schließen"></button>
+        <button class="tl tl-min" title="Minimieren"></button>
+        <button class="tl tl-max" title="Maximieren"></button>
+      </div>
+      <div class="wtitle">Snake</div>
+    </div>
+    <div class="winbody">
+      <div id="snakeWrap">
+        <div id="snakeHud">
+          <span>Punkte: <span id="snakeScore">0</span></span>
+          <span id="snakeMsg">Pfeiltasten / WASD</span>
+        </div>
+        <canvas id="snakeCanvas" width="300" height="300"></canvas>
+        <button id="snakeBtn">▶ Start</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fenster: Einstellungen -->
+  <div class="window glass hidden" id="win-settings" style="left:420px; top:160px; width:440px; height:260px;">
+    <div class="titlebar">
+      <div class="traffic">
+        <button class="tl tl-close" title="Schließen"></button>
+        <button class="tl tl-min" title="Minimieren"></button>
+        <button class="tl tl-max" title="Maximieren"></button>
+      </div>
+      <div class="wtitle">Einstellungen</div>
+    </div>
+    <div class="winbody">
+      <div id="settingsWrap">
+        <h3>Desktop-Hintergrund</h3>
+        <p>Wähle eine Atmosphäre für deinen Desktop. Alles bleibt zu 100 % lokal.</p>
+        <div class="bg-row">
+          <div class="bg-swatch sw-rot active" data-bg="bg-rot"><span>Aurora Rot</span></div>
+          <div class="bg-swatch sw-blau" data-bg="bg-blau"><span>Tiefsee Blau</span></div>
+          <div class="bg-swatch sw-smaragd" data-bg="bg-smaragd"><span>Smaragd</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dock -->
+  <div id="dock" class="glass">
+    <div class="dock-item" data-app="terminal"><div class="dock-icon di-term mono">❯_</div><small>Terminal</small></div>
+    <div class="dock-item" data-app="calculator"><div class="dock-icon di-calc">±</div><small>Rechner</small></div>
+    <div class="dock-item" data-app="notes"><div class="dock-icon di-notes">✎</div><small>Notizen</small></div>
+    <div class="dock-item" data-app="snake"><div class="dock-icon di-snake">◉</div><small>Snake</small></div>
+    <div class="dock-item" data-app="settings"><div class="dock-icon di-set">⚙</div><small>Einstellungen</small></div>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ================= Fenster-Manager ================= */
+  var zTop = 100;
+  var activeApp = null;
+  var appNames = {
+    terminal: "Terminal", calculator: "Rechner",
+    notes: "Notizen", snake: "Snake", settings: "Einstellungen"
+  };
+
+  function winEl(app) { return document.getElementById("win-" + app); }
+
+  function focusWindow(app) {
+    var w = winEl(app);
+    if (!w) return;
+    zTop++;
+    w.style.zIndex = zTop;
+    activeApp = app;
+    document.getElementById("activeTitle").textContent = appNames[app] || "LocalOS";
+    if (app === "terminal") {
+      var ti = document.getElementById("termInput");
+      if (ti) setTimeout(function () { ti.focus(); }, 0);
+    }
+  }
+
+  function minimizeWindow(app) {
+    var w = winEl(app);
+    if (w) w.classList.add("hidden");
+    if (activeApp === app) {
+      activeApp = null;
+      document.getElementById("activeTitle").textContent = "LocalOS";
+    }
+  }
+
+  function closeWindow(app) { minimizeWindow(app); }
+
+  function toggleMaximize(app) {
+    var w = winEl(app);
+    if (!w) return;
+    if (w.classList.contains("maximized")) {
+      w.classList.remove("maximized");
+      if (w._prevRect) {
+        w.style.left = w._prevRect.left;
+        w.style.top = w._prevRect.top;
+        w.style.width = w._prevRect.width;
+        w.style.height = w._prevRect.height;
+      }
+    } else {
+      w._prevRect = { left: w.style.left, top: w.style.top, width: w.style.width, height: w.style.height };
+      w.classList.add("maximized");
+    }
+  }
+
+  function openApp(app) {
+    var w = winEl(app);
+    if (!w) return;
+    w.classList.remove("hidden");
+    focusWindow(app);
+  }
+
+  // Titelzeilen: Drag + Klick-Fokus
+  document.querySelectorAll(".window").forEach(function (w) {
+    var app = w.id.replace("win-", "");
+    w.addEventListener("mousedown", function () { focusWindow(app); });
+
+    var tb = w.querySelector(".titlebar");
+    tb.addEventListener("mousedown", function (e) {
+      if (e.target.closest(".tl")) return;
+      if (w.classList.contains("maximized")) return;
+      var rect = w.getBoundingClientRect();
+      var dx = e.clientX - rect.left, dy = e.clientY - rect.top;
+      function mv(e) {
+        var nx = e.clientX - dx, ny = e.clientY - dy;
+        ny = Math.max(40, ny);
+        w.style.left = nx + "px";
+        w.style.top = ny + "px";
+      }
+      function up() {
+        document.removeEventListener("mousemove", mv);
+        document.removeEventListener("mouseup", up);
+      }
+      document.addEventListener("mousemove", mv);
+      document.addEventListener("mouseup", up);
+    });
+
+    w.querySelector(".tl-close").addEventListener("click", function (e) {
+      e.stopPropagation(); closeWindow(app);
+    });
+    w.querySelector(".tl-min").addEventListener("click", function (e) {
+      e.stopPropagation(); minimizeWindow(app);
+    });
+    w.querySelector(".tl-max").addEventListener("click", function (e) {
+      e.stopPropagation(); toggleMaximize(app);
+    });
+  });
+
+  // Dock
+  document.querySelectorAll(".dock-item").forEach(function (d) {
+    d.addEventListener("click", function () { openApp(d.dataset.app); });
+  });
+
+  /* ================= Uhr ================= */
+  function tickClock() {
+    var d = new Date();
+    var p = function (n) { return String(n).padStart(2, "0"); };
+    document.getElementById("clock").textContent = p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  /* ================= Terminal ================= */
+  var termOut = document.getElementById("termOut");
+  var termInput = document.getElementById("termInput");
+  var termBody = document.getElementById("termBody");
+  var matrixActive = false;
+
+  function termLine(html, cls) {
+    var div = document.createElement("div");
+    if (cls) div.className = cls;
+    div.innerHTML = html;
+    termOut.appendChild(div);
+    termBody.scrollTop = termBody.scrollHeight;
+  }
+
+  var NEOFETCH = [
+    "  ╔══════════════════╗   gast@localos",
+    "  ║  ◈  LOCAL OS  ◈  ║   ─────────────",
+    "  ║   ▄▄▄▄▄▄▄▄▄▄▄    ║   OS:      LocalOS 1.0",
+    "  ║  █ ▄▄▄▄▄▄▄▄▄ █   ║   Shell:   localsh",
+    "  ║  █ █       █ █   ║   UI:      Dark Glass",
+    "  ║  █ ▀▀▀▀▀▀▀▀▀ █   ║   Speicher: 100 % lokal",
+    "  ║   ▀▀▀▀▀▀▀▀▀▀▀    ║   Theme:   Aurora",
+    "  ╚══════════════════╝"
+  ].join("\n");
+
+  function runCommand(raw) {
+    var cmd = raw.trim();
+    termLine('<span class="accent">❯</span> ' + escapeHtml(cmd));
+    if (!cmd) return;
+    var parts = cmd.split(/\s+/);
+    var name = parts[0].toLowerCase();
+
+    switch (name) {
+      case "help":
+        termLine("Verfügbare Befehle:");
+        termLine("  <span class='accent'>help</span>      diese Hilfe");
+        termLine("  <span class='accent'>ls</span>        Apps auflisten");
+        termLine("  <span class='accent'>whoami</span>    aktueller Benutzer");
+        termLine("  <span class='accent'>date</span>      Datum & Uhrzeit");
+        termLine("  <span class='accent'>neofetch</span>  Systeminfo");
+        termLine("  <span class='accent'>calc</span> &lt;Ausdruck&gt;  z. B. calc 2+2*3");
+        termLine("  <span class='accent'>matrix</span>    Matrix-Regen (Klick/Taste beendet)");
+        termLine("  <span class='accent'>clear</span>     Terminal leeren");
+        break;
+      case "ls":
+        termLine("Terminal/  Rechner/  Notizen/  Snake/  Einstellungen/");
+        break;
+      case "whoami":
+        termLine("gast@localos");
+        break;
+      case "date":
+        termLine(new Date().toLocaleString("de-DE", { dateStyle: "full", timeStyle: "medium" }));
+        break;
+      case "neofetch":
+        var pre = document.createElement("pre");
+        pre.className = "accent";
+        pre.textContent = NEOFETCH;
+        termOut.appendChild(pre);
+        termBody.scrollTop = termBody.scrollHeight;
+        break;
+      case "calc": {
+        var expr = cmd.slice(4).trim();
+        if (!expr) { termLine("Benutzung: calc &lt;Ausdruck&gt; — z. B. calc (7*6)+2", "dim"); break; }
+        if (!/^[\d+\-*/().%\s]+$/.test(expr)) { termLine("Fehler: nur Ziffern und + − × ÷ ( ) % erlaubt.", "dim"); break; }
+        try {
+          var val = Function('"use strict"; return (' + expr + ")")();
+          termLine("= " + val, "accent");
+        } catch (err) {
+          termLine("Fehler: ungültiger Ausdruck.", "dim");
+        }
+        break;
+      }
+      case "matrix":
+        startMatrix();
+        break;
+      case "clear":
+        termOut.innerHTML = "";
+        break;
+      default:
+        termLine("Befehl nicht gefunden: " + escapeHtml(name) + " — tippe <span class='accent'>help</span>", "dim");
+    }
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  termInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      var v = termInput.value;
+      termInput.value = "";
+      runCommand(v);
+    }
+  });
+
+  function startMatrix() {
+    if (matrixActive) return;
+    matrixActive = true;
+    var pre = document.createElement("pre");
+    pre.className = "matrix";
+    termOut.appendChild(pre);
+    var cols = 46, lines = [];
+    var iv = setInterval(function () {
+      var row = "";
+      for (var i = 0; i < cols; i++) {
+        row += String.fromCharCode(0x30a0 + Math.floor(Math.random() * 96));
+      }
+      lines.push(row);
+      if (lines.length > 18) lines.shift();
+      pre.textContent = lines.join("\n");
+      termBody.scrollTop = termBody.scrollHeight;
+    }, 55);
+    function stop() {
+      clearInterval(iv);
+      pre.remove();
+      matrixActive = false;
+      document.removeEventListener("keydown", stop, true);
+      termBody.removeEventListener("click", stop);
+    }
+    termBody.addEventListener("click", stop);
+    document.addEventListener("keydown", stop, true);
+  }
+
+  // Willkommensausgabe
+  termLine("<span class='accent'>LocalOS Terminal</span> — Version 1.0", "dim");
+  termLine("Alles läuft zu 100 % lokal in deinem Browser.", "dim");
+  termLine("Tippe <span class='accent'>help</span> für eine Liste aller Befehle.", "dim");
+  termLine("&nbsp;");
+
+  /* ================= Rechner ================= */
+  var calcDisplay = document.getElementById("calcDisplay");
+  var calcHistory = document.getElementById("calcHistory");
+  var calc = { cur: "0", prev: null, op: null, fresh: true, hist: [] };
+
+  function calcRender() {
+    calcDisplay.textContent = calc.cur.replace(".", ",");
+    calcHistory.innerHTML = calc.hist.slice(-3).join("<br>");
+  }
+
+  function calcApply() {
+    var a = parseFloat(calc.prev), b = parseFloat(calc.cur), r;
+    switch (calc.op) {
+      case "+": r = a + b; break;
+      case "-": r = a - b; break;
+      case "*": r = a * b; break;
+      case "/": r = b === 0 ? NaN : a / b; break;
+      default: return;
+    }
+    calc.hist.push(a + " " + calc.op + " " + b + " =");
+    calc.cur = isNaN(r) ? "Fehler" : String(Math.round(r * 1e10) / 1e10);
+    calc.prev = null; calc.op = null; calc.fresh = true;
+  }
+
+  function calcKey(k) {
+    if (calc.cur === "Fehler" && k !== "C") calc.cur = "0", calc.fresh = true;
+    if (/^[0-9]$/.test(k)) {
+      calc.cur = calc.fresh ? k : (calc.cur === "0" ? k : calc.cur + k);
+      calc.fresh = false;
+    } else if (k === ".") {
+      if (calc.fresh) { calc.cur = "0."; calc.fresh = false; }
+      else if (calc.cur.indexOf(".") === -1) calc.cur += ".";
+    } else if (k === "C") {
+      calc.cur = "0"; calc.prev = null; calc.op = null; calc.fresh = true; calc.hist = [];
+    } else if (["+", "-", "*", "/"].indexOf(k) !== -1) {
+      if (calc.op !== null && !calc.fresh) calcApply();
+      calc.prev = calc.cur; calc.op = k; calc.fresh = true;
+    } else if (k === "=") {
+      if (calc.op !== null) calcApply();
+    }
+    calcRender();
+  }
+
+  document.querySelectorAll(".cbtn").forEach(function (b) {
+    b.addEventListener("click", function () {
+      calcKey(b.dataset.k);
+      focusWindow("calculator");
+    });
+  });
+
+  /* ================= Notizen ================= */
+  var LS_KEY = "localos-notes";
+  var notes, activeNote = 0;
+  try {
+    notes = JSON.parse(localStorage.getItem(LS_KEY));
+  } catch (e) { notes = null; }
+  if (!Array.isArray(notes) || notes.length === 0) {
+    notes = [
+      { title: "Willkommen bei LocalOS", text: "Dies ist LocalOS — ein Desktop-Erlebnis, das komplett in deinem Browser läuft.\n\nKeine Cloud, kein Tracking: 100 % lokal.\n\nTipp: Öffne das Terminal und tippe „help“." },
+      { title: "Tastenkürzel & Tricks", text: "• Fenster an der Titelleiste ziehen\n• Ampel-Buttons: schließen / minimieren / maximieren\n• Im Rechner funktioniert die Tastatur direkt\n• Snake: Pfeiltasten oder WASD" }
+    ];
+  }
+
+  var notesList = document.getElementById("notesList");
+  var noteEditor = document.getElementById("noteEditor");
+  var noteStatus = document.getElementById("noteStatus");
+
+  function saveNotes() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(notes)); } catch (e) {}
+    noteStatus.classList.add("show");
+    clearTimeout(saveNotes._t);
+    saveNotes._t = setTimeout(function () { noteStatus.classList.remove("show"); }, 1200);
+  }
+
+  function renderNotes() {
+    notesList.innerHTML = "";
+    notes.forEach(function (n, i) {
+      var div = document.createElement("div");
+      div.className = "note-item" + (i === activeNote ? " active" : "");
+      div.textContent = n.title || "(ohne Titel)";
+      div.addEventListener("click", function () {
+        activeNote = i;
+        renderNotes();
+      });
+      notesList.appendChild(div);
+    });
+    noteEditor.value = notes[activeNote] ? notes[activeNote].text : "";
+  }
+
+  noteEditor.addEventListener("input", function () {
+    if (!notes[activeNote]) return;
+    notes[activeNote].text = noteEditor.value;
+    var firstLine = noteEditor.value.split("\n")[0].slice(0, 40) || "(ohne Titel)";
+    notes[activeNote].title = firstLine;
+    saveNotes();
+    var items = notesList.querySelectorAll(".note-item");
+    if (items[activeNote]) items[activeNote].textContent = firstLine;
+  });
+
+  document.getElementById("noteNew").addEventListener("click", function () {
+    notes.push({ title: "Neue Notiz", text: "" });
+    activeNote = notes.length - 1;
+    renderNotes();
+    saveNotes();
+    noteEditor.focus();
+  });
+
+  renderNotes();
+
+  /* ================= Snake ================= */
+  var canvas = document.getElementById("snakeCanvas");
+  var ctx = canvas.getContext("2d");
+  var CELL = 20, GRID = 15;
+  var snake = { body: [], dir: { x: 1, y: 0 }, next: { x: 1, y: 0 }, food: null, score: 0, running: false, timer: null };
+
+  function snakeReset() {
+    snake.body = [{ x: 7, y: 7 }, { x: 6, y: 7 }, { x: 5, y: 7 }];
+    snake.dir = { x: 1, y: 0 };
+    snake.next = { x: 1, y: 0 };
+    snake.score = 0;
+    snakePlaceFood();
+    document.getElementById("snakeScore").textContent = "0";
+  }
+
+  function snakePlaceFood() {
+    var f;
+    do {
+      f = { x: Math.floor(Math.random() * GRID), y: Math.floor(Math.random() * GRID) };
+    } while (snake.body.some(function (s) { return s.x === f.x && s.y === f.y; }));
+    snake.food = f;
+  }
+
+  function snakeDraw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // Food
+    ctx.fillStyle = "#ff5f7a";
+    ctx.shadowColor = "#ff5f7a"; ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(snake.food.x * CELL + CELL / 2, snake.food.y * CELL + CELL / 2, CELL / 2 - 3, 0, Math.PI * 2);
+    ctx.fill();
+    // Snake
+    snake.body.forEach(function (s, i) {
+      var t = i / snake.body.length;
+      ctx.fillStyle = i === 0 ? "#aef7c9" : "rgba(" + Math.round(80 + 40 * (1 - t)) + "," + Math.round(220 - 60 * t) + "," + Math.round(140 - 30 * t) + ",1)";
+      ctx.shadowColor = "#3ddc84"; ctx.shadowBlur = i === 0 ? 14 : 6;
+      ctx.fillRect(s.x * CELL + 1.5, s.y * CELL + 1.5, CELL - 3, CELL - 3);
+    });
+    ctx.shadowBlur = 0;
+  }
+
+  function snakeStep() {
+    snake.dir = snake.next;
+    var head = { x: snake.body[0].x + snake.dir.x, y: snake.body[0].y + snake.dir.y };
+    // Kollision Wand oder Selbst
+    if (head.x < 0 || head.y < 0 || head.x >= GRID || head.y >= GRID ||
+        snake.body.some(function (s) { return s.x === head.x && s.y === head.y; })) {
+      snakeGameOver();
+      return;
+    }
+    snake.body.unshift(head);
+    if (head.x === snake.food.x && head.y === snake.food.y) {
+      snake.score += 10;
+      document.getElementById("snakeScore").textContent = snake.score;
+      snakePlaceFood();
+    } else {
+      snake.body.pop();
+    }
+    snakeDraw();
+  }
+
+  function snakeGameOver() {
+    snakeStop();
+    document.getElementById("snakeMsg").textContent = "Game Over — " + snake.score + " Punkte. Neu starten?";
+    document.getElementById("snakeBtn").textContent = "↻ Neustart";
+  }
+
+  function snakeStart() {
+    snakeReset();
+    snake.running = true;
+    document.getElementById("snakeMsg").textContent = "Pfeiltasten / WASD";
+    document.getElementById("snakeBtn").textContent = "⏸ Pause";
+    snakeDraw();
+    snake.timer = setInterval(snakeStep, 110);
+  }
+
+  function snakeStop() {
+    snake.running = false;
+    if (snake.timer) { clearInterval(snake.timer); snake.timer = null; }
+  }
+
+  document.getElementById("snakeBtn").addEventListener("click", function () {
+    if (snake.running) {
+      snakeStop();
+      this.textContent = "▶ Weiter";
+      document.getElementById("snakeMsg").textContent = "Pausiert";
+    } else {
+      snakeStart();
+    }
+  });
+
+  snakeReset();
+  snakeDraw();
+
+  /* ================= Tastatur-Routing ================= */
+  document.addEventListener("keydown", function (e) {
+    // Snake-Steuerung
+    if (activeApp === "snake" && !e.target.matches("input, textarea")) {
+      var map = {
+        ArrowUp: { x: 0, y: -1 }, ArrowDown: { x: 0, y: 1 },
+        ArrowLeft: { x: -1, y: 0 }, ArrowRight: { x: 1, y: 0 },
+        w: { x: 0, y: -1 }, s: { x: 0, y: 1 }, a: { x: -1, y: 0 }, d: { x: 1, y: 0 },
+        W: { x: 0, y: -1 }, S: { x: 0, y: 1 }, A: { x: -1, y: 0 }, D: { x: 1, y: 0 }
+      };
+      var nd = map[e.key];
+      if (nd) {
+        e.preventDefault();
+        if (snake.running && (nd.x !== -snake.dir.x || nd.y !== -snake.dir.y)) {
+          snake.next = nd;
+        }
+        return;
+      }
+    }
+    // Rechner-Tastatur
+    if (activeApp === "calculator" && !e.target.matches("input, textarea")) {
+      if (/^[0-9]$/.test(e.key)) { calcKey(e.key); e.preventDefault(); return; }
+      if (e.key === "." || e.key === ",") { calcKey("."); e.preventDefault(); return; }
+      if (["+", "-", "*", "/"].indexOf(e.key) !== -1) { calcKey(e.key); e.preventDefault(); return; }
+      if (e.key === "Enter" || e.key === "=") { calcKey("="); e.preventDefault(); return; }
+      if (e.key === "Escape") { calcKey("C"); e.preventDefault(); return; }
+      if (e.key === "Backspace") {
+        calc.cur = calc.cur.length > 1 ? calc.cur.slice(0, -1) : "0";
+        calcRender(); e.preventDefault(); return;
+      }
+    }
+  });
+
+  /* ================= Einstellungen ================= */
+  var BG_KEY = "localos-bg";
+  var savedBg = null;
+  try { savedBg = localStorage.getItem(BG_KEY); } catch (e) {}
+  if (savedBg) setBg(savedBg, true);
+
+  function setBg(cls, silent) {
+    document.body.classList.remove("bg-rot", "bg-blau", "bg-smaragd");
+    document.body.classList.add(cls);
+    document.querySelectorAll(".bg-swatch").forEach(function (s) {
+      s.classList.toggle("active", s.dataset.bg === cls);
+    });
+    if (!silent) {
+      try { localStorage.setItem(BG_KEY, cls); } catch (e) {}
+    }
+  }
+
+  document.querySelectorAll(".bg-swatch").forEach(function (s) {
+    s.addEventListener("click", function () { setBg(s.dataset.bg); });
+  });
+
+  /* ================= Startzustand ================= */
+  focusWindow("terminal");
+  var w = winEl("calculator");
+  w.classList.remove("hidden");
+  zTop++; w.style.zIndex = zTop;
+  activeApp = "terminal";
+  document.getElementById("activeTitle").textContent = "Terminal";
+})();
+</script>
+</body>
+</html>

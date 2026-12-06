@@ -1,0 +1,41 @@
+{
+  "label": "mac-qwen38",
+  "machine": "mac-studio",
+  "model": "qwen3.8:27b",
+  "ollama_version": "0.40.21",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "started_at": "2026-12-06T12:12:01+0100",
+  "tasks": {
+    "browser-os": {
+      "wall_s": 313.59,
+      "load_s": 5.84,
+      "prompt_tokens": 589,
+      "prompt_tok_s": 256.4,
+      "eval_tokens": 16384,
+      "eval_tok_s": 53.6,
+      "done_reason": "length",
+      "html_bytes": 0,
+      "thinking_chars": 52684,
+      "file": "os.html"
+    },
+    "mini-game": {
+      "wall_s": 368.38,
+      "load_s": 0.05,
+      "prompt_tokens": 452,
+      "prompt_tok_s": 235.8,
+      "eval_tokens": 16384,
+      "eval_tok_s": 44.7,
+      "done_reason": "length",
+      "html_bytes": 0,
+      "thinking_chars": 53462,
+      "file": "game.html"
+    }
+  },
+  "ps_loaded": [
+    {
+      "name": "qwen3.8:27b",
+      "size_gb": 19.88,
+      "vram_gb": 19.88
+    }
+  ]
+}

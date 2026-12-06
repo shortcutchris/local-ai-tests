@@ -1,0 +1,13 @@
+Erzeuge eine einzelne, vollständige HTML-Datei für ein sofort spielbares, visuell beeindruckendes Neon-Arcade-Physikspiel namens „Neon-Breakout“ auf HTML5-Canvas im modernen Dark-Obsidian-Stil:
+
+1. Optik & Spielgefühl (60 fps):
+   - Gestochen scharfes dunkles Spielfeld mit feinem Raster, leuchtenden Neon-Steinen (mehrere Farbreihen, davon eine gepanzerte Reihe mit 2 Treffern), Ball mit flüssiger Leuchtspur (Trail) und farbigen Partikel-Explosionen bei jedem Treffer.
+   - Power-ups, die gelegentlich aus zerstörten Steinen fallen: „Multiball“ (zusätzliche Bälle) und „Breit“ (breiteres Paddle).
+   - Kompaktes modernes HUD über dem Spielfeld: Punkte, Level, Leben, Highscore (localStorage) sowie Buttons für „Start / Neustart“, „Demo-Bot“ (KI-Autoplay-Schalter, der das Paddle automatisch dem Ball folgen lässt, damit man die Physik sofort live beobachten kann) und „Ton an/aus“.
+
+2. Steuerung & Audio:
+   - Flüssige Steuerung per Mausbewegung über dem Spielfeld UND per Pfeiltasten / A & D.
+   - Dezente, angenehme Retro-Synthesizer-Klänge über die WebAudio-API (ohne externe Audiodateien) bei Paddle-, Wand- und Stein-Treffern (standardmäßig erst nach Klick aktiv, abschaltbar).
+   - Saubere Spielzustände: Start-Overlay (oder sofort losspielbar), laufendes Spiel, Demo-Bot-Modus, Level-geschafft und Game-Over mit Neustart.
+
+Alles in einer einzigen HTML-Datei, ohne Build-Schritt, ohne externe Bibliotheken oder Assets, deutsche Beschriftungen, fehlerfreies JavaScript und saubere Physik ohne steckenbleibende Bälle. Antworte ausschließlich mit dem vollständigen HTML-Code (beginnend mit <!DOCTYPE html>).

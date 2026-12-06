@@ -1,0 +1,53 @@
+{
+  "mac-qwen4": {
+    "browser-os": {
+      "punkte": 5,
+      "max": 5,
+      "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-06-v2-visual-showdown/mac-qwen4/browser-os/os.html",
+      "js_errors": [],
+      "k1_geruest_und_apps": true,
+      "k2_fehlerfrei": true,
+      "unique_colors": 4378,
+      "k3_visuell_reich": true,
+      "k4_terminal_interaktiv": true,
+      "k5_dock_und_apps": true
+    },
+    "mini-game": {
+      "punkte": 5,
+      "max": 5,
+      "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-06-v2-visual-showdown/mac-qwen4/mini-game/game.html",
+      "js_errors": [],
+      "k1_geruest_canvas": true,
+      "k2_fehlerfrei": true,
+      "unique_colors": 3329,
+      "k3_neon_optik": true,
+      "anim_diff_px": 605,
+      "k4_animation_laeuft": true,
+      "k5_hud_und_controls": true
+    },
+    "gesamt": {
+      "punkte": 10,
+      "max": 10
+    }
+  },
+  "mac-qwen38": {
+    "browser-os": {
+      "punkte": 0,
+      "max": 5,
+      "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-06-v2-visual-showdown/mac-qwen38/browser-os/os.html",
+      "js_errors": [],
+      "fehlt": true
+    },
+    "mini-game": {
+      "punkte": 0,
+      "max": 5,
+      "datei": "/Volumes/data/repos/ch/local-ai-tests/ergebnisse/2026-12-06-v2-visual-showdown/mac-qwen38/mini-game/game.html",
+      "js_errors": [],
+      "fehlt": true
+    },
+    "gesamt": {
+      "punkte": 0,
+      "max": 10
+    }
+  }
+}
