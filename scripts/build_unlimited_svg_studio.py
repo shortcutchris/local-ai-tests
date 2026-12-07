@@ -312,11 +312,44 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
 .crop-ack input{width:14px;height:14px;margin-top:1px;accent-color:var(--green);cursor:pointer;flex:none}
 .repair-bar{display:none;align-items:center;justify-content:space-between;gap:12px;padding:7px 16px;background:rgba(255,170,58,.12);border-bottom:1px solid rgba(255,170,58,.42);color:#FDE68A;font-size:12px;line-height:1.4}
 .repair-bar.active{display:flex}
+.live-draw-bar{display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 16px;background:linear-gradient(90deg,rgba(16,185,129,.16),rgba(8,14,26,.96));border-bottom:1px solid rgba(16,185,129,.5);color:#A7F3D0;font-family:var(--mono);font-size:11.5px;font-variant-numeric:tabular-nums}
+.live-draw-bar.active{display:flex}
+.live-draw-bar.error{background:rgba(230,57,70,.16);border-bottom-color:rgba(230,57,70,.55);color:#FCA5A5}
+.live-draw-bar.error .gpu-spin{animation:none;border-color:#E63946;background:#E63946}
+.ld-left{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
+.ld-phase{font-weight:700;color:#6EE7B7;white-space:nowrap}
+.live-draw-bar.error .ld-phase{color:#FCA5A5}
+.ld-stream{color:#7DD3FC;font-size:11px;background:#040812;border:1px solid #1E293B;border-radius:6px;padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:420px}
+.ld-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ld-kpi{padding:3px 8px;border-radius:6px;background:rgba(255,255,255,.06);border:1px solid var(--border);color:#E2E8F0;white-space:nowrap}
+.ld-kpi.acc{border-color:rgba(16,185,129,.45);color:#6EE7B7}
+.ld-bar-wrap{width:110px;height:7px;background:#172238;border-radius:999px;overflow:hidden}
+.ld-bar-fill{height:100%;width:10%;background:linear-gradient(90deg,#10B981,#FFAA3A);border-radius:999px;transition:width .35s ease}
 '''
 
 SHARED_JS_CORE = r'''
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const SHAPE_SEL = 'path,rect,circle,ellipse,polygon,polyline,line,use,text';
+
+function parseSvgSafe(svgStr) {
+  const doc = new DOMParser().parseFromString(svgStr || '', 'image/svg+xml');
+  const root = doc.documentElement;
+  if (root && root.nodeName.toLowerCase() === 'svg' && !doc.querySelector('parsererror')) {
+    if (!root.getAttribute('xmlns')) root.setAttribute('xmlns', SVG_NS);
+    return root;
+  }
+  const hdoc = new DOMParser().parseFromString(svgStr || '', 'text/html');
+  const found = hdoc.querySelector('svg');
+  if (found) {
+    const imp = document.importNode(found, true);
+    if (!imp.getAttribute('xmlns')) imp.setAttribute('xmlns', SVG_NS);
+    return imp;
+  }
+  const empty = document.createElementNS(SVG_NS, 'svg');
+  empty.setAttribute('xmlns', SVG_NS);
+  empty.setAttribute('viewBox', '0 0 1000 700');
+  return empty;
+}
 
 let mode = 'split';
 let activeTab = 'inspector';
@@ -2493,7 +2526,7 @@ function getCroppedOutputCanvas() {
   return out;
 }
 
-function wireCropModal(onApplyCustomSvg) {
+function wireCropModal(onApplyCustomSvg, liveHooks) {
   const ov = document.getElementById('cropOverlay');
   if (!ov) return;
   const inp = document.getElementById('cropFileInput');
@@ -2749,8 +2782,21 @@ function wireCropModal(onApplyCustomSvg) {
         gexBtn.disabled = true;
         if (traceBtn) traceBtn.disabled = true;
         if (progBox) { progBox.classList.remove('error'); progBox.classList.add('active'); }
-        let lastToks = 0, lastTps = 0, lastElap = 0;
-        const setProg = (phase, pct, toks, tps, elap, preview) => {
+        let lastToks = 0, lastTps = 0, lastElap = 0, lastPartialLen = 0, startedLiveCanvas = false;
+        const ldBar = document.getElementById('liveDrawBar');
+        const setLiveBar = (phase, pct, toks, tps, elap, lsh, ltx, preview, isErr) => {
+          if (!ldBar) return;
+          ldBar.classList.add('active');
+          ldBar.classList.toggle('error', !!isErr);
+          const ph = document.getElementById('ldPhase'); if (ph) ph.textContent = phase;
+          const bf = document.getElementById('ldBarFill'); if (bf) bf.style.width = clamp(pct, 6, 100) + '%';
+          const kt = document.getElementById('ldTok'); if (kt) kt.textContent = `Tok: ${toks}`;
+          const ks = document.getElementById('ldTps'); if (ks) ks.textContent = `${Number(tps||0).toFixed(1).replace('.',',')} t/s`;
+          const ke = document.getElementById('ldTime'); if (ke) ke.textContent = `${Number(elap||0).toFixed(1).replace('.',',')} s`;
+          const ksh = document.getElementById('ldShapes'); if (ksh) ksh.textContent = `${lsh||0} Shapes · ${ltx||0} <text>`;
+          const st = document.getElementById('ldStream'); if (st && preview) st.textContent = preview;
+        };
+        const setProg = (phase, pct, toks, tps, elap, preview, lsh, ltx) => {
           lastToks = toks; lastTps = tps; lastElap = elap;
           const ph = document.getElementById('gpuProgPhaseTxt'); if (ph) ph.textContent = phase;
           const bf = document.getElementById('gpuBarFill'); if (bf) bf.style.width = clamp(pct, 6, 100) + '%';
@@ -2758,8 +2804,9 @@ function wireCropModal(onApplyCustomSvg) {
           const ks = document.getElementById('gpuKpiTps'); if (ks) ks.textContent = `${Number(tps||0).toFixed(1).replace('.',',')} t/s`;
           const ke = document.getElementById('gpuKpiTime'); if (ke) ke.textContent = `${Number(elap||0).toFixed(1).replace('.',',')} s`;
           const st = document.getElementById('gpuStreamLine'); if (st && preview) st.textContent = preview;
+          if (startedLiveCanvas) setLiveBar(phase, pct, toks, tps, elap, lsh || 0, ltx || 0, preview, false);
         };
-        setProg('Sende Zuschnitt an GEX45 …', 8, 0, 0, 0, 'POST /convert/start …');
+        setProg('Sende Zuschnitt an GEX45 …', 8, 0, 0, 0, 'POST /convert/start …', 0, 0);
         try {
           const outCanvas = getCroppedOutputCanvas();
           const dataUri = outCanvas.toDataURL('image/png');
@@ -2779,17 +2826,34 @@ function wireCropModal(onApplyCustomSvg) {
           if (!sj.ok || !sj.job_id) throw new Error(sj.error || 'Job konnte nicht gestartet werden');
           const jobId = sj.job_id;
           refreshPublicQuota();
+
+          // Switch straight into Live Split-View Drawing mode (just like the demo video!)
+          if (liveHooks && typeof liveHooks.onLiveStart === 'function') {
+            startedLiveCanvas = true;
+            closeCropModal();
+            liveHooks.onLiveStart({
+              filename: cropFileName, origUri: dataUri,
+              width: outCanvas.width, height: outCanvas.height,
+            });
+            setLiveBar('DeepEncoder bereitet Zeichnung auf GEX45 vor …', 10, 0, 0, 0, 0, 0, 'Warte auf erste Vektor-Striche …', false);
+          }
+
           while (true) {
-            await new Promise(res => setTimeout(res, 420));
+            await new Promise(res => setTimeout(res, 460));
             const pr = await fetch(liveApiBase + '/convert/status/' + encodeURIComponent(jobId));
             const st = await pr.json();
             if (!st.ok) throw new Error(st.error || 'Status-Fehler');
             const toks = st.tokens || 0;
-            const estPct = st.status === 'done' ? 100 : Math.min(94, 12 + Math.round((toks / 4500) * 80));
-            setProg(st.phase || 'GPU rechnet …', estPct, toks, st.tok_per_s || 0, st.elapsed_s || 0, st.preview || '<svg …');
+            const estPct = st.status === 'done' ? 100 : Math.min(95, 12 + Math.round((toks / 4500) * 80));
+            setProg(st.phase || 'GPU zeichnet live …', estPct, toks, st.tok_per_s || 0, st.elapsed_s || 0, st.preview || '<svg …', st.live_shapes || 0, st.live_texts || 0);
+            if (startedLiveCanvas && st.partial_svg && st.partial_svg.length !== lastPartialLen && liveHooks && typeof liveHooks.onLiveFrame === 'function') {
+              lastPartialLen = st.partial_svg.length;
+              liveHooks.onLiveFrame(st.partial_svg, st.live_shapes || 0, st.live_texts || 0);
+            }
             if (st.status === 'done') {
               const j = st.result;
               if (!j || !j.ok || !j.svg) throw new Error((j && j.error) || 'Kein SVG erhalten');
+              if (ldBar) { ldBar.classList.remove('active', 'error'); }
               onApplyCustomSvg({
                 filename: cropFileName, origUri: dataUri, svg: j.svg,
                 shapes: j.meta?.shapes || 0, texts: j.meta?.texts_count || 0,
@@ -2808,8 +2872,12 @@ function wireCropModal(onApplyCustomSvg) {
             if (st.status === 'error') throw new Error(st.error || 'GPU-Konvertierung fehlgeschlagen');
           }
         } catch (err) {
-          if (progBox) progBox.classList.add('error');
-          setProg('Fehler: ' + err.message, 100, lastToks, lastTps, lastElap, err.message);
+          if (startedLiveCanvas) {
+            setLiveBar('Fehler: ' + err.message, 100, lastToks, lastTps, lastElap, 0, 0, err.message, true);
+          } else {
+            if (progBox) progBox.classList.add('error');
+            setProg('Fehler: ' + err.message, 100, lastToks, lastTps, lastElap, err.message, 0, 0);
+          }
           showToast('GEX45-Fehler: ' + err.message);
           refreshPublicQuota();
         } finally {
@@ -3173,6 +3241,21 @@ def build_demo_html(cases_js: str, direct: bool = False, public_lab_api: str = "
     <div class="tgroup" id="caseBtns"></div>
     <div class="tgroup">{TOOLBAR_RIGHT_HTML}</div>
   </div>
+  <div class="live-draw-bar" id="liveDrawBar" role="status">
+    <div class="ld-left">
+      <span class="gpu-spin"></span>
+      <span class="ld-phase" id="ldPhase">DeepSeek-OCR zeichnet live …</span>
+      <span class="ld-stream" id="ldStream">Warte auf erste SVG-Striche …</span>
+    </div>
+    <div class="ld-right">
+      <span class="ld-kpi acc" id="ldShapes">0 Shapes · 0 &lt;text&gt;</span>
+      <span class="ld-kpi" id="ldTok">Tok: 0</span>
+      <span class="ld-kpi" id="ldTps">0,0 t/s</span>
+      <span class="ld-kpi" id="ldTime">0,0 s</span>
+      <div class="ld-bar-wrap"><div class="ld-bar-fill" id="ldBarFill"></div></div>
+      <button type="button" class="btn sm" id="btnDismissLiveBar" title="Leiste ausblenden">✕</button>
+    </div>
+  </div>
   <div class="repair-bar" id="repairNotice" role="status">
     <span id="repairNoticeTxt"></span>
     <button type="button" class="btn sm" id="btnDismissRepair">✕ Ausblenden</button>
@@ -3287,9 +3370,7 @@ function loadCase(idx) {{
        ${{(window.__GEX45_DIRECT__ || window.__LAB_PUBLIC_API__) ? sessionPill : '<a class="pill pill-link" href="https://cdblab.de/raum/oeffentlich/unlimited-svg" target="_blank" rel="noopener">cdbLAB Live-Demo ↗</a>'}}`;
   renderCaseButtons();
 
-  const doc = new DOMParser().parseFromString(c.svg, 'image/svg+xml');
-  masterSvg = doc.documentElement;
-  if (!masterSvg.getAttribute('xmlns')) masterSvg.setAttribute('xmlns', SVG_NS);
+  masterSvg = parseSvgSafe(c.svg);
   ensureUiLayer(); indexSvgNodes();
   masterSvg.addEventListener('pointerdown', onSvgPointerDown);
   masterSvg.addEventListener('dblclick', onSvgDblClick);
@@ -3298,6 +3379,9 @@ function loadCase(idx) {{
 
 document.getElementById('btnDismissRepair')?.addEventListener('click', () => {{
   document.getElementById('repairNotice')?.classList.remove('active');
+}});
+document.getElementById('btnDismissLiveBar')?.addEventListener('click', () => {{
+  document.getElementById('liveDrawBar')?.classList.remove('active', 'error');
 }});
 window.addEventListener('beforeunload', () => {{
   while (CASES.length > BASE_CASE_COUNT) CASES.pop();
@@ -3327,6 +3411,38 @@ wireCropModal(res => {{
   const existIdx = CASES.findIndex(x => x.isCustom);
   if (existIdx >= 0) {{ CASES[existIdx] = customObj; loadCase(existIdx); }}
   else {{ CASES.push(customObj); loadCase(CASES.length - 1); }}
+}}, {{
+  onLiveStart: info => {{
+    mode = 'split';
+    document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === 'split'));
+    const blankSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${{info.width}}" height="${{info.height}}" viewBox="0 0 ${{info.width}} ${{info.height}}"><rect width="100%" height="100%" fill="#ffffff"/></svg>`;
+    const liveObj = {{
+      id: 'eigenes-bild',
+      title: '04 · Live-Zeichnung …',
+      sub: info.filename + ' (GEX45 zeichnet live)',
+      orig: info.origUri,
+      svg: blankSvg,
+      shapes: 0, texts_count: 0, svg_bytes: blankSvg.length,
+      width: info.width, height: info.height,
+      engine: 'GEX45 Unlimited-SVG · Live-Zeichnung',
+      notice: '', truncated: false, isCustom: true,
+      wall_s: 0, tokens: 0, tok_per_s: 0, peak_vram_gb: 0,
+    }};
+    const existIdx = CASES.findIndex(x => x.isCustom);
+    if (existIdx >= 0) {{ CASES[existIdx] = liveObj; loadCase(existIdx); }}
+    else {{ CASES.push(liveObj); loadCase(CASES.length - 1); }}
+  }},
+  onLiveFrame: (partialSvg, lsh, ltx) => {{
+    const mount = document.getElementById('svgMount');
+    if (!mount) return;
+    const liveSvg = parseSvgSafe(partialSvg);
+    masterSvg = liveSvg;
+    mount.innerHTML = '';
+    mount.appendChild(masterSvg);
+    const lc = document.getElementById('layerCnt'); if (lc) lc.textContent = String(lsh);
+    const tc = document.getElementById('txtCnt'); if (tc) tc.textContent = String(ltx);
+    requestAnimationFrame(() => {{ applyZoom(); drawRulers(); }});
+  }}
 }});
 document.getElementById('btnResetAll').addEventListener('click', () => {{ loadCase(curIdx); showToast('Original-Output wiederhergestellt'); }});
 document.getElementById('btnDl').addEventListener('click', () => {{
@@ -3428,9 +3544,7 @@ function renderView() {{
 function initSvg() {{
   selectedEls = []; userGuides = []; buildPct = 100; zoom = 1; baseFitW = 0; undoStack = []; redoStack = [];
   document.getElementById('rngBuild').value = '100';
-  const doc = new DOMParser().parseFromString(INITIAL_SVG, 'image/svg+xml');
-  masterSvg = doc.documentElement;
-  if (!masterSvg.getAttribute('xmlns')) masterSvg.setAttribute('xmlns', SVG_NS);
+  masterSvg = parseSvgSafe(INITIAL_SVG);
   ensureUiLayer(); indexSvgNodes();
   masterSvg.addEventListener('pointerdown', onSvgPointerDown);
   masterSvg.addEventListener('dblclick', onSvgDblClick);
