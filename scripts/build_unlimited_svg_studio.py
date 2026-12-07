@@ -384,6 +384,8 @@ let mode = 'split';
 let activeTab = 'inspector';
 let sidebarOpen = true;
 let liveDrawingActive = false;
+let activeLiveJobId = null;
+let activeLiveApiBase = '';
 let wire = false;
 let showRulers = true;
 let snapEnabled = true;
@@ -2876,6 +2878,10 @@ function wireCropModal(onApplyCustomSvg, liveHooks) {
           const sj = await startResp.json();
           if (!sj.ok || !sj.job_id) throw new Error(sj.error || 'Job konnte nicht gestartet werden');
           const jobId = sj.job_id;
+          activeLiveJobId = jobId;
+          activeLiveApiBase = liveApiBase;
+          const cb = document.getElementById('btnCancelLive');
+          if (cb) { cb.style.display = 'inline-flex'; cb.disabled = false; cb.textContent = '■ Abbrechen'; }
           refreshPublicQuota();
 
           // Switch straight into Live Split-View Drawing mode (just like the demo video!)
@@ -2934,6 +2940,9 @@ function wireCropModal(onApplyCustomSvg, liveHooks) {
           showToast('GEX45-Fehler: ' + err.message);
           refreshPublicQuota();
         } finally {
+          activeLiveJobId = null;
+          const cb = document.getElementById('btnCancelLive');
+          if (cb) { cb.style.display = 'none'; cb.disabled = false; cb.textContent = '■ Abbrechen'; }
           _gpuRunBusy = false;
           gexBtn.disabled = false; gexBtn.textContent = origLbl;
           if (traceBtn) traceBtn.disabled = false;
@@ -3027,6 +3036,15 @@ function wireSharedToolbar() {
   document.querySelectorAll('.stab').forEach(b => b.addEventListener('click', () => setSidebarTab(b.dataset.stab)));
   document.getElementById('btnUndo').addEventListener('click', doUndo);
   document.getElementById('btnRedo').addEventListener('click', doRedo);
+  document.getElementById('btnCancelLive')?.addEventListener('click', async () => {
+    if (!activeLiveJobId) return;
+    const cb = document.getElementById('btnCancelLive');
+    if (cb) { cb.disabled = true; cb.textContent = 'Stoppt …'; }
+    try {
+      await fetch(activeLiveApiBase + '/convert/cancel/' + encodeURIComponent(activeLiveJobId), { method: 'POST' });
+      showToast('Lauf wird abgebrochen …');
+    } catch {}
+  });
   document.getElementById('btnToggleSidebar')?.addEventListener('click', () => setSidebarOpen(!sidebarOpen, true));
   document.getElementById('btnCloseSidebar')?.addEventListener('click', () => setSidebarOpen(false, true));
   document.getElementById('btnRulers').addEventListener('click', () => {
@@ -3318,6 +3336,7 @@ def build_demo_html(cases_js: str, direct: bool = False, public_lab_api: str = "
       <span class="ld-kpi" id="ldTps">0,0 t/s</span>
       <span class="ld-kpi" id="ldTime">0,0 s</span>
       <div class="ld-bar-wrap"><div class="ld-bar-fill" id="ldBarFill"></div></div>
+      <button type="button" class="btn sm danger" id="btnCancelLive" style="display:none;min-width:96px" title="Aktuellen GPU-Lauf sofort abbrechen">■ Abbrechen</button>
       <button type="button" class="btn sm" id="btnDismissLiveBar" title="Leiste ausblenden">✕</button>
     </div>
   </div>
@@ -3609,6 +3628,7 @@ def build_gex45_module() -> str:
       <span class="ld-kpi" id="ldTps">0,0 t/s</span>
       <span class="ld-kpi" id="ldTime">0,0 s</span>
       <div class="ld-bar-wrap"><div class="ld-bar-fill" id="ldBarFill"></div></div>
+      <button type="button" class="btn sm danger" id="btnCancelLive" style="display:none;min-width:96px" title="Aktuellen GPU-Lauf sofort abbrechen">■ Abbrechen</button>
       <button type="button" class="btn sm" id="btnDismissLiveBar" title="Leiste ausblenden">✕</button>
     </div>
   </div>
