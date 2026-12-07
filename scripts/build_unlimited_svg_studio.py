@@ -44,12 +44,16 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--text);
 .btitle{font-weight:800;font-size:13.5px;white-space:nowrap;letter-spacing:-.01em}
 .bsub-pill{font-family:var(--mono);font-size:10px;color:var(--accent);background:rgba(255,170,58,.12);border:1px solid rgba(255,170,58,.35);padding:2px 7px;border-radius:999px;font-weight:700;letter-spacing:.04em;white-space:nowrap}
 
-/* Segmented controls */
+/* Segmented controls & Compact Case Selector */
 .seg-group{display:inline-flex;align-items:center;gap:2px;padding:2px;background:#080E1A;border:1px solid var(--border);border-radius:8px}
 .seg-group .btn{border-color:transparent;background:transparent;height:26px;padding:0 9px;border-radius:6px;font-size:11.5px;color:#94A3B8}
 .seg-group .btn:hover:not(:disabled){color:#fff;background:rgba(255,255,255,.06);border-color:transparent}
 .seg-group .btn.active{background:var(--accent);color:#08101E;font-weight:700}
 .seg-group .btn.case-btn.active{background:var(--red);color:#fff}
+.case-nav{display:inline-flex;align-items:center;gap:4px}
+.case-select{appearance:none;-webkit-appearance:none;color-scheme:dark;height:30px;width:274px;max-width:34vw;padding:0 28px 0 10px;border-radius:7px;border:1px solid var(--border);background-color:#080E1A;color:#F8FAFC;font-family:var(--font);font-size:12px;font-weight:700;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23FFAA3A' d='M2.5 4.2 6 7.8l3.5-3.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;cursor:pointer;text-overflow:ellipsis}
+.case-select:hover,.case-select:focus{outline:none;border-color:var(--accent)}
+.case-count-pill{font-family:var(--mono);font-size:10.5px;color:var(--muted);padding:0 6px;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 /* Compact Workspace Toolbar (Row 2) */
 .workbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:4px 14px;background:#0C1322;border-bottom:1px solid var(--border);min-height:36px}
@@ -88,7 +92,7 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--text);
 .range{accent-color:var(--accent);width:64px;cursor:pointer}
 
 /* Workspace with Collapsible Right Inspector Sidebar */
-.main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 336px;transition:grid-template-columns .18s ease}
+.main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 358px;transition:grid-template-columns .18s ease}
 .main.sidebar-collapsed{grid-template-columns:1fr 0px}
 .main.sidebar-collapsed .sidebar{border-left-width:0;opacity:0;pointer-events:none}
 @media(max-width:1040px){
@@ -154,9 +158,42 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
 
 /* Sidebar */
 .sidebar{background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;transition:opacity .15s ease}
-.stabs{display:grid;grid-template-columns:1fr 1fr 1fr 28px;gap:4px;padding:6px 8px;background:#0C1322;border-bottom:1px solid var(--border);align-items:center}
+.stabs{display:grid;grid-template-columns:1fr 1fr .92fr 1.08fr 26px;gap:3px;padding:6px 7px;background:#0C1322;border-bottom:1px solid var(--border);align-items:center}
+.stab{appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);font-family:var(--font);font-size:11.5px;font-weight:700;height:29px;padding:0 4px;border-radius:7px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:3px;font-variant-numeric:tabular-nums}
+.stab.ai-tab{color:#6EE7B7}
+.stab.ai-tab.active{background:rgba(16,185,129,.16);border-color:rgba(16,185,129,.45);color:#6EE7B7}
 .stab-close{appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);width:26px;height:26px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
 .stab-close:hover{background:rgba(255,255,255,.08);color:#fff}
+
+/* Local AI Data Extraction & Chat Panel */
+.ai-head{padding:9px 10px;border-bottom:1px solid var(--border);background:#0C1322;display:flex;flex-direction:column;gap:7px;flex:none}
+.ai-model-row{display:flex;align-items:center;justify-content:space-between;gap:6px;font-family:var(--mono);font-size:10px;color:var(--muted)}
+.ai-head-acts{display:flex;gap:6px}
+.ai-head-acts .btn{height:29px;font-size:11.5px}
+.ai-chat-log{flex:1;min-height:0;overflow-y:auto;padding:9px 10px;display:flex;flex-direction:column;gap:8px}
+.ai-msg{border-radius:10px;padding:9px 10px;font-size:12px;line-height:1.45;display:flex;flex-direction:column;gap:7px;word-break:break-word}
+.ai-msg.bot{background:#0C1322;border:1px solid var(--border);color:#E2E8F0}
+.ai-msg.user{background:rgba(230,57,70,.14);border:1px solid rgba(230,57,70,.38);color:#F8FAFC;align-self:flex-end;max-width:92%}
+.ai-msg-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;font-family:var(--mono);font-size:10px;color:var(--muted)}
+.ai-kv{display:grid;grid-template-columns:minmax(84px,auto) 1fr;gap:4px 8px;background:#070D19;border:1px solid #1E293B;border-radius:8px;padding:7px 9px;font-size:11.5px}
+.ai-kv-k{color:var(--muted);font-family:var(--mono);font-size:10.5px}
+.ai-kv-v{color:#F8FAFC;font-weight:600;word-break:break-word}
+.ai-pos-list{display:flex;flex-direction:column;gap:4px}
+.ai-pos-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:5px 8px;border-radius:6px;background:#070D19;border:1px solid #1E293B;font-size:11px}
+.ai-pos-row strong{color:#E2E8F0;font-weight:600}
+.ai-pos-row span{color:#7DD3FC;font-family:var(--mono);font-size:10.5px;text-align:right;flex:none}
+.ai-bc-item{padding:6px 8px;border-radius:7px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.38);font-size:11px;color:#A7F3D0;display:flex;flex-direction:column;gap:2px}
+.ai-hint-item{padding:5px 8px;border-radius:7px;background:rgba(255,170,58,.1);border:1px solid rgba(255,170,58,.35);font-size:11px;color:#FDE68A}
+.ai-json-det summary{cursor:pointer;font-family:var(--mono);font-size:10.5px;color:var(--accent);user-select:none}
+.ai-json-pre{margin:6px 0 0;padding:7px 8px;background:#040812;border:1px solid #1E293B;border-radius:7px;font-family:var(--mono);font-size:10.5px;color:#BAE6FD;max-height:170px;overflow:auto;white-space:pre-wrap}
+.ai-composer{padding:8px 9px;border-top:1px solid var(--border);background:#0C1322;display:flex;flex-direction:column;gap:6px;flex:none}
+.ai-chips{display:flex;flex-wrap:wrap;gap:4px}
+.ai-chip{appearance:none;border:1px solid var(--border);background:var(--surface2);color:#CBD5E1;font-size:10.5px;padding:3px 7px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.ai-chip:hover:not(:disabled){border-color:var(--green);color:#fff;background:rgba(16,185,129,.14)}
+.ai-input-row{display:flex;gap:5px;align-items:center}
+.ai-input{flex:1;min-width:0;height:34px;padding:0 10px;border-radius:7px;border:1px solid var(--border);background:#070D19;color:#fff;font-family:var(--font);font-size:12px}
+.ai-input:focus{outline:none;border-color:var(--green)}
+.ai-send-btn{height:34px;min-width:74px;padding:0 10px}
 .stab{appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);font-family:var(--font);font-size:12px;font-weight:700;height:29px;border-radius:7px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-variant-numeric:tabular-nums}
 .stab:hover{color:#fff;background:rgba(255,255,255,.04)}
 .stab.active{background:var(--surface2);border-color:var(--border);color:var(--accent)}
@@ -2091,11 +2128,18 @@ function deleteSelected() {
   showToast(n > 1 ? `${n} Elemente gelöscht` : 'Element gelöscht');
 }
 
-// --- Sidebar Lists ---
+// --- Sidebar Lists & Local AI Data Chat ---
+let aiChatHistory = [];
+let aiLastExtracted = null;
+let aiBusy = false;
+
 function setSidebarTab(tab) {
   activeTab = tab;
   document.querySelectorAll('.stab').forEach(b => b.classList.toggle('active', b.dataset.stab === tab));
   document.querySelectorAll('.spanel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab));
+  if (tab === 'ai' && !aiLastExtracted && !aiBusy && hasLiveAiBackend() && masterSvg && !liveDrawingActive) {
+    runAiExtract(false);
+  }
 }
 
 function highlightSidebarLists(scroll) {
@@ -3128,6 +3172,221 @@ function wireSharedToolbar() {
     catch { b.textContent = 'Im Code-Tab'; }
     setTimeout(() => { b.textContent = 'Kopieren'; }, 1500);
   });
+  wireAiPanelEvents();
+}
+
+// --- Local AI Data Extraction & Document Chat (GEX45 Ollama qwen3.5:4b) ---
+function hasLiveAiBackend() {
+  return Boolean(window.__GEX45_DIRECT__ || window.__LAB_PUBLIC_API__);
+}
+
+function getAiEndpointUrl() {
+  if (window.__GEX45_DIRECT__) return '/analyze-svg';
+  if (window.__LAB_PUBLIC_API__) return window.__LAB_PUBLIC_API__.replace(/\/$/, '') + '/analyze-svg';
+  return '';
+}
+
+function escHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function buildAiExtractHtml(payload) {
+  if (!payload || !payload.data) return '';
+  const d = payload.data;
+  const typ = escHtml(d.dokumenttyp || 'Dokument');
+  const metaParts = [];
+  if (payload.wall_s) metaParts.push(String(payload.wall_s).replace('.', ',') + ' s');
+  if (payload.tok_per_s) metaParts.push(String(payload.tok_per_s).replace('.', ',') + ' tok/s');
+  const metaStr = metaParts.join(' · ') || 'Lokal ausgelesen';
+  const felder = Array.isArray(d.felder) ? d.felder : [];
+  const pos = Array.isArray(d.positionen) ? d.positionen : [];
+  const bcs = Array.isArray(d.barcodes) ? d.barcodes : [];
+  const hints = Array.isArray(d.hinweise) ? d.hinweise : [];
+
+  let html = `<div class="ai-msg assistant">`;
+  html += `<div class="ai-extract-hdr"><span class="ai-doc-badge">${typ}</span><span class="ai-meta">${escHtml(metaStr)}</span></div>`;
+  if (d.kurzfazit) html += `<div style="margin-bottom:8px;color:#E2E8F0">${escHtml(d.kurzfazit)}</div>`;
+
+  if (felder.length) {
+    html += `<div class="ai-kv">`;
+    felder.forEach(f => {
+      html += `<span class="k">${escHtml(f.label || '')}</span><span class="v">${escHtml(f.wert || '')}</span>`;
+    });
+    html += `</div>`;
+  }
+  if (pos.length) {
+    html += `<table class="ai-pos-tbl"><thead><tr><th>#</th><th>Position / Element</th><th>Wert</th></tr></thead><tbody>`;
+    pos.forEach((p, idx) => {
+      html += `<tr><td>${escHtml(p.pos || (idx + 1))}</td><td>${escHtml(p.bezeichnung || '')}</td><td style="font-family:var(--mono);font-size:10.5px">${escHtml(p.wert || '')}</td></tr>`;
+    });
+    html += `</tbody></table>`;
+  }
+  if (bcs.length) {
+    bcs.forEach(b => {
+      html += `<div class="ai-bc-pill"><strong>📱 ${escHtml(b.format || '2D-Code')}:</strong> ${escHtml(b.inhalt || '')}${b.abgleich ? '<br><span style="color:#A7F3D0">✓ ' + escHtml(b.abgleich) + '</span>' : ''}</div>`;
+    });
+  }
+  if (hints.length) {
+    html += `<ul class="ai-hints">${hints.map(h => `<li>${escHtml(h)}</li>`).join('')}</ul>`;
+  }
+  html += `</div>`;
+  return html;
+}
+
+function renderAiChatLog() {
+  const log = document.getElementById('aiChatLog');
+  if (!log) return;
+  let html = '';
+  if (aiLastExtracted && aiLastExtracted.data) {
+    html += buildAiExtractHtml(aiLastExtracted);
+  } else {
+    html += `<div class="ai-msg sys">Klicke oben auf <strong>⚡ Aus SVG auslesen</strong>, um strukturierte Felder, Tabellenzeilen &amp; 2D-Barcodes direkt mit unserem lokalen GEX45-Modell (<code>qwen3.5:4b</code>) aus dem Vektor-DOM auszulesen — 100 % lokal, 0 Bytes Cloud.</div>`;
+  }
+  aiChatHistory.forEach(m => {
+    const cls = m.role === 'user' ? 'user' : (m.role === 'sys' ? 'sys' : 'assistant');
+    const body = escHtml(m.content || '').replace(/\n/g, '<br>');
+    const foot = m.meta ? `<div class="ai-meta">${escHtml(m.meta)}</div>` : '';
+    html += `<div class="ai-msg ${cls}">${body}${foot}</div>`;
+  });
+  if (aiBusy) {
+    html += `<div class="ai-msg sys"><span class="gpu-spin" style="display:inline-block;vertical-align:-2px;margin-right:6px"></span>GEX45 <code>qwen3.5:4b</code> analysiert das SVG lokal …</div>`;
+  }
+  log.innerHTML = html;
+  log.scrollTop = log.scrollHeight;
+  const copyBtn = document.getElementById('btnAiCopyJson');
+  if (copyBtn) copyBtn.disabled = !(aiLastExtracted && aiLastExtracted.data);
+  const metaEl = document.getElementById('aiModelMeta');
+  if (metaEl) {
+    metaEl.textContent = (aiLastExtracted && aiLastExtracted.tok_per_s)
+      ? `${String(aiLastExtracted.tok_per_s).replace('.', ',')} tok/s · 0 Bytes Cloud`
+      : (hasLiveAiBackend() ? 'Live auf GEX45 · 0 Bytes Cloud' : 'Vorab auf GEX45 extrahiert');
+  }
+}
+
+function resetAiPanelForCase(caseObj) {
+  aiChatHistory = [];
+  aiBusy = false;
+  aiLastExtracted = (caseObj && caseObj.ai_extract && caseObj.ai_extract.data) ? caseObj.ai_extract : null;
+  renderAiChatLog();
+}
+
+function setAiBusyState(busy, label) {
+  aiBusy = busy;
+  const extBtn = document.getElementById('btnAiExtract');
+  const sendBtn = document.getElementById('btnAiSend');
+  if (extBtn) {
+    extBtn.disabled = busy;
+    extBtn.setAttribute('aria-busy', busy ? 'true' : 'false');
+    extBtn.textContent = busy && label === 'extract' ? 'Liest SVG aus …' : '⚡ Aus SVG auslesen';
+  }
+  if (sendBtn) {
+    sendBtn.disabled = busy;
+    sendBtn.setAttribute('aria-busy', busy ? 'true' : 'false');
+    sendBtn.textContent = busy && label === 'chat' ? 'Denkt …' : 'Senden';
+  }
+  renderAiChatLog();
+}
+
+async function runAiExtract(notifyToast = true) {
+  if (aiBusy || !masterSvg) return;
+  const url = getAiEndpointUrl();
+  if (!url) {
+    if (aiLastExtracted && aiLastExtracted.data) {
+      renderAiChatLog();
+      if (notifyToast) showToast('Vorab-Extrakt geladen · Live-Neuextraktion im cdbLAB verfügbar');
+    } else {
+      aiChatHistory.push({ role: 'sys', content: 'Für Live-KI-Extraktion aus eigenen Uploads öffne das öffentliche Studio unter cdblab.de/raum/oeffentlich/unlimited-svg.' });
+      renderAiChatLog();
+    }
+    return;
+  }
+  setAiBusyState(true, 'extract');
+  try {
+    const fn = (typeof CASES !== 'undefined' && CASES[curIdx]) ? (CASES[curIdx].filename || CASES[curIdx].id + '.svg') : (typeof DL_NAME !== 'undefined' ? DL_NAME : 'zeichnung.svg');
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'extract', filename: fn, svg: getSvgStr() }),
+    });
+    const data = await resp.json();
+    if (!resp.ok || !data.ok) throw new Error(data.error || ('HTTP ' + resp.status));
+    aiLastExtracted = data;
+    if (typeof CASES !== 'undefined' && CASES[curIdx]) CASES[curIdx].ai_extract = data;
+    if (notifyToast) showToast(`Datensatz lokal ausgelesen (${String(data.wall_s || '').replace('.', ',')} s) ✓`);
+  } catch (err) {
+    aiChatHistory.push({ role: 'sys', content: 'Fehler bei lokaler KI-Extraktion: ' + (err.message || err) });
+    showToast('KI-Extraktion fehlgeschlagen');
+  } finally {
+    setAiBusyState(false, 'extract');
+  }
+}
+
+async function sendAiChat(promptText) {
+  const txt = String(promptText || '').trim();
+  if (!txt || aiBusy || !masterSvg) return;
+  const inp = document.getElementById('aiChatInput');
+  if (inp) inp.value = '';
+  aiChatHistory.push({ role: 'user', content: txt });
+
+  const url = getAiEndpointUrl();
+  if (!url) {
+    aiChatHistory.push({
+      role: 'sys',
+      content: 'Auf der statischen GitHub-Pages-Vorschau ist kein GPU-Backend angebunden. Der strukturierte Datensatz oben wurde bereits auf GEX45 vorab ausgelesen — für freien Live-Chat mit qwen3.5:4b öffne cdblab.de/raum/oeffentlich/unlimited-svg.',
+    });
+    renderAiChatLog();
+    return;
+  }
+  setAiBusyState(true, 'chat');
+  try {
+    const fn = (typeof CASES !== 'undefined' && CASES[curIdx]) ? (CASES[curIdx].filename || CASES[curIdx].id + '.svg') : (typeof DL_NAME !== 'undefined' ? DL_NAME : 'zeichnung.svg');
+    const msgs = aiChatHistory
+      .filter(m => m.role === 'user' || m.role === 'assistant')
+      .slice(-8)
+      .map(m => ({ role: m.role, content: m.content }));
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'chat', filename: fn, svg: getSvgStr(), messages: msgs }),
+    });
+    const data = await resp.json();
+    if (!resp.ok || !data.ok) throw new Error(data.error || ('HTTP ' + resp.status));
+    const meta = `${data.model || 'qwen3.5:4b'} · ${String(data.wall_s || '').replace('.', ',')} s · ${String(data.tok_per_s || '').replace('.', ',')} tok/s`;
+    aiChatHistory.push({ role: 'assistant', content: data.reply || '(keine Antwort)', meta });
+  } catch (err) {
+    aiChatHistory.push({ role: 'sys', content: 'Chat-Fehler: ' + (err.message || err) });
+  } finally {
+    setAiBusyState(false, 'chat');
+  }
+}
+
+function wireAiPanelEvents() {
+  document.getElementById('btnAiExtract')?.addEventListener('click', () => runAiExtract(true));
+  document.getElementById('btnAiCopyJson')?.addEventListener('click', async () => {
+    if (!aiLastExtracted || !aiLastExtracted.data) return;
+    const b = document.getElementById('btnAiCopyJson');
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(aiLastExtracted.data, null, 2));
+      if (b) b.textContent = 'Kopiert ✓';
+      showToast('JSON-Datensatz in Zwischenablage ✓');
+      setTimeout(() => { if (b) b.textContent = '{ } JSON'; }, 1500);
+    } catch { showToast('Kopieren fehlgeschlagen'); }
+  });
+  document.getElementById('btnAiSend')?.addEventListener('click', () => {
+    const inp = document.getElementById('aiChatInput');
+    if (inp) sendAiChat(inp.value);
+  });
+  document.getElementById('aiChatInput')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendAiChat(e.target.value);
+    }
+  });
+  document.querySelectorAll('.ai-chip').forEach(ch => {
+    ch.addEventListener('click', () => sendAiChat(ch.dataset.aiPrompt || ch.textContent));
+  });
 }
 '''
 
@@ -3295,9 +3554,10 @@ SIDEBAR_HTML = r'''
     <aside class="sidebar" id="studioSidebar">
       <div class="stabs">
         <button type="button" class="stab active" data-stab="inspector">Inspektor</button>
-        <button type="button" class="stab" data-stab="layers">Elemente <span class="cnt" id="layerCnt">0</span></button>
+        <button type="button" class="stab" data-stab="layers">Elem <span class="cnt" id="layerCnt">0</span></button>
         <button type="button" class="stab" data-stab="texts">Texte <span class="cnt" id="txtCnt">0</span></button>
-        <button type="button" class="stab-close" id="btnCloseSidebar" title="Inspektor ausblenden">✕</button>
+        <button type="button" class="stab ai-tab" data-stab="ai" title="Strukturierte Daten &amp; lokaler KI-Chat direkt aus dem SVG">✦ KI-Daten</button>
+        <button type="button" class="stab-close" id="btnCloseSidebar" title="Seitenleiste ausblenden">✕</button>
       </div>
       <div class="spanel active" id="panel-inspector"><div class="insp-scroll" id="inspectorBody"></div></div>
       <div class="spanel" id="panel-layers">
@@ -3319,6 +3579,30 @@ SIDEBAR_HTML = r'''
           </div>
         </div>
         <div class="tlist" id="txtList"></div>
+      </div>
+      <div class="spanel" id="panel-ai">
+        <div class="ai-head">
+          <div class="ai-model-row">
+            <span style="color:#6EE7B7;font-weight:700">🤖 GEX45 Lokal · qwen3.5:4b</span>
+            <span id="aiModelMeta">0 Bytes Cloud</span>
+          </div>
+          <div class="ai-head-acts">
+            <button type="button" class="btn primary" id="btnAiExtract" style="flex:1;min-width:168px">⚡ Aus SVG auslesen</button>
+            <button type="button" class="btn" id="btnAiCopyJson" style="min-width:74px" title="Ausgelesenen JSON-Datensatz kopieren">{ } JSON</button>
+          </div>
+        </div>
+        <div class="ai-chat-log" id="aiChatLog"></div>
+        <div class="ai-composer">
+          <div class="ai-chips">
+            <button type="button" class="ai-chip" data-ai-prompt="Gib mir den kompletten Datensatz als sauberes ERP-/API-JSON aus.">ERP-JSON</button>
+            <button type="button" class="ai-chip" data-ai-prompt="Prüfe alle Zahlen, Summen, Barcodes und möglichen OCR-Tippfehler auf Plausibilität.">Plausibilität prüfen</button>
+            <button type="button" class="ai-chip" data-ai-prompt="Übersetze alle Beschriftungen und Positionen sauber ins Englische (Tabelle DE → EN).">Auf Englisch</button>
+          </div>
+          <div class="ai-input-row">
+            <input type="text" class="ai-input" id="aiChatInput" placeholder="Frage zum Dokument stellen …">
+            <button type="button" class="btn primary ai-send-btn" id="btnAiSend">Senden</button>
+          </div>
+        </div>
       </div>
     </aside>'''
 
@@ -3350,7 +3634,7 @@ def build_demo_html(cases_js: str, direct: bool = False, public_lab_api: str = "
         <span class="btitle" id="topTitle" title="Baidu Unlimited-SVG · Interaktiver Vektor-Editor">Unlimited-SVG</span>
         <span class="bsub-pill">{env_badge}</span>
       </div>
-      <div class="seg-group" id="caseBtns" role="tablist" aria-label="Beispiele &amp; eigenes Bild"></div>
+      <div class="case-nav" id="caseBtns" role="group" aria-label="Beispiele &amp; eigenes Bild"></div>
     </div>
     <div class="top-right">
       <button type="button" class="btn upload" id="btnOpenCrop" title="Eigenes Bild hochladen, zuschneiden (Crop) &amp; vektorisieren">+ Eigenes Bild</button>
@@ -3393,16 +3677,13 @@ window.__GEX45_DIRECT__ = {direct_flag};
 window.__LAB_PUBLIC_API__ = {pub_api_js};
 const CASES = {cases_js};
 const BASE_CASE_COUNT = CASES.length;
-let curIdx = 1;
+let curIdx = CASES.length >= 4 ? 3 : 1;
 {js_core}
 
 function shortCaseLabel(c, i) {{
-  if (c.isCustom) return liveDrawingActive ? '04 Live …' : '04 Eigenes';
-  const t = String(c.title || '');
-  if (t.includes('CAD')) return '01 CAD';
-  if (t.includes('Grundriss')) return '02 Grundriss';
-  if (t.includes('Diagramm') || t.includes('Architektur')) return '03 Diagramm';
-  return '0' + (i + 1) + ' ' + t.replace(/^0\d\s*[·-]\s*/, '').slice(0, 12);
+  const num = String(i + 1).padStart(2, '0');
+  if (c.isCustom) return liveDrawingActive ? `${{num}} · Live-Zeichnung …` : `${{num}} · Eigenes Bild (Session)`;
+  return String(c.title || `${{num}} · Beispiel`);
 }}
 
 function renderView() {{
@@ -3457,21 +3738,52 @@ function resetSessionToExamples() {{
   const dz = document.getElementById('cropDropZone'); if (dz) dz.style.display = 'flex';
   const pb = document.getElementById('gpuProgBox'); if (pb) {{ pb.classList.remove('active'); pb.classList.remove('error'); }}
   const lb = document.getElementById('liveDrawBar'); if (lb) lb.classList.remove('active', 'error');
-  loadCase(1);
-  showToast('Session bereinigt · eigenes Bild aus dem Speicher gelöscht (3 Beispiele aktiv)');
+  loadCase(CASES.length >= 4 ? 3 : 1);
+  showToast(`Session bereinigt · eigenes Bild gelöscht (${{BASE_CASE_COUNT}} Beispiele aktiv)`);
 }}
 
 function renderCaseButtons() {{
   const cb = document.getElementById('caseBtns');
   cb.innerHTML = '';
+
+  const prev = document.createElement('button');
+  prev.type = 'button'; prev.className = 'btn icon'; prev.id = 'btnPrevCase';
+  prev.textContent = '‹'; prev.title = 'Vorheriges Beispiel';
+  prev.disabled = liveDrawingActive || curIdx <= 0;
+  prev.addEventListener('click', () => {{ if (!liveDrawingActive && curIdx > 0) loadCase(curIdx - 1); }});
+  cb.appendChild(prev);
+
+  const sel = document.createElement('select');
+  sel.id = 'caseSelect'; sel.className = 'case-select';
+  sel.setAttribute('aria-label', 'Referenzbeispiel wählen');
+  sel.disabled = liveDrawingActive;
   CASES.forEach((c, i) => {{
-    const b = document.createElement('button'); b.type = 'button';
-    b.className = 'btn case-btn' + (i === curIdx ? ' active' : '');
-    b.textContent = shortCaseLabel(c, i);
-    b.title = c.title + (c.sub ? ' — ' + c.sub : '');
-    b.addEventListener('click', () => {{ if (liveDrawingActive && !c.isCustom) return; loadCase(i); }});
-    cb.appendChild(b);
+    const opt = document.createElement('option');
+    opt.value = String(i);
+    opt.textContent = shortCaseLabel(c, i);
+    if (i === curIdx) opt.selected = true;
+    sel.appendChild(opt);
   }});
+  sel.addEventListener('change', () => {{
+    if (liveDrawingActive) return;
+    const ni = Number(sel.value);
+    if (!Number.isNaN(ni) && ni >= 0 && ni < CASES.length) loadCase(ni);
+  }});
+  cb.appendChild(sel);
+
+  const next = document.createElement('button');
+  next.type = 'button'; next.className = 'btn icon'; next.id = 'btnNextCase';
+  next.textContent = '›'; next.title = 'Nächstes Beispiel';
+  next.disabled = liveDrawingActive || curIdx >= CASES.length - 1;
+  next.addEventListener('click', () => {{ if (!liveDrawingActive && curIdx < CASES.length - 1) loadCase(curIdx + 1); }});
+  cb.appendChild(next);
+
+  const cnt = document.createElement('span');
+  cnt.className = 'case-count-pill';
+  cnt.textContent = `${{curIdx + 1}}/${{CASES.length}}`;
+  cnt.title = `${{CASES.length}} Beispiele im Studio`;
+  cb.appendChild(cnt);
+
   if (CASES.length > BASE_CASE_COUNT && !liveDrawingActive) {{
     const rb = document.createElement('button'); rb.type = 'button';
     rb.className = 'btn session-reset icon';
@@ -3519,6 +3831,7 @@ function loadCase(idx) {{
   masterSvg.addEventListener('pointerdown', onSvgPointerDown);
   masterSvg.addEventListener('dblclick', onSvgDblClick);
   renderView(); renderInspector(); renderLayerList(); renderTextList(); pushHistory();
+  resetAiPanelForCase(c);
 }}
 
 document.getElementById('btnDismissRepair')?.addEventListener('click', () => {{
@@ -3536,9 +3849,10 @@ renderCaseButtons();
 wireSharedToolbar();
 wireCropModal(res => {{
   liveDrawingActive = false;
+  const nextNum = String(BASE_CASE_COUNT + 1).padStart(2, '0');
   const customObj = {{
     id: 'eigenes-bild',
-    title: '04 · Eigenes Bild (Session)',
+    title: `${{nextNum}} · Eigenes Bild (Session)`,
     filename: res.filename,
     sub: res.filename + ' (' + res.engine + ')',
     orig: res.origUri,
@@ -3566,10 +3880,11 @@ wireCropModal(res => {{
     document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === 'split'));
     // Auto-collapse right Inspector during live drawing for 100% focus on Original | Live Canvas!
     setSidebarOpen(false, false);
+    const nextNum = String(BASE_CASE_COUNT + 1).padStart(2, '0');
     const blankSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${{info.width}}" height="${{info.height}}" viewBox="0 0 ${{info.width}} ${{info.height}}"><rect width="100%" height="100%" fill="#ffffff"/></svg>`;
     const liveObj = {{
       id: 'eigenes-bild',
-      title: '04 · Live-Zeichnung …',
+      title: `${{nextNum}} · Live-Zeichnung …`,
       filename: info.filename,
       sub: info.filename + ' (GEX45 zeichnet live)',
       orig: info.origUri,
@@ -3622,7 +3937,7 @@ document.getElementById('btnDl').addEventListener('click', () => {{
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = CASES[curIdx].id + '-edited.svg'; a.click();
   showToast('SVG heruntergeladen'); setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 }});
-loadCase(1);
+loadCase(curIdx);
 </script>
 </body></html>'''
 
@@ -3742,6 +4057,7 @@ function initSvg() {{
   masterSvg.addEventListener('pointerdown', onSvgPointerDown);
   masterSvg.addEventListener('dblclick', onSvgDblClick);
   renderView(); renderInspector(); renderLayerList(); renderTextList(); pushHistory();
+  resetAiPanelForCase(null);
 }}
 
 wireSharedToolbar();
@@ -3870,16 +4186,21 @@ initSvg();
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--cases-json", default="", help="Optional JSON file overriding the embedded CASES array")
     ap.add_argument("--emit-gex45", default="", help="Optional path to emit studio_html.py for GEX45")
-    ap.add_argument("--emit-direct-html", default="", help="Optional path to emit full 3-example direct_studio.html for GEX45")
+    ap.add_argument("--emit-direct-html", default="", help="Optional path to emit full multi-example direct_studio.html for GEX45")
     ap.add_argument("--emit-public-lab-html", default="", help="Optional path to emit public cdbLAB Live-GPU studio.html")
     args = ap.parse_args()
 
-    src = TARGET_DEMO.read_text(encoding="utf-8")
-    m = re.search(r"const CASES = (\[.*?\]);", src, re.S)
-    if not m:
-        raise RuntimeError("Could not find CASES JSON payload in existing HTML!")
-    cases_js = m.group(1)
+    if args.cases_json:
+        cases_data = json.loads(Path(args.cases_json).read_text(encoding="utf-8"))
+        cases_js = json.dumps(cases_data, ensure_ascii=False).replace("</", "<\\/")
+    else:
+        src = TARGET_DEMO.read_text(encoding="utf-8")
+        m = re.search(r"const CASES = (\[.*?\]);", src, re.S)
+        if not m:
+            raise RuntimeError("Could not find CASES JSON payload in existing HTML!")
+        cases_js = m.group(1)
     demo_out = build_demo_html(cases_js, direct=False, public_lab_api="")
     TARGET_DEMO.write_text(demo_out, encoding="utf-8")
     print(f"Wrote {TARGET_DEMO} ({len(demo_out):,} bytes)")
