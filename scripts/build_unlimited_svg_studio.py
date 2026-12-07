@@ -22,6 +22,71 @@ from pathlib import Path
 REPO = Path("/Users/zeigewasgmbh/Developer/local-ai-tests")
 TARGET_DEMO = REPO / "docs/demos/v2/unlimited-svg-gex45.html"
 
+# Clean offline Phosphor-inspired "CH Duotone" icon registry (24x24 geometric grid, 0 CDN deps)
+# Secondary .ph-duo fills remain opacity:0 in neutral/inactive ("regular") state and illuminate to
+# opacity:.22 in .active, :hover, or .ph-duotone ("duotone") state per DESIGN.md.
+PH_ICONS = {
+    "crosshair": '<circle class="ph-duo" cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="8"/><path d="M12 2.5V5.5M12 18.5V21.5M2.5 12H5.5M18.5 12H21.5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>',
+    "upload": '<path class="ph-duo" d="M5 15h14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/><path d="M12 15V4M8 8l4-4 4 4M4.5 15v3.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V15"/>',
+    "download": '<path class="ph-duo" d="M5 15h14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/><path d="M12 4v11M8 11l4 4 4-4M4.5 15v3.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V15"/>',
+    "sidebar": '<rect class="ph-duo" x="15" y="4.5" width="5.5" height="15" rx="1.5"/><rect x="3.5" y="4.5" width="17" height="15" rx="2.2"/><path d="M15 4.5v15"/>',
+    "undo": '<path d="M8.5 7.5H4V12"/><path d="M4.5 11.2A7.5 7.5 0 0 1 19.5 14"/>',
+    "redo": '<path d="M15.5 7.5H20V12"/><path d="M19.5 11.2A7.5 7.5 0 0 0 4.5 14"/>',
+    "reset": '<path d="M4.5 9.5V4.5M4.5 9.5H9.5"/><path d="M5.2 9.5A7.5 7.5 0 1 1 5 14.5"/>',
+    "ruler": '<rect class="ph-duo" x="3.5" y="7" width="17" height="10" rx="2"/><rect x="3.5" y="7" width="17" height="10" rx="2"/><path d="M8 7v3.8M12 7v2.6M16 7v3.8"/>',
+    "magnet": '<path class="ph-duo" d="M6 4.5h3.5V11a2.5 2.5 0 0 0 5 0V4.5H18V11a6 6 0 0 1-12 0z"/><path d="M6 4.5V11a6 6 0 0 0 12 0V4.5h-3.5V11a2.5 2.5 0 0 1-5 0V4.5zM6 8.5h3.5M14.5 8.5H18"/>',
+    "vector": '<path class="ph-duo" d="M4.5 17.5C4.5 11.5 8 7.5 12 7.5s7.5 4 7.5 10z"/><path d="M4.5 17.5C4.5 11.5 8 7.5 12 7.5s7.5 4 7.5 10M5.5 7.5h13"/><circle cx="12" cy="7.5" r="1.8" fill="currentColor" stroke="none"/><circle cx="4.5" cy="17.5" r="1.6"/><circle cx="19.5" cy="17.5" r="1.6"/>',
+    "play": '<path class="ph-duo" d="M7.5 5.8a1 1 0 0 1 1.5-.86l9.8 6.2a1 1 0 0 1 0 1.72l-9.8 6.2a1 1 0 0 1-1.5-.86z"/><path d="M7.5 5.8a1 1 0 0 1 1.5-.86l9.8 6.2a1 1 0 0 1 0 1.72l-9.8 6.2a1 1 0 0 1-1.5-.86z"/>',
+    "stop": '<rect class="ph-duo" x="6" y="6" width="12" height="12" rx="2"/><rect x="6" y="6" width="12" height="12" rx="2"/>',
+    "copy": '<rect class="ph-duo" x="8.5" y="8.5" width="11" height="11" rx="2"/><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/>',
+    "check": '<path d="M5 12.5l4.6 4.6L19.2 7.5"/>',
+    "x": '<path d="M6 6l12 12M18 6L6 18"/>',
+    "lock": '<rect class="ph-duo" x="5" y="10.5" width="14" height="9.5" rx="2"/><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>',
+    "hand": '<path class="ph-duo" d="M8 12h9v2.5a5.5 5.5 0 0 1-10.3 2.7L4.8 13.5 8 12z"/><path d="M8 13V6.8a1.4 1.4 0 0 1 2.8 0V11M10.8 10.5V5.2a1.4 1.4 0 0 1 2.8 0v5.5M13.6 11V7a1.4 1.4 0 0 1 2.8 0v7a5.6 5.6 0 0 1-10.6 2.5l-1.5-3.1a1.3 1.3 0 0 1 2.2-1.4L8 13"/>',
+    "minus": '<path d="M5 12h14"/>',
+    "plus": '<path d="M12 5v14M5 12h14"/>',
+    "expand": '<path d="M15 4.5h4.5V9M9 4.5H4.5V9M15 19.5h4.5V15M9 19.5H4.5V15"/>',
+    "compress": '<path d="M19.5 9H15V4.5M4.5 9H9V4.5M19.5 15H15v4.5M4.5 15H9v4.5"/>',
+    "rect": '<rect class="ph-duo" x="3.5" y="5.5" width="17" height="13" rx="2"/><rect x="3.5" y="5.5" width="17" height="13" rx="2"/>',
+    "circle": '<circle class="ph-duo" cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="7.5"/>',
+    "line": '<path d="M6.3 17.7L17.7 6.3"/><circle cx="5" cy="19" r="1.8"/><circle cx="19" cy="5" r="1.8"/>',
+    "arrow": '<path d="M6 18L18 6M10 6h8v8"/>',
+    "textT": '<path d="M5.5 7.5V5.5h13v2M12 5.5v13M9 18.5h6"/>',
+    "sliders": '<circle class="ph-duo" cx="9.5" cy="7.5" r="2.3"/><circle class="ph-duo" cx="15" cy="16.5" r="2.3"/><path d="M4 7.5h3.2M11.8 7.5H20M4 16.5h8.7M17.3 16.5H20"/><circle cx="9.5" cy="7.5" r="2.3"/><circle cx="15" cy="16.5" r="2.3"/>',
+    "stack": '<path class="ph-duo" d="M12 4l8 4.3L12 12.6 4 8.3z"/><path d="M12 4l8 4.3L12 12.6 4 8.3zM4 12.2l8 4.3 8-4.3M4 16l8 4.3 8-4.3"/>',
+    "sparkle": '<path class="ph-duo" d="M12 3.2l2.1 6.7 6.7 2.1-6.7 2.1L12 20.8l-2.1-6.7L3.2 12l6.7-2.1z"/><path d="M12 3.2l2.1 6.7 6.7 2.1-6.7 2.1L12 20.8l-2.1-6.7L3.2 12l6.7-2.1z"/>',
+    "eye": '<path class="ph-duo" d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/>',
+    "eyeOff": '<path d="M3.5 3.5l17 17M10.4 6.2A9.6 9.6 0 0 1 12 6c6 0 9.5 6 9.5 6a16 16 0 0 1-3.3 3.9M6.7 7.6A15.4 15.4 0 0 0 2.5 12s3.5 6 9.5 6a9.6 9.6 0 0 0 3.7-.7"/>',
+    "trash": '<path class="ph-duo" d="M6.5 7h11l-.9 12a1.4 1.4 0 0 1-1.4 1.3H8.8A1.4 1.4 0 0 1 7.4 19z"/><path d="M4.5 7h15M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2M6.5 7l.9 12a1.4 1.4 0 0 0 1.4 1.3h6.4a1.4 1.4 0 0 0 1.4-1.3l.9-12M10 11v5M14 11v5"/>',
+    "crop": '<rect class="ph-duo" x="7" y="7" width="10" height="10" rx="1"/><path d="M7 3v12a2 2 0 0 0 2 2h12M3 7h12a2 2 0 0 1 2 2v12"/>',
+    "filePdf": '<path class="ph-duo" d="M6 3.5h8l4 4v13H6z"/><path d="M6 3.5h8l4 4v13H6zM14 3.5v4h4M9 12.5h6M9 16h4"/>',
+    "image": '<rect class="ph-duo" x="3.5" y="4.5" width="17" height="15" rx="2.5"/><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 16l4.8-4.8a1.2 1.2 0 0 1 1.7 0L14 15.2l2.3-2.3a1.2 1.2 0 0 1 1.7 0l2.5 2.6"/><circle cx="15.5" cy="9" r="1.4" fill="currentColor" stroke="none"/>',
+    "rotateCw": '<path d="M19.5 9.5V4.5M19.5 9.5h-5"/><path d="M18.8 9.5A7.5 7.5 0 1 0 19 14.5"/>',
+    "cpu": '<rect class="ph-duo" x="6.5" y="6.5" width="11" height="11" rx="2"/><rect x="6.5" y="6.5" width="11" height="11" rx="2"/><rect x="10" y="10" width="4" height="4" rx=".6"/><path d="M9.5 3.5v3M14.5 3.5v3M9.5 17.5v3M14.5 17.5v3M3.5 9.5h3M3.5 14.5h3M17.5 9.5h3M17.5 14.5h3"/>',
+    "activity": '<path d="M3 12h4l2.5-6 5 12 2.5-6h4"/>',
+    "gear": '<circle class="ph-duo" cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2M12 18.5v2M4.6 7.8l1.7 1M17.7 15.2l1.7 1M4.6 16.2l1.7-1M17.7 8.8l1.7-1"/>',
+    "lightning": '<path class="ph-duo" d="M13.5 3L5.5 13.5H12L10.5 21L18.5 10.5H12z"/><path d="M13.5 3L5.5 13.5H12L10.5 21L18.5 10.5H12z"/>',
+    "info": '<circle class="ph-duo" cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="8.5"/><path d="M12 11.2v4.8"/><circle cx="12" cy="8.2" r="1" fill="currentColor" stroke="none"/>',
+    "barcode": '<rect class="ph-duo" x="4" y="4" width="6" height="6" rx="1"/><rect class="ph-duo" x="14" y="4" width="6" height="6" rx="1"/><rect class="ph-duo" x="4" y="14" width="6" height="6" rx="1"/><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.5v2.5M19.5 14v5.5H14"/>',
+    "chevronLeft": '<path d="M15 6l-6 6 6 6"/>',
+    "chevronRight": '<path d="M9 6l6 6-6 6"/>',
+    "arrowUp": '<path d="M12 19V5M7 10l5-5 5 5"/>',
+    "arrowDown": '<path d="M12 5v14M7 14l5 5 5-5"/>',
+    "arrowsLeftRight": '<path d="M5 12h14M8.5 8.5L5 12l3.5 3.5M15.5 8.5L19 12l-3.5 3.5"/>',
+    "arrowSquareOut": '<path d="M14 5h5v5M19 5l-7.5 7.5M17.5 13.5V18a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V8A1.5 1.5 0 0 1 6 6.5h4.5"/>',
+    "lightbulb": '<path class="ph-duo" d="M12 3.5a6 6 0 0 0-3.5 10.9c.7.5 1 1.2 1 2.1h5c0-.9.3-1.6 1-2.1A6 6 0 0 0 12 3.5z"/><path d="M9.5 19.5h5M12 3.5a6 6 0 0 0-3.5 10.9c.7.5 1 1.2 1 2.1h5c0-.9.3-1.6 1-2.1A6 6 0 0 0 12 3.5z"/>',
+    "braces": '<path d="M9 5c-1.5 0-2 1-2 2.4v2.2c0 1.2-.8 2.4-2 2.4 1.2 0 2 1.2 2 2.4v2.2C7 18 7.5 19 9 19M15 5c1.5 0 2 1 2 2.4v2.2c0 1.2.8 2.4 2 2.4-1.2 0-2 1.2-2 2.4v2.2c0 1.4-.5 2.4-2 2.4"/>',
+    "distH": '<path d="M4.5 4v16M19.5 4v16"/><rect class="ph-duo" x="9.5" y="7" width="5" height="10" rx="1.2"/><rect x="9.5" y="7" width="5" height="10" rx="1.2"/>',
+    "distV": '<path d="M4 4.5h16M4 19.5h16"/><rect class="ph-duo" x="7" y="9.5" width="10" height="5" rx="1.2"/><rect x="7" y="9.5" width="10" height="5" rx="1.2"/>',
+    "spinner": '<circle cx="12" cy="12" r="8.5" opacity=".24"/><path d="M12 3.5A8.5 8.5 0 0 1 20.5 12"/>',
+}
+
+
+def ph_svg(name: str, size: int = 14, cls: str = "") -> str:
+    body = PH_ICONS.get(name, "")
+    c = f"ph-ic {cls}".strip()
+    return f'<svg class="{c}" width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{body}</svg>'
+
 SHARED_CSS = r'''
 :root {
   --bg:#080E1A; --surface:#101829; --surface2:#172238; --border:#253452;
@@ -48,54 +113,76 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--text);
 .seg-group{display:inline-flex;align-items:center;gap:2px;padding:2px;background:#080E1A;border:1px solid var(--border);border-radius:8px}
 .seg-group .btn{border-color:transparent;background:transparent;height:26px;padding:0 9px;border-radius:6px;font-size:11.5px;color:#94A3B8}
 .seg-group .btn:hover:not(:disabled){color:#fff;background:rgba(255,255,255,.06);border-color:transparent}
-.seg-group .btn.active{background:var(--accent);color:#08101E;font-weight:700}
+.seg-group .btn.active{background:rgba(255,170,58,.15);border-color:rgba(255,170,58,.48);color:#FFCA7A;font-weight:700}
 .seg-group .btn.case-btn.active{background:var(--red);color:#fff}
 .case-nav{display:inline-flex;align-items:center;gap:4px}
 .case-select{appearance:none;-webkit-appearance:none;color-scheme:dark;height:30px;width:274px;max-width:34vw;padding:0 28px 0 10px;border-radius:7px;border:1px solid var(--border);background-color:#080E1A;color:#F8FAFC;font-family:var(--font);font-size:12px;font-weight:700;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23FFAA3A' d='M2.5 4.2 6 7.8l3.5-3.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;cursor:pointer;text-overflow:ellipsis}
 .case-select:hover,.case-select:focus{outline:none;border-color:var(--accent)}
 .case-count-pill{font-family:var(--mono);font-size:10.5px;color:var(--muted);padding:0 6px;font-variant-numeric:tabular-nums;white-space:nowrap}
 
+/* Phosphor "CH Duotone" Icon Engine (regular inactive -> duotone on .active / :hover / .ph-duotone) */
+.ph-ic{display:inline-block;flex:none;vertical-align:middle;pointer-events:none}
+.ph-ic .ph-duo{fill:currentColor;stroke:none;opacity:0;transition:opacity .14s ease}
+.ph-ic.ph-duotone .ph-duo,
+.btn.active .ph-ic .ph-duo,
+.btn.primary .ph-ic .ph-duo,
+.btn.upload .ph-ic .ph-duo,
+.btn:hover:not(:disabled) .ph-ic .ph-duo,
+.zbtn.active .ph-ic .ph-duo,
+.zbtn:hover:not(:disabled) .ph-ic .ph-duo,
+.cbtn:hover .ph-ic .ph-duo,
+.stab.active .ph-ic .ph-duo{opacity:.22}
+.ph-spin{animation:gspin .85s linear infinite}
+
 /* Compact Workspace Toolbar (Row 2) */
 .workbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:4px 14px;background:#0C1322;border-bottom:1px solid var(--border);min-height:36px}
-.workbar .btn{height:26px;font-size:11.5px;padding:0 7px;border-radius:6px}
-.workbar .seg-group .btn{height:24px;padding:0 7px}
-.workbar .btn.wire{min-width:74px}
-.workbar .btn.rulers{min-width:64px}
-.workbar .btn.snap{min-width:52px}
-.workbar .btn.play{min-width:74px}
-.workbar .btn.copy{min-width:74px}
+.workbar .btn{height:26px;font-size:11.5px;padding:0 7px;border-radius:6px;gap:5px}
+.workbar .btn.icon{min-width:26px;padding:0}
+.workbar .seg-group .btn{height:24px;padding:0 8px}
+.workbar .btn.wire{min-width:86px}
+.workbar .btn.rulers{min-width:76px}
+.workbar .btn.snap{min-width:64px}
+.workbar .btn.play{min-width:78px}
+.workbar .btn.copy{min-width:86px}
+.workbar .btn.rulers,.workbar .btn.snap,.workbar .btn.wire{color:var(--muted);background:transparent;border-color:transparent}
+.workbar .btn.rulers:hover:not(:disabled),.workbar .btn.snap:hover:not(:disabled),.workbar .btn.wire:hover:not(:disabled){color:#F8FAFC;background:rgba(255,255,255,.05);border-color:var(--border)}
+.workbar .btn.rulers.active,.workbar .btn.snap.active,.workbar .btn.wire.active{background:rgba(255,170,58,.13);border-color:rgba(255,170,58,.46);color:#FFCA7A;font-weight:600}
 .workbar .range{width:48px}
 .tgroup{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .meta-strip{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;font-variant-numeric:tabular-nums;flex-wrap:wrap}
-.pill{padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--border);color:#CBD5E1;white-space:nowrap}
-.pill.ok{background:rgba(16,185,129,.14);border-color:rgba(16,185,129,.4);color:#34D399}
-.pill.acc{background:rgba(255,170,58,.14);border-color:rgba(255,170,58,.4);color:#FFCA7A}
+.pill{padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--border);color:#CBD5E1;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.pill.ok{background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.36);color:#34D399}
+.pill.acc{background:rgba(255,170,58,.12);border-color:rgba(255,170,58,.38);color:#FFCA7A}
 
 .sep{width:1px;height:18px;background:var(--border);margin:0 2px}
-.btn{appearance:none;border:1px solid var(--border);background:var(--surface2);color:#E2E8F0;font-family:var(--font);font-size:12px;font-weight:600;height:30px;padding:0 9px;border-radius:7px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-variant-numeric:tabular-nums;transition:border-color .12s,background .12s,color .12s}
+.btn{appearance:none;border:1px solid var(--border);background:var(--surface2);color:#E2E8F0;font-family:var(--font);font-size:12px;font-weight:600;height:30px;padding:0 10px;border-radius:7px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-variant-numeric:tabular-nums;transition:border-color .12s,background .12s,color .12s}
 .btn:hover:not(:disabled){border-color:var(--accent);color:#fff}
 .btn:disabled{opacity:.38;cursor:not-allowed}
-.btn.active{background:var(--accent);border-color:var(--accent);color:#08101E;font-weight:700}
+.btn.active{background:rgba(255,170,58,.15);border-color:rgba(255,170,58,.52);color:#FFCA7A;font-weight:700}
 .btn.case-btn.active{background:var(--red);border-color:var(--red);color:#fff}
 .btn.primary{background:var(--green);border-color:var(--green);color:#04281B;font-weight:700;min-width:86px}
+.btn.primary:hover:not(:disabled){background:#34D399;border-color:#34D399;color:#04281B}
 .btn.danger{border-color:rgba(230,57,70,.45);color:#FCA5A5}
 .btn.danger:hover:not(:disabled){background:rgba(230,57,70,.16);border-color:var(--red);color:#fff}
-.btn.toggle-insp{min-width:102px}
-.btn.toggle-insp.active{background:rgba(255,170,58,.16);border-color:rgba(255,170,58,.55);color:#FFCA7A}
-.btn.vcheck{min-width:122px;background:rgba(99,102,241,.16);border-color:rgba(129,140,248,.52);color:#C7D2FE;font-weight:700}
-.btn.vcheck:hover:not(:disabled){background:#6366F1;border-color:#818CF8;color:#fff}
-.btn.vcheck.active{background:rgba(99,102,241,.28);border-color:#818CF8;color:#fff}
-.btn.wire{min-width:74px}
-.btn.rulers{min-width:66px}
-.btn.snap{min-width:54px}
-.btn.play{min-width:82px}
-.btn.copy{min-width:86px}
-.btn.icon{min-width:28px;padding:0 6px}
-.btn.sm{height:27px;font-size:11.5px;padding:0 8px;border-radius:6px}
+.btn.dl-svg{min-width:74px}
+.btn.toggle-insp{min-width:104px}
+.btn.toggle-insp.active{background:rgba(255,170,58,.12);border-color:rgba(255,170,58,.46);color:#FFCA7A}
+.btn.vcheck{min-width:118px;background:var(--surface2);border-color:var(--border);color:#E2E8F0;font-weight:600}
+.btn.vcheck:hover:not(:disabled){background:rgba(99,102,241,.2);border-color:rgba(129,140,248,.62);color:#E0E7FF}
+.btn.vcheck.active{background:rgba(99,102,241,.22);border-color:rgba(129,140,248,.65);color:#E0E7FF;font-weight:700}
+.btn.vcheck.vcheck-cta{background:rgba(99,102,241,.2);border-color:rgba(129,140,248,.55);color:#E0E7FF;font-weight:700}
+.btn.vcheck.vcheck-cta:hover:not(:disabled){background:#6366F1;border-color:#818CF8;color:#fff}
+.btn.wire{min-width:86px}
+.btn.rulers{min-width:76px}
+.btn.snap{min-width:64px}
+.btn.play{min-width:80px}
+.btn.copy{min-width:88px}
+.btn.icon{min-width:28px;padding:0}
+.btn.sm{height:27px;font-size:11.5px;padding:0 8px;border-radius:6px;gap:5px}
 .range{accent-color:var(--accent);width:64px;cursor:pointer}
 
 /* Workspace with Collapsible Right Inspector Sidebar */
-.main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 376px;transition:grid-template-columns .18s ease}
+.main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 388px;transition:grid-template-columns .18s ease}
 .main.sidebar-collapsed{grid-template-columns:1fr 0px}
 .main.sidebar-collapsed .sidebar{border-left-width:0;opacity:0;pointer-events:none}
 @media(max-width:1040px){
@@ -114,21 +201,29 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--text);
 .pane.svg-pane.live-drawing .crud-strip{display:none}
 .live-pulse-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#10B981;margin-right:5px;animation:lpulse 1.1s ease-in-out infinite}
 @keyframes lpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.82)}}
-.phead{padding:5px 10px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--muted);flex-wrap:wrap}
-.phead-controls{display:flex;align-items:center;gap:4px;flex-wrap:nowrap}
-.zbtn{appearance:none;border:1px solid var(--border);background:#0C1322;color:#E2E8F0;font-family:var(--mono);font-size:11px;height:24px;min-width:26px;padding:0 6px;border-radius:5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;font-variant-numeric:tabular-nums;transition:border-color .12s,background .12s,color .12s}
+.phead{padding:5px 9px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;color:var(--muted);flex-wrap:nowrap;min-height:36px}
+.phead-title{color:#34D399;display:inline-flex;align-items:center;gap:5px;min-width:0;flex:1 1 60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phead-dot{width:6px;height:6px;border-radius:50%;background:#34D399;flex:none}
+.phead-controls{display:flex;align-items:center;gap:3px;flex-wrap:nowrap;flex:none}
+.zbtn{appearance:none;border:1px solid var(--border);background:#0C1322;color:#E2E8F0;font-family:var(--mono);font-size:11px;height:24px;min-width:24px;padding:0 5px;border-radius:5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;font-variant-numeric:tabular-nums;transition:border-color .12s,background .12s,color .12s}
 .zbtn:hover:not(:disabled){border-color:var(--accent);color:#fff}
 .zbtn:disabled{opacity:.35;cursor:not-allowed}
-.zbtn.active{background:rgba(255,170,58,.18);border-color:rgba(255,170,58,.65);color:#FFCA7A;font-weight:700}
-.zbtn.zpct{min-width:52px}
-.zbtn.zfit{min-width:34px}
-.zbtn.zhand{min-width:28px;padding:0 5px}
-.zbtn.zfs{min-width:96px;background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.42);color:#6EE7B7;font-weight:700}
-.zbtn.zfs:hover{background:#10B981;border-color:#10B981;color:#04281B}
-.zbtn.zfs.active{background:rgba(230,57,70,.18);border-color:rgba(230,57,70,.55);color:#FCA5A5}
+.zbtn.active{background:rgba(255,170,58,.15);border-color:rgba(255,170,58,.55);color:#FFCA7A;font-weight:700}
+.zbtn.zpct{min-width:44px;padding:0 4px}
+.zbtn.zfit{min-width:30px;padding:0 5px}
+.zbtn.zhand{width:24px;min-width:24px;padding:0}
+.zbtn.zfs{min-width:96px;padding:0 7px;background:#0C1322;border-color:var(--border);color:#E2E8F0;font-weight:600}
+.zbtn.zfs:hover{border-color:rgba(16,185,129,.65);background:rgba(16,185,129,.14);color:#6EE7B7}
+.zbtn.zfs.active{background:rgba(230,57,70,.16);border-color:rgba(230,57,70,.55);color:#FCA5A5;font-weight:700}
 .zbtn.zfs.active:hover{background:var(--red);border-color:var(--red);color:#fff}
 .fs-only{display:none}
-.zbtn.zfs-panel{min-width:76px}
+.zbtn.zfs-panel{min-width:74px;padding:0 7px}
+@media(max-width:1360px){
+  .phead{padding:5px 6px;gap:4px}
+  .cbtn{width:21px}
+  .zbtn.zpct{min-width:40px}
+  .zbtn.zfit{min-width:26px;padding:0 3px}
+}
 
 /* Fullscreen SVG Canvas Focus Mode (works in Desktop/Tablet PWA & cdbLAB iframe!) */
 body.canvas-fs .topbar,
@@ -183,13 +278,14 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
 
 /* Sidebar */
 .sidebar{background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;transition:opacity .15s ease}
-.stabs{display:grid;grid-template-columns:1.04fr .88fr .86fr .96fr 1.12fr 24px;gap:3px;padding:6px 6px;background:#0C1322;border-bottom:1px solid var(--border);align-items:center}
-.stab{appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);font-family:var(--font);font-size:11px;font-weight:700;height:29px;padding:0 3px;border-radius:7px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:3px;font-variant-numeric:tabular-nums}
-.stab.vcheck-tab{color:#C7D2FE}
-.stab.vcheck-tab.active{background:rgba(99,102,241,.2);border-color:rgba(129,140,248,.5);color:#E0E7FF}
-.stab.ai-tab{color:#6EE7B7}
-.stab.ai-tab.active{background:rgba(16,185,129,.16);border-color:rgba(16,185,129,.45);color:#6EE7B7}
-.stab-close{appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);width:24px;height:26px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+.stabs{display:flex;align-items:center;gap:2px;padding:5px 6px;background:#0C1322;border-bottom:1px solid var(--border)}
+.stab{appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);font-family:var(--font);font-size:10.8px;font-weight:600;height:29px;padding:0 5px;border-radius:7px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-variant-numeric:tabular-nums;flex:1 1 auto;min-width:0;transition:background .12s,color .12s,border-color .12s}
+.stab:hover{color:#F1F5F9;background:rgba(255,255,255,.04)}
+.stab.active{background:rgba(255,170,58,.12);border-color:rgba(255,170,58,.44);color:#FFCA7A;font-weight:700}
+.stab.vcheck-tab.active{background:rgba(99,102,241,.2);border-color:rgba(129,140,248,.52);color:#E0E7FF}
+.stab.ai-tab.active{background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.45);color:#6EE7B7}
+.stab .cnt{font-family:var(--mono);font-size:10px;opacity:.78}
+.stab-close{appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);width:24px;height:26px;flex:none;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .stab-close:hover{background:rgba(255,255,255,.08);color:#fff}
 
 /* Visual QA / Optik-Check Panel */
@@ -201,7 +297,7 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
 .vc-summary.ok{border-color:rgba(16,185,129,.45);background:linear-gradient(180deg,rgba(16,185,129,.08),#0C1322)}
 .vc-summary.warn{border-color:rgba(129,140,248,.48);background:linear-gradient(180deg,rgba(99,102,241,.1),#0C1322)}
 .vc-score-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.vc-score-pill{padding:2px 8px;border-radius:999px;font-family:var(--mono);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;background:rgba(16,185,129,.16);border:1px solid rgba(16,185,129,.45);color:#6EE7B7}
+.vc-score-pill{padding:2px 8px;border-radius:999px;font-family:var(--mono);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;background:rgba(16,185,129,.16);border:1px solid rgba(16,185,129,.45);color:#6EE7B7;display:inline-flex;align-items:center;gap:5px}
 .vc-score-pill.mid{background:rgba(255,170,58,.16);border-color:rgba(255,170,58,.45);color:#FDE68A}
 .vc-meta{font-family:var(--mono);font-size:10px;color:var(--muted)}
 .vc-summary-txt{font-size:12px;line-height:1.42;color:#E2E8F0}
@@ -213,7 +309,7 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
 .vc-card.applied{border-color:rgba(16,185,129,.45);background:rgba(16,185,129,.06)}
 .vc-card.dismissed{opacity:.58;border-style:dashed}
 .vc-card-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.vc-type{padding:2px 7px;border-radius:999px;font-family:var(--mono);font-size:10px;font-weight:700;white-space:nowrap}
+.vc-type{padding:2px 7px;border-radius:999px;font-family:var(--mono);font-size:10px;font-weight:700;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
 .vc-type.move{background:rgba(255,170,58,.15);border:1px solid rgba(255,170,58,.42);color:#FDE68A}
 .vc-type.text{background:rgba(99,102,241,.2);border:1px solid rgba(129,140,248,.5);color:#C7D2FE}
 .vc-delta{font-family:var(--mono);font-size:10.5px;color:#6EE7B7;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -250,7 +346,7 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
 .ai-pos-row strong{color:#E2E8F0;font-weight:600}
 .ai-pos-row span{color:#7DD3FC;font-family:var(--mono);font-size:10.5px;text-align:right;flex:none}
 .ai-bc-item{padding:6px 8px;border-radius:7px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.38);font-size:11px;color:#A7F3D0;display:flex;flex-direction:column;gap:2px}
-.ai-hint-item{padding:5px 8px;border-radius:7px;background:rgba(255,170,58,.1);border:1px solid rgba(255,170,58,.35);font-size:11px;color:#FDE68A}
+.ai-hint-item{padding:5px 8px;border-radius:7px;background:rgba(255,170,58,.1);border:1px solid rgba(255,170,58,.35);font-size:11px;color:#FDE68A;display:flex;align-items:flex-start;gap:6px}
 .ai-json-det summary{cursor:pointer;font-family:var(--mono);font-size:10.5px;color:var(--accent);user-select:none}
 .ai-json-pre{margin:6px 0 0;padding:7px 8px;background:#040812;border:1px solid #1E293B;border-radius:7px;font-family:var(--mono);font-size:10.5px;color:#BAE6FD;max-height:170px;overflow:auto;white-space:pre-wrap}
 .ai-composer{padding:8px 9px;border-top:1px solid var(--border);background:#0C1322;display:flex;flex-direction:column;gap:6px;flex:none}
@@ -261,9 +357,6 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
 .ai-input{flex:1;min-width:0;height:34px;padding:0 10px;border-radius:7px;border:1px solid var(--border);background:#070D19;color:#fff;font-family:var(--font);font-size:12px}
 .ai-input:focus{outline:none;border-color:var(--green)}
 .ai-send-btn{height:34px;min-width:74px;padding:0 10px}
-.stab:hover{color:#fff;background:rgba(255,255,255,.04)}
-.stab.active{background:var(--surface2);border-color:var(--border);color:var(--accent)}
-.stab .cnt{font-family:var(--mono);font-size:10.5px;opacity:.8}
 
 .spanel{flex:1;min-height:0;display:none;flex-direction:column}
 .spanel.active{display:flex}
@@ -271,7 +364,7 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
 /* Inspector */
 .insp-scroll{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:9px}
 .empty-card{background:#0C1322;border:1px dashed var(--border);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:7px}
-.empty-card h4{margin:0;font-size:13px;color:#fff}
+.empty-card h4{margin:0;font-size:13px;color:#fff;display:flex;align-items:center;gap:6px}
 .empty-card p{margin:0;font-size:11.5px;color:var(--muted);line-height:1.42}
 .tip-list{margin:2px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:#CBD5E1}
 .tip-list li{display:flex;align-items:flex-start;gap:6px}
@@ -338,12 +431,17 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
 .eye-btn.hidden-el{opacity:.4}
 .empty-filter{text-align:center;padding:18px 10px;color:var(--muted);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:8px}
 
-/* CRUD Create Strip inside SVG pane header */
-.crud-strip{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
-.cbtn{appearance:none;border:1px solid var(--border);background:#0C1322;color:#E2E8F0;font-family:var(--font);font-size:11px;font-weight:600;height:24px;padding:0 7px;border-radius:5px;cursor:pointer;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
-.cbtn:hover{border-color:var(--green);color:#fff;background:rgba(16,185,129,.16)}
-.btn.upload{background:rgba(230,57,70,.16);border-color:rgba(230,57,70,.55);color:#FECDD3;font-weight:700}
-.btn.upload:hover{background:var(--red);border-color:var(--red);color:#fff}
+/* Compact 1-Line Shape Icon Group inside SVG pane header */
+.crud-strip{display:inline-flex;align-items:center;gap:1px;padding:2px;background:#080E1A;border:1px solid var(--border);border-radius:6px;flex:none}
+.cbtn{appearance:none;border:1px solid transparent;background:transparent;color:#CBD5E1;width:24px;height:20px;padding:0;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:border-color .12s,background .12s,color .12s}
+.cbtn:hover{border-color:rgba(16,185,129,.55);color:#6EE7B7;background:rgba(16,185,129,.14)}
+/* Single Primary Topbar CTA (+ Bild / PDF) */
+.btn.upload{background:var(--red);border-color:var(--red);color:#fff;font-weight:700;min-width:110px}
+.btn.upload:hover{background:#FF4D5A;border-color:#FF4D5A;color:#fff}
+.crop-drop-icon{width:54px;height:54px;border-radius:14px;background:rgba(255,170,58,.1);border:1px solid rgba(255,170,58,.32);color:#FFCA7A;display:flex;align-items:center;justify-content:center}
+.sc-title{display:inline-flex;align-items:center;gap:6px}
+.live-dot-sm{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);flex:none}
+.inline-ic-row{display:inline-flex;align-items:center;gap:5px}
 
 /* Upload & Crop Modal (Zero-Scroll 2-Column Studio + Live GPU Queue Side Panel) */
 .crop-overlay{position:fixed;inset:0;background:rgba(4,8,16,.84);backdrop-filter:blur(6px);z-index:100;display:none;align-items:center;justify-content:center;padding:12px}
@@ -370,7 +468,7 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
 .pdf-bar{display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:5px 9px;border-radius:8px;background:rgba(59,130,246,.09);border:1px solid rgba(59,130,246,.32);flex:none}
 .pdf-bar.active{display:flex}
 .pdf-nav{display:flex;align-items:center;gap:6px}
-.pdf-tag{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.04em;color:#93C5FD;white-space:nowrap}
+.pdf-tag{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.04em;color:#93C5FD;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
 .btn.sm.pdf-step{width:28px;min-width:28px;height:26px;padding:0;justify-content:center;font-size:14px;font-weight:700;line-height:1}
 .pdf-page-txt{min-width:86px;text-align:center;font-family:var(--mono);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;color:#fff;white-space:nowrap}
 .pdf-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
@@ -418,7 +516,7 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
 .q-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;border-radius:7px;background:#070D19;border:1px solid #1E293B;font-family:var(--mono);font-size:11px;font-variant-numeric:tabular-nums;color:#CBD5E1}
 .q-row.active{border-color:rgba(16,185,129,.45);color:#A7F3D0}
 .q-row.wait{border-color:rgba(255,170,58,.38);color:#FDE68A}
-.q-row.idle{border-style:dashed;color:#94A3B8;font-family:var(--font);font-size:11.5px}
+.q-row.idle{border-style:dashed;color:#94A3B8;font-family:var(--font);font-size:11.5px;justify-content:flex-start;gap:6px}
 .q-dot{width:7px;height:7px;border-radius:50%;background:#10B981;flex:none;box-shadow:0 0 8px #10B981}
 .q-dot.wait{background:#FFAA3A;box-shadow:none}
 .q-dot.int{background:#38BDF8;box-shadow:0 0 8px #38BDF8}
@@ -451,8 +549,8 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
 .side-actions-sub .btn{height:30px;font-size:11.5px}
 .pill-link{text-decoration:none;transition:border-color .12s,color .12s}
 .pill-link:hover{border-color:var(--accent);color:#fff}
-.btn.upload.live-gex{background:rgba(16,185,129,.18);border-color:rgba(16,185,129,.65);color:#6EE7B7;font-weight:700}
-.btn.upload.live-gex:hover:not(:disabled){background:rgba(16,185,129,.3);border-color:#34D399;color:#fff}
+.btn.upload.live-gex{background:var(--green);border-color:var(--green);color:#04281B;font-weight:700}
+.btn.upload.live-gex:hover:not(:disabled){background:#34D399;border-color:#34D399;color:#04281B}
 .btn.session-reset{border-color:rgba(255,170,58,.45);color:#FFCA7A;background:rgba(255,170,58,.08)}
 .btn.session-reset:hover:not(:disabled){border-color:var(--accent);background:rgba(255,170,58,.2);color:#fff}
 .crop-ack{display:none;align-items:flex-start;gap:7px;padding:7px 9px;border-radius:8px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.35);font-size:11px;line-height:1.35;color:#D1FAE5;cursor:pointer;user-select:none}
@@ -486,6 +584,12 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
 SHARED_JS_CORE = r'''
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const SHAPE_SEL = 'path,rect,circle,ellipse,polygon,polyline,line,use,text';
+const PH_ICONS = __PH_ICONS_JSON__;
+function phIcon(name, size = 14, extraCls = '') {
+  const body = PH_ICONS[name] || '';
+  const cls = extraCls ? ('ph-ic ' + extraCls) : 'ph-ic';
+  return `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+}
 
 function parseSvgSafe(svgStr) {
   const doc = new DOMParser().parseFromString(svgStr || '', 'image/svg+xml');
@@ -531,7 +635,7 @@ function setSidebarOpen(open, announce = false) {
   if (b) {
     b.classList.toggle('active', sidebarOpen);
     b.setAttribute('aria-expanded', sidebarOpen ? 'true' : 'false');
-    b.textContent = sidebarOpen ? '◧ Inspektor' : '◨ Inspektor';
+    b.innerHTML = phIcon('sidebar', 14) + '<span>Inspektor</span>';
   }
   if (typeof updateFullscreenButtons === 'function') updateFullscreenButtons();
   const refit = () => {
@@ -1726,7 +1830,9 @@ function setHandMode(on) {
 function updateFullscreenButtons() {
   const fsBtn = document.getElementById('btnCanvasFs');
   if (fsBtn) {
-    fsBtn.textContent = canvasFullscreen ? '✕ Verlassen' : '⛶ Vollbild';
+    fsBtn.innerHTML = canvasFullscreen
+      ? (phIcon('compress', 13) + '<span>Verlassen</span>')
+      : (phIcon('expand', 13) + '<span>Vollbild</span>');
     fsBtn.classList.toggle('active', canvasFullscreen);
     fsBtn.setAttribute('aria-pressed', canvasFullscreen ? 'true' : 'false');
     fsBtn.title = canvasFullscreen ? 'Vollbild verlassen (Esc / F)' : 'SVG-Canvas im Vollbild bearbeiten (F)';
@@ -2071,8 +2177,8 @@ function renderAlignSectionHtml(count) {
         <button type="button" class="abtn" data-align="bottom" title="Unten ausrichten"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="12.5" width="12" height="1.5" rx=".7"/><rect x="4" y="2" width="3" height="9" rx="1"/><rect x="9" y="5" width="3" height="6" rx="1"/></svg></button>
       </div>
       <div class="dist-grid">
-        <button type="button" class="btn sm" data-dist="h" ${count < 3 ? 'disabled' : ''} title="Ab 3 ausgewählten Objekten: horizontal gleichmäßig verteilen">⫴ Horiz. verteilen</button>
-        <button type="button" class="btn sm" data-dist="v" ${count < 3 ? 'disabled' : ''} title="Ab 3 ausgewählten Objekten: vertikal gleichmäßig verteilen">☰ Vert. verteilen</button>
+        <button type="button" class="btn sm" data-dist="h" ${count < 3 ? 'disabled' : ''} title="Ab 3 ausgewählten Objekten: horizontal gleichmäßig verteilen">${phIcon('distH', 13)}<span>Horiz. verteilen</span></button>
+        <button type="button" class="btn sm" data-dist="v" ${count < 3 ? 'disabled' : ''} title="Ab 3 ausgewählten Objekten: vertikal gleichmäßig verteilen">${phIcon('distV', 13)}<span>Vert. verteilen</span></button>
       </div>
     </div>`;
 }
@@ -2120,11 +2226,11 @@ function renderInspector() {
       <div class="sec">
         <div class="sec-head">
           <div class="sel-badge"><span class="sel-tag multi">${validSel.length} Objekte</span><span>Mehrfachauswahl</span></div>
-          <button type="button" class="btn sm" id="btnDeselect" title="Auswahl aufheben">✕</button>
+          <button type="button" class="btn sm icon" id="btnDeselect" title="Auswahl aufheben" aria-label="Auswahl aufheben">${phIcon('x', 13)}</button>
         </div>
         <div class="act-grid">
-          <button type="button" class="btn sm" id="btnDup">⧉ Alle duplizieren</button>
-          <button type="button" class="btn sm danger" id="btnDelete">🗑 Alle löschen</button>
+          <button type="button" class="btn sm" id="btnDup">${phIcon('copy', 13)}<span>Alle duplizieren</span></button>
+          <button type="button" class="btn sm danger" id="btnDelete">${phIcon('trash', 13)}<span>Alle löschen</span></button>
         </div>
       </div>
       ${renderAlignSectionHtml(validSel.length)}
@@ -2179,12 +2285,12 @@ function renderInspector() {
   box.innerHTML = `
     <div class="sec">
       <div class="sec-head">
-        <div class="sel-badge"><span class="sel-tag">&lt;${tag}&gt;</span><span>${bcFmt ? ('📱 ' + bcFmt) : (el.getAttribute('id') ? '#'+el.getAttribute('id') : (isText ? (el.textContent||'').trim().slice(0,18) : (parentGrp ? 'in #'+parentGrp.getAttribute('id') : 'Vektorform')))}</span></div>
-        <button type="button" class="btn sm" id="btnDeselect" title="Auswahl aufheben">✕</button>
+        <div class="sel-badge"><span class="sel-tag">&lt;${tag}&gt;</span><span class="inline-ic-row">${bcFmt ? (phIcon('barcode', 13, 'ph-duotone') + escHtml(bcFmt)) : (el.getAttribute('id') ? '#'+escHtml(el.getAttribute('id')) : (isText ? escHtml((el.textContent||'').trim().slice(0,18)) : (parentGrp ? 'in #'+escHtml(parentGrp.getAttribute('id')) : 'Vektorform')))}</span></div>
+        <button type="button" class="btn sm icon" id="btnDeselect" title="Auswahl aufheben" aria-label="Auswahl aufheben">${phIcon('x', 13)}</button>
       </div>
       <div class="act-grid">
-        <button type="button" class="btn sm" id="btnSelGroup" ${parentGrp ? '' : 'disabled'}>↑ Gruppe${parentGrp ? ' (#'+parentGrp.getAttribute('id').slice(0,11)+')' : ''}</button>
-        <button type="button" class="btn sm" id="btnDup">⧉ Duplizieren</button>
+        <button type="button" class="btn sm" id="btnSelGroup" ${parentGrp ? '' : 'disabled'}>${phIcon('arrowUp', 13)}<span>Gruppe${parentGrp ? ' (#'+escHtml(parentGrp.getAttribute('id').slice(0,11))+')' : ''}</span></button>
+        <button type="button" class="btn sm" id="btnDup">${phIcon('copy', 13)}<span>Duplizieren</span></button>
       </div>
     </div>
 
@@ -2193,8 +2299,8 @@ function renderInspector() {
       <div class="sec-head"><span class="sec-title" style="color:#34D399">2D-Barcode · Bit-exakt &amp; scanbar</span><span class="sc-badge ok">${bcFmt}</span></div>
       <div class="bc-payload" id="bcPayloadBox"></div>
       <div class="act-grid">
-        <button type="button" class="btn sm" id="btnCopyBc">📋 Inhalt kopieren</button>
-        ${bcIsUrl ? '<a class="btn sm" id="btnOpenBcUrl" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Link öffnen ↗</a>' : '<span class="btn sm" style="opacity:.55;cursor:default">100 % Vektor</span>'}
+        <button type="button" class="btn sm" id="btnCopyBc">${phIcon('copy', 13)}<span>Inhalt kopieren</span></button>
+        ${bcIsUrl ? `<a class="btn sm" id="btnOpenBcUrl" target="_blank" rel="noopener noreferrer" style="text-decoration:none"><span>Link öffnen</span>${phIcon('arrowSquareOut', 12)}</a>` : '<span class="btn sm" style="opacity:.55;cursor:default">100 % Vektor</span>'}
       </div>
     </div>` : ''}
 
@@ -2242,10 +2348,10 @@ function renderInspector() {
     <div class="sec">
       <div class="sec-head"><span class="sec-title">Ebenen-Reihenfolge &amp; Aktion</span></div>
       <div class="act-grid">
-        <button type="button" class="btn sm" id="btnFront">↑ Nach vorne</button>
-        <button type="button" class="btn sm" id="btnBack">↓ Nach hinten</button>
-        <button type="button" class="btn sm" id="btnToggleVis">${el.style.display === 'none' ? '👁 Einblenden' : '🚫 Ausblenden'}</button>
-        <button type="button" class="btn sm danger" id="btnDelete">🗑 Löschen</button>
+        <button type="button" class="btn sm" id="btnFront">${phIcon('arrowUp', 13)}<span>Nach vorne</span></button>
+        <button type="button" class="btn sm" id="btnBack">${phIcon('arrowDown', 13)}<span>Nach hinten</span></button>
+        <button type="button" class="btn sm" id="btnToggleVis">${el.style.display === 'none' ? (phIcon('eye', 13) + '<span>Einblenden</span>') : (phIcon('eyeOff', 13) + '<span>Ausblenden</span>')}</button>
+        <button type="button" class="btn sm danger" id="btnDelete">${phIcon('trash', 13)}<span>Löschen</span></button>
       </div>
     </div>
     ${renderGuidesSectionHtml()}`;
@@ -2408,7 +2514,7 @@ function renderLayerList() {
     const sty = getEffectiveStyle(el);
     const bcFmt = el.getAttribute('data-barcode-format') || '';
     const bcTxt = el.getAttribute('data-barcode-text') || '';
-    const title = bcFmt ? `📱 ${bcFmt} (${bcTxt.slice(0, 20)}${bcTxt.length > 20 ? '…' : ''})` : (isGrp ? `#${id} (Gruppe)` : describeEl(el));
+    const title = bcFmt ? `${bcFmt} (${bcTxt.slice(0, 20)}${bcTxt.length > 20 ? '…' : ''})` : (isGrp ? `#${id} (Gruppe)` : describeEl(el));
     const sub = bcFmt ? `Bit-exakt & 100 % scanbar · #${id}` : (isGrp ? `${el.querySelectorAll(SHAPE_SEL).length} Elemente` : `${sty.fillNone ? 'kein Fill' : sty.fillHex} · ${sty.strokeNone ? 'keine Kontur' : 'Kontur ' + sty.strokeHex}`);
     if (q && !(title + ' ' + sub + ' ' + tag).toLowerCase().includes(q)) return;
     shown++;
@@ -2416,7 +2522,8 @@ function renderLayerList() {
     row.className = 'litem' + (isGrp ? ' is-group' : '') + (selectedEls.includes(el) ? ' active' : '');
     row.dataset.eid = el.getAttribute('data-eid') || '';
     const swColor = sty.fillNone ? (sty.strokeNone ? 'transparent' : sty.strokeHex) : sty.fillHex;
-    row.innerHTML = `<span class="swatch" style="background:${swColor}"></span><div class="linfo"><div class="lname">${title}</div><div class="lsub">${sub}</div></div><button type="button" class="eye-btn ${el.style.display === 'none' ? 'hidden-el' : ''}" title="Ein-/Ausblenden">👁</button>`;
+    const bcLead = bcFmt ? phIcon('barcode', 12, 'ph-duotone') + ' ' : '';
+    row.innerHTML = `<span class="swatch" style="background:${swColor}"></span><div class="linfo"><div class="lname">${bcLead}${escHtml(title)}</div><div class="lsub">${escHtml(sub)}</div></div><button type="button" class="eye-btn ${el.style.display === 'none' ? 'hidden-el' : ''}" title="Ein-/Ausblenden" aria-label="Sichtbarkeit umschalten">${el.style.display === 'none' ? phIcon('eyeOff', 14) : phIcon('eye', 14)}</button>`;
     row.addEventListener('click', e => {
       if (e.target.closest('.eye-btn')) return;
       if (e.shiftKey) toggleSelectElement(el, { switchToInspector: true, fromList: true });
@@ -3298,7 +3405,7 @@ function wireCropModal(onApplyCustomSvg, liveHooks) {
     }
     if (qList) {
       if (items.length === 0) {
-        qList.innerHTML = `<div class="q-row idle">✓ Keine laufenden Jobs — dein Zuschnitt startet sofort ohne Wartezeit.</div>`;
+        qList.innerHTML = `<div class="q-row idle">${phIcon('check', 13)}<span>Keine laufenden Jobs — dein Zuschnitt startet sofort ohne Wartezeit.</span></div>`;
       } else {
         qList.innerHTML = items.map(it => {
           const isInt = it.scope === 'internal';
@@ -3306,8 +3413,8 @@ function wireCropModal(onApplyCustomSvg, liveHooks) {
           const dotCls = isInt ? 'q-dot int' : (isWait ? 'q-dot wait' : 'q-dot');
           const rowCls = isWait ? 'q-row wait' : 'q-row active';
           const left = isInt
-            ? `🔒 Interner BIK-Lauf (Vorrang)`
-            : (isWait ? `⏳ Lauf #${it.slot} (anonym · wartet)` : `⚡ Lauf #${it.slot} (anonym · aktiv)`);
+            ? `${phIcon('lock', 12)} Interner BIK-Lauf (Vorrang)`
+            : (isWait ? `${phIcon('spinner', 12, 'ph-spin')} Lauf #${it.slot} (anonym · wartet)` : `${phIcon('lightning', 12, 'ph-duotone')} Lauf #${it.slot} (anonym · aktiv)`);
           const right = isInt
             ? `${Number(it.elapsed_s || 0).toFixed(0)} s`
             : (isWait ? `${Number(it.elapsed_s || 0).toFixed(0)} s` : `${it.tokens || 0} Tok · ${Number(it.tok_per_s || 0).toFixed(0)} t/s · ${Number(it.elapsed_s || 0).toFixed(0)} s`);
@@ -3333,7 +3440,7 @@ function wireCropModal(onApplyCustomSvg, liveHooks) {
   if (hasLiveGpu) {
     if (openCropBtn) {
       openCropBtn.classList.add('live-gex');
-      openCropBtn.textContent = '⚡ + Bild / PDF';
+      openCropBtn.innerHTML = phIcon('upload', 14, 'ph-duotone') + '<span>Bild / PDF</span>';
       openCropBtn.title = window.__GEX45_DIRECT__
         ? 'Bild oder PDF (auch Bild-PDFs) zuschneiden & direkt auf GEX45 GPU vektorisieren (unlimitiert)'
         : 'Bild oder PDF (auch Bild-PDFs) zuschneiden & live auf deutscher GPU vektorisieren (50 Läufe/Tag)';
@@ -3347,7 +3454,7 @@ function wireCropModal(onApplyCustomSvg, liveHooks) {
     if (gexBtn) gexBtn.style.display = 'inline-flex';
     if (traceBtn) {
       traceBtn.classList.remove('primary');
-      traceBtn.textContent = '👁 Schnelltrace';
+      traceBtn.innerHTML = phIcon('vector', 14) + '<span>Schnelltrace</span>';
     }
     if (gexBtn) {
       gexBtn.addEventListener('click', async () => {
@@ -3356,7 +3463,7 @@ function wireCropModal(onApplyCustomSvg, liveHooks) {
           showToast('Bitte kurz das Datenschutz-Häkchen (Session-only · keine vertraulichen Daten) bestätigen.');
           return;
         }
-        const origLbl = gexBtn.textContent;
+        const origHtml = gexBtn.innerHTML;
         _gpuRunBusy = true;
         gexBtn.disabled = true;
         if (traceBtn) traceBtn.disabled = true;
@@ -3407,7 +3514,7 @@ function wireCropModal(onApplyCustomSvg, liveHooks) {
           activeLiveJobId = jobId;
           activeLiveApiBase = liveApiBase;
           const cb = document.getElementById('btnCancelLive');
-          if (cb) { cb.style.display = 'inline-flex'; cb.disabled = false; cb.textContent = '■ Abbrechen'; }
+          if (cb) { cb.style.display = 'inline-flex'; cb.disabled = false; cb.innerHTML = phIcon('stop', 12) + '<span>Abbrechen</span>'; }
           refreshPublicQuota();
 
           // Switch straight into Live Split-View Drawing mode (just like the demo video!)
@@ -3468,9 +3575,9 @@ function wireCropModal(onApplyCustomSvg, liveHooks) {
         } finally {
           activeLiveJobId = null;
           const cb = document.getElementById('btnCancelLive');
-          if (cb) { cb.style.display = 'none'; cb.disabled = false; cb.textContent = '■ Abbrechen'; }
+          if (cb) { cb.style.display = 'none'; cb.disabled = false; cb.innerHTML = phIcon('stop', 12) + '<span>Abbrechen</span>'; }
           _gpuRunBusy = false;
-          gexBtn.disabled = false; gexBtn.textContent = origLbl;
+          gexBtn.disabled = false; gexBtn.innerHTML = origHtml;
           if (traceBtn) traceBtn.disabled = false;
           if (progBox && !progBox.classList.contains('error')) progBox.classList.remove('active');
         }
@@ -3483,30 +3590,30 @@ function wireCropModal(onApplyCustomSvg, liveHooks) {
 
 function buildSvgPaneHtml(titleText) {
   const crudHtml = `
-    <div class="crud-strip">
-      <button type="button" class="cbtn" data-add="rect" title="Neues Rechteck hinzufügen">+ ▭ Rechteck</button>
-      <button type="button" class="cbtn" data-add="circle" title="Neuen Kreis / Stuhl hinzufügen">+ ○ Kreis</button>
-      <button type="button" class="cbtn" data-add="line" title="Neue Linie hinzufügen">+ ╱ Linie</button>
-      <button type="button" class="cbtn" data-add="arrow" title="Neuen Pfeil hinzufügen">+ ↗ Pfeil</button>
-      <button type="button" class="cbtn" data-add="text" title="Neues Textfeld hinzufügen">+ T Text</button>
+    <div class="crud-strip" role="group" aria-label="Form hinzufügen">
+      <button type="button" class="cbtn" data-add="rect" title="Rechteck hinzufügen" aria-label="Rechteck hinzufügen">${phIcon('rect', 13)}</button>
+      <button type="button" class="cbtn" data-add="circle" title="Kreis / Stuhl hinzufügen" aria-label="Kreis hinzufügen">${phIcon('circle', 13)}</button>
+      <button type="button" class="cbtn" data-add="line" title="Linie hinzufügen" aria-label="Linie hinzufügen">${phIcon('line', 13)}</button>
+      <button type="button" class="cbtn" data-add="arrow" title="Pfeil hinzufügen" aria-label="Pfeil hinzufügen">${phIcon('arrow', 13)}</button>
+      <button type="button" class="cbtn" data-add="text" title="Textfeld hinzufügen" aria-label="Textfeld hinzufügen">${phIcon('textT', 13)}</button>
     </div>`;
   const zoomHtml = `
     <div class="phead-controls">
-      <button type="button" class="zbtn fs-only" id="btnFsUndo" title="Rückgängig (⌘Z)" disabled>↶</button>
-      <button type="button" class="zbtn fs-only" id="btnFsRedo" title="Wiederholen (⇧⌘Z)" disabled>↷</button>
-      <button type="button" class="zbtn zhand ${handMode ? 'active' : ''}" id="btnHandTool" aria-pressed="${handMode ? 'true' : 'false'}" title="Hand-Werkzeug zum Verschieben (H oder Leertaste halten)">✋</button>
-      <button type="button" class="zbtn" id="btnZoomOut" title="Verkleinern (−)">−</button>
+      <button type="button" class="zbtn fs-only" id="btnFsUndo" title="Rückgängig (⌘Z)" aria-label="Rückgängig" disabled>${phIcon('undo', 13)}</button>
+      <button type="button" class="zbtn fs-only" id="btnFsRedo" title="Wiederholen (⇧⌘Z)" aria-label="Wiederholen" disabled>${phIcon('redo', 13)}</button>
+      <button type="button" class="zbtn zhand ${handMode ? 'active' : ''}" id="btnHandTool" aria-pressed="${handMode ? 'true' : 'false'}" aria-label="Hand-Werkzeug" title="Hand-Werkzeug zum Verschieben (H oder Leertaste halten)">${phIcon('hand', 14)}</button>
+      <button type="button" class="zbtn" id="btnZoomOut" title="Verkleinern (−)" aria-label="Verkleinern">${phIcon('minus', 12)}</button>
       <button type="button" class="zbtn zpct" id="btnZoomReset" title="Klick: Einpassen · Pinch / Strg+Rad bis 1200%">${Math.round(zoom*100)}%</button>
-      <button type="button" class="zbtn" id="btnZoomIn" title="Vergrößern (+)">+</button>
+      <button type="button" class="zbtn" id="btnZoomIn" title="Vergrößern (+)" aria-label="Vergrößern">${phIcon('plus', 12)}</button>
       <button type="button" class="zbtn zfit" id="btnZoomFit" title="Ganze Zeichnung einpassen (0)">Fit</button>
-      <button type="button" class="zbtn fs-only zfs-panel ${sidebarOpen ? 'active' : ''}" id="btnFsPanel" aria-pressed="${sidebarOpen ? 'true' : 'false'}" title="Inspektor &amp; Optik-Check im Vollbild ein-/ausblenden">◧ Panel</button>
-      <button type="button" class="zbtn zfs ${canvasFullscreen ? 'active' : ''}" id="btnCanvasFs" aria-pressed="${canvasFullscreen ? 'true' : 'false'}" title="SVG-Canvas im Vollbild bearbeiten (F)">${canvasFullscreen ? '✕ Verlassen' : '⛶ Vollbild'}</button>
+      <button type="button" class="zbtn fs-only zfs-panel ${sidebarOpen ? 'active' : ''}" id="btnFsPanel" aria-pressed="${sidebarOpen ? 'true' : 'false'}" title="Inspektor &amp; Optik-Check im Vollbild ein-/ausblenden">${phIcon('sidebar', 13)}<span>Panel</span></button>
+      <button type="button" class="zbtn zfs ${canvasFullscreen ? 'active' : ''}" id="btnCanvasFs" aria-pressed="${canvasFullscreen ? 'true' : 'false'}" title="SVG-Canvas im Vollbild bearbeiten (F)">${canvasFullscreen ? (phIcon('compress', 13) + '<span>Verlassen</span>') : (phIcon('expand', 13) + '<span>Vollbild</span>')}</button>
     </div>`;
   return `
     <div class="pane svg-pane ${liveDrawingActive ? 'live-drawing' : ''}" id="svgPane">
-      <div class="phead"><span id="svgPaneTitle" style="color:#34D399;display:inline-flex;align-items:center">${liveDrawingActive ? '<span class="live-pulse-dot"></span>' : '● '}${titleText}</span>${crudHtml}${zoomHtml}</div>
+      <div class="phead"><span id="svgPaneTitle" class="phead-title" title="${escHtml(titleText)}">${liveDrawingActive ? '<span class="live-pulse-dot"></span>' : '<span class="phead-dot"></span>'}<span>${escHtml(titleText)}</span></span>${crudHtml}${zoomHtml}</div>
       <div class="stage-shell ${showRulers ? '' : 'no-rulers'}" id="stageShell">
-        <div class="ruler-corner" id="rulerCorner" title="Klick: Mittel-Hilfslinien anlegen / alle leeren">✛</div>
+        <div class="ruler-corner" id="rulerCorner" title="Klick: Mittel-Hilfslinien anlegen / alle leeren">${phIcon('crosshair', 11)}</div>
         <canvas class="ruler-x" id="rulerX" title="Nach unten ziehen für horizontale Hilfslinie"></canvas>
         <canvas class="ruler-y" id="rulerY" title="Nach rechts ziehen für vertikale Hilfslinie"></canvas>
         <div class="stage" id="svgStage"><div class="stage-inner fit" id="svgMount"></div></div>
@@ -3614,11 +3721,11 @@ function wireSharedToolbar() {
   document.getElementById('rngBuild').addEventListener('input', e => { buildPct = Number(e.target.value); applyBuild(); });
   document.getElementById('btnPlay').addEventListener('click', () => {
     const b = document.getElementById('btnPlay');
-    if (playTimer) { clearInterval(playTimer); playTimer = null; b.textContent = '▶ Aufbau'; return; }
-    buildPct = 0; document.getElementById('rngBuild').value = '0'; applyBuild(); b.textContent = '■ Stopp';
+    if (playTimer) { clearInterval(playTimer); playTimer = null; b.innerHTML = phIcon('play', 13) + '<span>Aufbau</span>'; b.classList.remove('active'); return; }
+    buildPct = 0; document.getElementById('rngBuild').value = '0'; applyBuild(); b.innerHTML = phIcon('stop', 13) + '<span>Stopp</span>'; b.classList.add('active');
     playTimer = setInterval(() => {
       buildPct = Math.min(100, buildPct + 2); document.getElementById('rngBuild').value = String(buildPct); applyBuild();
-      if (buildPct >= 100) { clearInterval(playTimer); playTimer = null; b.textContent = '▶ Aufbau'; }
+      if (buildPct >= 100) { clearInterval(playTimer); playTimer = null; b.innerHTML = phIcon('play', 13) + '<span>Aufbau</span>'; b.classList.remove('active'); }
     }, 55);
   });
   document.getElementById('layerSearch').addEventListener('input', renderLayerList);
@@ -3629,9 +3736,9 @@ function wireSharedToolbar() {
   document.getElementById('txtClear').addEventListener('click', () => { document.getElementById('txtSearch').value=''; renderTextList(); });
   document.getElementById('btnCopy').addEventListener('click', async () => {
     const b = document.getElementById('btnCopy');
-    try { await navigator.clipboard.writeText(getSvgStr()); b.textContent = 'Kopiert ✓'; showToast('Editiertes SVG in Zwischenablage'); }
-    catch { b.textContent = 'Im Code-Tab'; }
-    setTimeout(() => { b.textContent = 'Kopieren'; }, 1500);
+    try { await navigator.clipboard.writeText(getSvgStr()); b.innerHTML = phIcon('check', 13) + '<span>Kopiert</span>'; showToast('Editiertes SVG in Zwischenablage'); }
+    catch { b.innerHTML = phIcon('copy', 13) + '<span>Code-Tab</span>'; }
+    setTimeout(() => { b.innerHTML = phIcon('copy', 13) + '<span>Kopieren</span>'; }, 1500);
   });
   wireAiPanelEvents();
   wireVisualCheckEvents();
@@ -3714,7 +3821,7 @@ function buildAiExtractHtml(payload) {
   }
   if (bcs.length) {
     bcs.forEach(b => {
-      html += `<div class="ai-bc-pill"><strong>📱 ${escHtml(b.format || '2D-Code')}:</strong> ${escHtml(b.inhalt || '')}${b.abgleich ? '<br><span style="color:#A7F3D0">✓ ' + escHtml(b.abgleich) + '</span>' : ''}</div>`;
+      html += `<div class="ai-bc-pill"><strong class="inline-ic-row">${phIcon('barcode', 13, 'ph-duotone')}${escHtml(b.format || '2D-Code')}:</strong> ${escHtml(b.inhalt || '')}${b.abgleich ? '<br><span class="inline-ic-row" style="color:#A7F3D0">' + phIcon('check', 12) + escHtml(b.abgleich) + '</span>' : ''}</div>`;
     });
   }
   if (hints.length) {
@@ -3731,7 +3838,7 @@ function renderAiChatLog() {
   if (aiLastExtracted && aiLastExtracted.data) {
     html += buildAiExtractHtml(aiLastExtracted);
   } else {
-    html += `<div class="ai-msg sys">Klicke oben auf <strong>⚡ Aus SVG auslesen</strong>, um strukturierte Felder, Tabellenzeilen &amp; 2D-Barcodes direkt mit unserem lokalen GEX45-Modell (<code>qwen3.5:4b</code>) aus dem Vektor-DOM auszulesen — 100 % lokal, 0 Bytes Cloud.</div>`;
+    html += `<div class="ai-msg sys">Klicke oben auf <strong>Aus SVG auslesen</strong>, um strukturierte Felder, Tabellenzeilen &amp; 2D-Barcodes direkt mit unserem lokalen GEX45-Modell (<code>qwen3.5:4b</code>) aus dem Vektor-DOM auszulesen — 100 % lokal, 0 Bytes Cloud.</div>`;
   }
   aiChatHistory.forEach(m => {
     const cls = m.role === 'user' ? 'user' : (m.role === 'sys' ? 'sys' : 'assistant');
@@ -3768,7 +3875,9 @@ function setAiBusyState(busy, label) {
   if (extBtn) {
     extBtn.disabled = busy;
     extBtn.setAttribute('aria-busy', busy ? 'true' : 'false');
-    extBtn.textContent = busy && label === 'extract' ? 'Liest SVG aus …' : '⚡ Aus SVG auslesen';
+    extBtn.innerHTML = (busy && label === 'extract')
+      ? (phIcon('spinner', 14, 'ph-spin') + '<span>Liest SVG aus …</span>')
+      : (phIcon('lightning', 14, 'ph-duotone') + '<span>Aus SVG auslesen</span>');
   }
   if (sendBtn) {
     sendBtn.disabled = busy;
@@ -3858,9 +3967,9 @@ function wireAiPanelEvents() {
     const b = document.getElementById('btnAiCopyJson');
     try {
       await navigator.clipboard.writeText(JSON.stringify(aiLastExtracted.data, null, 2));
-      if (b) b.textContent = 'Kopiert ✓';
-      showToast('JSON-Datensatz in Zwischenablage ✓');
-      setTimeout(() => { if (b) b.textContent = '{ } JSON'; }, 1500);
+      if (b) b.innerHTML = phIcon('check', 13) + '<span>Kopiert</span>';
+      showToast('JSON-Datensatz in Zwischenablage');
+      setTimeout(() => { if (b) b.innerHTML = phIcon('braces', 13) + '<span>JSON</span>'; }, 1500);
     } catch { showToast('Kopieren fehlgeschlagen'); }
   });
   document.getElementById('btnAiSend')?.addEventListener('click', () => {
@@ -3906,7 +4015,7 @@ function resetVisualCheckState() {
   const topBtn = document.getElementById('btnVisualCheck');
   if (topBtn) {
     topBtn.disabled = false;
-    topBtn.textContent = '🎯 Optik-Check';
+    topBtn.innerHTML = phIcon('crosshair', 14) + '<span>Optik-Check</span>';
     topBtn.removeAttribute('aria-busy');
     topBtn.classList.remove('active');
   }
@@ -3927,12 +4036,16 @@ function setVisualBusy(busy) {
   const runBtn = document.getElementById('btnVisualRun');
   if (topBtn) {
     topBtn.disabled = visualCheckBusy;
-    topBtn.textContent = visualCheckBusy ? '⏳ Prüft …' : '🎯 Optik-Check';
+    topBtn.innerHTML = visualCheckBusy
+      ? (phIcon('spinner', 14, 'ph-spin') + '<span>Prüft …</span>')
+      : (phIcon('crosshair', 14) + '<span>Optik-Check</span>');
     topBtn.setAttribute('aria-busy', visualCheckBusy ? 'true' : 'false');
   }
   if (runBtn) {
     runBtn.disabled = visualCheckBusy;
-    runBtn.textContent = visualCheckBusy ? '⏳ Prüft Bild & SVG …' : '🎯 Jetzt abgleichen';
+    runBtn.innerHTML = visualCheckBusy
+      ? (phIcon('spinner', 14, 'ph-spin') + '<span>Prüft Bild &amp; SVG …</span>')
+      : (phIcon('crosshair', 14, 'ph-duotone') + '<span>Jetzt abgleichen</span>');
     runBtn.setAttribute('aria-busy', visualCheckBusy ? 'true' : 'false');
   }
 }
@@ -4294,7 +4407,7 @@ function renderVisualPanel() {
     box.innerHTML = `
       <div class="vc-summary warn">
         <div class="vc-score-row">
-          <span class="vc-score-pill mid">⏳ Läuft …</span>
+          <span class="vc-score-pill mid">${phIcon('spinner', 12, 'ph-spin')}<span>Läuft …</span></span>
           <span class="vc-meta">Sub-Pixel + Lokales Vision-Modell</span>
         </div>
         <div class="vc-summary-txt">Rendere aktuelles SVG auf Original-Raster, messe Element-Versätze und prüfe mit unserem lokalen Vision-Modell auf GEX45 (0 Bytes Cloud) …</div>
@@ -4309,10 +4422,10 @@ function renderVisualPanel() {
     const hasApi = Boolean(getVisualCheckEndpointUrl());
     box.innerHTML = `
       <div class="empty-card">
-        <h4>🎯 Visueller Bildabgleich (Original ↔ SVG)</h4>
+        <h4>${phIcon('crosshair', 15, 'ph-duotone')}<span>Visueller Bildabgleich (Original ↔ SVG)</span></h4>
         <p>Vergleicht dein aktuelles SVG per <strong>Sub-Pixel-Kantenabgleich + lokalem Vision-Modell (GEX45)</strong> direkt mit dem Originalbild und schlägt gezielte Positions- &amp; Textkorrekturen vor.</p>
         <p style="color:#CBD5E1">Jeder Vorschlag zeigt eine <strong>Live-Zielvorschau direkt auf der Zeichenfläche</strong> und lässt sich <strong>einzeln übernehmen oder ignorieren</strong> (mit vollem ⌘Z-Undo).</p>
-        ${hasApi ? '' : '<p style="color:#FDE68A">Hinweis: Auf der statischen GitHub-Pages-Vorschau ist kein Vision-Server aktiv — nutze den Live-Optik-Check im <a href="https://cdblab.de/raum/oeffentlich/unlimited-svg" target="_blank" rel="noopener" style="color:#fff;font-weight:700">cdbLAB ↗</a> oder im GEX45 Direkt-Studio.</p>'}
+        ${hasApi ? '' : '<p style="color:#FDE68A">Hinweis: Auf der statischen GitHub-Pages-Vorschau ist kein Vision-Server aktiv — nutze den Live-Optik-Check im <a href="https://cdblab.de/raum/oeffentlich/unlimited-svg" target="_blank" rel="noopener" style="color:#fff;font-weight:700">cdbLAB</a> oder im GEX45 Direkt-Studio.</p>'}
       </div>`;
     return;
   }
@@ -4321,7 +4434,7 @@ function renderVisualPanel() {
   const props = Array.isArray(st.proposals) ? st.proposals : [];
   const openCnt = props.filter(p => p.status === 'pending').length;
   const appliedCnt = props.filter(p => p.status === 'applied').length;
-  if (cntBadge) cntBadge.textContent = openCnt > 0 ? String(openCnt) : (props.length ? '✓' : '');
+  if (cntBadge) cntBadge.textContent = openCnt > 0 ? String(openCnt) : (props.length ? '0' : '');
   if (diffBtn) {
     diffBtn.disabled = !st.diff_overlay_data_url;
     diffBtn.classList.toggle('active', visualDiffVisible);
@@ -4332,7 +4445,7 @@ function renderVisualPanel() {
   const scCls = sc >= 85 ? 'vc-score-pill' : 'vc-score-pill mid';
   const sumCls = openCnt === 0 ? 'vc-summary ok' : 'vc-summary warn';
   const notesHtml = (st.visual_notes || []).length
-    ? `<div style="display:flex;flex-direction:column;gap:3px;margin-top:2px">${st.visual_notes.map(n => `<div class="ai-hint-item">💡 ${escHtml(n)}</div>`).join('')}</div>`
+    ? `<div style="display:flex;flex-direction:column;gap:3px;margin-top:2px">${st.visual_notes.map(n => `<div class="ai-hint-item">${phIcon('lightbulb', 13, 'ph-duotone')}<span>${escHtml(n)}</span></div>`).join('')}</div>`
     : '';
 
   let html = `
@@ -4349,15 +4462,15 @@ function renderVisualPanel() {
         <span><span class="vc-dot" style="background:#38BDF8"></span>Diff: SVG</span>
       </div>
       ${notesHtml}
-      ${openCnt > 1 ? `<button type="button" class="btn primary sm" id="btnVisualApplyAll" style="width:100%">✓ Alle ${openCnt} offenen Vorschläge übernehmen</button>` : ''}
-      ${openCnt === 0 && appliedCnt > 0 ? `<div class="vc-status-lbl">✓ Alle gewählten Korrekturen übernommen — erneut „Jetzt abgleichen“ für frischen Score.</div>` : ''}
+      ${openCnt > 1 ? `<button type="button" class="btn primary sm" id="btnVisualApplyAll" style="width:100%">${phIcon('check', 13)}<span>Alle ${openCnt} offenen Vorschläge übernehmen</span></button>` : ''}
+      ${openCnt === 0 && appliedCnt > 0 ? `<div class="vc-status-lbl">${phIcon('check', 13)}<span>Alle gewählten Korrekturen übernommen — erneut „Jetzt abgleichen“ für frischen Score.</span></div>` : ''}
     </div>`;
 
   if (!props.length) {
     html += `
       <div class="empty-card" style="border-color:rgba(16,185,129,.42);border-style:solid">
-        <h4 style="color:#6EE7B7">✓ Alles sauber ausgerichtet</h4>
-        <p>Kein sichtbarer Positionsversatz (&ge; 3 px) und keine OCR-Tippfehler gegenüber dem Originalbild erkannt. Du kannst oben über <strong>👁 Diff</strong> trotzdem die Pixel-Überlagerung einblenden.</p>
+        <h4 style="color:#6EE7B7">${phIcon('check', 15)}<span>Alles sauber ausgerichtet</span></h4>
+        <p>Kein sichtbarer Positionsversatz (&ge; 3 px) und keine OCR-Tippfehler gegenüber dem Originalbild erkannt. Du kannst oben über <strong>Diff</strong> trotzdem die Pixel-Überlagerung einblenden.</p>
       </div>`;
   } else {
     props.forEach(p => {
@@ -4365,8 +4478,8 @@ function renderVisualPanel() {
         + (p.status === 'applied' ? ' applied' : (p.status === 'dismissed' ? ' dismissed' : ''))
         + (visualSelectedProposalId === p.id ? ' selected' : '');
       const typePill = p.type === 'move'
-        ? `<span class="vc-type move">↔ Position</span>`
-        : `<span class="vc-type text">Aa Text-Fix</span>`;
+        ? `<span class="vc-type move">${phIcon('arrowsLeftRight', 12)}<span>Position</span></span>`
+        : `<span class="vc-type text">${phIcon('textT', 12)}<span>Text-Fix</span></span>`;
       const deltaTxt = p.type === 'move'
         ? `<span class="vc-delta">Δx ${p.dx_px >= 0 ? '+' : ''}${p.dx_px}, Δy ${p.dy_px >= 0 ? '+' : ''}${p.dy_px} px · +${p.gain_pct}%</span>`
         : `<span class="vc-delta">OCR-Check</span>`;
@@ -4376,12 +4489,12 @@ function renderVisualPanel() {
       let foot = '';
       if (p.status === 'pending') {
         foot = `
-          <button type="button" class="btn vc-btn-apply" data-vc-apply="${escHtml(p.id)}">✓ Übernehmen</button>
-          <button type="button" class="btn vc-btn-skip" data-vc-skip="${escHtml(p.id)}">✕ Ignorieren</button>`;
+          <button type="button" class="btn vc-btn-apply" data-vc-apply="${escHtml(p.id)}">${phIcon('check', 13)}<span>Übernehmen</span></button>
+          <button type="button" class="btn vc-btn-skip" data-vc-skip="${escHtml(p.id)}">${phIcon('x', 13)}<span>Ignorieren</span></button>`;
       } else if (p.status === 'applied') {
         foot = `
-          <span class="vc-status-lbl">✓ Übernommen</span>
-          <button type="button" class="btn sm" data-vc-revert="${escHtml(p.id)}">↶ Rückgängig</button>`;
+          <span class="vc-status-lbl">${phIcon('check', 13)}<span>Übernommen</span></span>
+          <button type="button" class="btn sm" data-vc-revert="${escHtml(p.id)}">${phIcon('undo', 13)}<span>Rückgängig</span></button>`;
       } else {
         foot = `
           <span class="vc-status-lbl muted">Ignoriert</span>
@@ -4510,7 +4623,7 @@ DEMO_PICK_CARD = r'''
         <button type="button" class="btn sm" id="btnPickDemo">Beispiel-Element auswählen</button>
       </div>'''
 
-WORKBAR_LEFT_HTML = r'''
+WORKBAR_LEFT_HTML = f'''
       <div class="seg-group" role="group" aria-label="Ansicht">
         <button type="button" class="btn active" data-mode="split">Split</button>
         <button type="button" class="btn" data-mode="editor">Editor</button>
@@ -4518,33 +4631,33 @@ WORKBAR_LEFT_HTML = r'''
         <button type="button" class="btn" data-mode="code">Code</button>
       </div>
       <span class="sep"></span>
-      <button type="button" class="btn icon" id="btnUndo" title="Rückgängig (⌘Z)" disabled>↶</button>
-      <button type="button" class="btn icon" id="btnRedo" title="Wiederholen (⇧⌘Z)" disabled>↷</button>
-      <button type="button" class="btn" id="btnResetAll" title="Auf Original-Output zurücksetzen">Reset</button>
+      <button type="button" class="btn icon" id="btnUndo" title="Rückgängig (⌘Z)" aria-label="Rückgängig" disabled>{ph_svg("undo", 14)}</button>
+      <button type="button" class="btn icon" id="btnRedo" title="Wiederholen (⇧⌘Z)" aria-label="Wiederholen" disabled>{ph_svg("redo", 14)}</button>
+      <button type="button" class="btn" id="btnResetAll" title="Auf Original-Output zurücksetzen">{ph_svg("reset", 13)}<span>Reset</span></button>
       <span class="sep"></span>
-      <button type="button" class="btn rulers active" id="btnRulers" aria-pressed="true" title="Lineale &amp; Hilfslinien ein-/ausblenden">Lineale</button>
-      <button type="button" class="btn snap active" id="btnSnap" aria-pressed="true" title="Magnetisches Einrasten (Alt deaktiviert temporär)">Snap</button>
-      <button type="button" class="btn wire" id="btnWire" aria-pressed="false" title="Vektor-Konturen (Wireframe) hervorheben">Konturen</button>
+      <button type="button" class="btn rulers active" id="btnRulers" aria-pressed="true" title="Lineale &amp; Hilfslinien ein-/ausblenden">{ph_svg("ruler", 13)}<span>Lineale</span></button>
+      <button type="button" class="btn snap active" id="btnSnap" aria-pressed="true" title="Magnetisches Einrasten (Alt deaktiviert temporär)">{ph_svg("magnet", 13)}<span>Snap</span></button>
+      <button type="button" class="btn wire" id="btnWire" aria-pressed="false" title="Vektor-Konturen (Wireframe) hervorheben">{ph_svg("vector", 13)}<span>Konturen</span></button>
       <span class="sep"></span>
-      <button type="button" class="btn play" id="btnPlay" title="Vektor-Aufbau schrittweise abspielen">▶ Aufbau</button>
+      <button type="button" class="btn play" id="btnPlay" title="Vektor-Aufbau schrittweise abspielen">{ph_svg("play", 13)}<span>Aufbau</span></button>
       <input type="range" class="range" id="rngBuild" min="0" max="100" value="100" title="Vektor-Aufbau simulieren">
-      <button type="button" class="btn copy" id="btnCopy" title="Aktuelles SVG in die Zwischenablage kopieren">Kopieren</button>'''
+      <button type="button" class="btn copy" id="btnCopy" title="Aktuelles SVG in die Zwischenablage kopieren">{ph_svg("copy", 13)}<span>Kopieren</span></button>'''
 
-CROP_MODAL_HTML = r'''
+CROP_MODAL_HTML = f'''
 <div class="crop-overlay" id="cropOverlay" role="dialog" aria-modal="true" aria-label="Bild oder PDF hochladen &amp; zuschneiden">
   <div class="crop-modal">
     <div class="crop-head">
       <div>
-        <h3>✂️ Bild oder PDF zuschneiden (Crop) &amp; live auf GPU vektorisieren</h3>
+        <h3>{ph_svg("crop", 16, "ph-duotone")}<span>Bild oder PDF zuschneiden (Crop) &amp; live auf GPU vektorisieren</span></h3>
         <div class="crop-sub">PNG, JPG, WebP oder PDF (auch mehrseitige Bild-PDFs / Scans) ablegen, auswählen oder per ⌘V einfügen — 0 Bytes gespeichert.</div>
       </div>
-      <button type="button" class="btn sm" id="btnCloseCrop">✕ Schließen</button>
+      <button type="button" class="btn sm" id="btnCloseCrop">{ph_svg("x", 13)}<span>Schließen</span></button>
     </div>
     <div class="crop-body">
       <div class="crop-left">
         <input type="file" id="cropFileInput" accept=".png,.jpg,.jpeg,.webp,.pdf,application/pdf,image/*" style="display:none">
         <div class="crop-drop" id="cropDropZone">
-          <div style="font-size:30px">📐</div>
+          <div class="crop-drop-icon">{ph_svg("image", 28, "ph-duotone")}</div>
           <strong>Bild oder PDF hier ablegen, klicken oder per ⌘V einfügen</strong>
           <span>CAD-Ausschnitt, Grundriss, Typenschild, Beleg / Rechnung oder mehrseitiges Bild-PDF (PNG / JPG / WebP / PDF)</span>
         </div>
@@ -4555,17 +4668,17 @@ CROP_MODAL_HTML = r'''
               <button type="button" class="btn sm" data-crop-ar="1.6">16:10</button>
               <button type="button" class="btn sm" data-crop-ar="1.333">4:3</button>
               <button type="button" class="btn sm" data-crop-ar="1">1:1</button>
-              <button type="button" class="btn sm" id="btnCropRot">↻ 90°</button>
+              <button type="button" class="btn sm" id="btnCropRot">{ph_svg("rotateCw", 13)}<span>90°</span></button>
               <button type="button" class="btn sm" id="btnCropChangeImg">Andere Datei …</button>
             </div>
             <span class="pill acc" id="cropDims">0 × 0 px</span>
           </div>
           <div class="pdf-bar" id="cropPdfBar" role="region" aria-label="PDF-Seitenauswahl">
             <div class="pdf-nav">
-              <span class="pdf-tag">📄 PDF</span>
-              <button type="button" class="btn sm pdf-step" id="btnPdfPrev" title="Vorherige Seite (←)" aria-label="Vorherige Seite">‹</button>
+              <span class="pdf-tag">{ph_svg("filePdf", 13, "ph-duotone")}<span>PDF</span></span>
+              <button type="button" class="btn sm pdf-step" id="btnPdfPrev" title="Vorherige Seite (←)" aria-label="Vorherige Seite">{ph_svg("chevronLeft", 14)}</button>
               <span class="pdf-page-txt" id="pdfPageTxt">Seite 1 / 1</span>
-              <button type="button" class="btn sm pdf-step" id="btnPdfNext" title="Nächste Seite (→)" aria-label="Nächste Seite">›</button>
+              <button type="button" class="btn sm pdf-step" id="btnPdfNext" title="Nächste Seite (→)" aria-label="Nächste Seite">{ph_svg("chevronRight", 14)}</button>
             </div>
             <div class="pdf-meta">
               <span class="pdf-kind-pill" id="pdfKindPill">Bild-PDF (Scan)</span>
@@ -4596,13 +4709,13 @@ CROP_MODAL_HTML = r'''
 
       <aside class="crop-side">
         <div class="crop-banner warn" id="cropBannerStatic">
-          <span style="font-size:14px">ℹ️</span>
-          <div><strong>Statische GitHub-Pages-Demo (kein KI-Server):</strong> 0 Bytes Upload. Für echtes <strong>baidu/Unlimited-SVG live auf unserer deutschen GPU (50 Läufe/Tag)</strong>: im <a href="https://cdblab.de/raum/oeffentlich/unlimited-svg" target="_blank" rel="noopener" style="color:#fff;font-weight:700">öffentlichen cdbLAB testen ↗</a>!</div>
+          {ph_svg("info", 16, "ph-duotone")}
+          <div><strong>Statische GitHub-Pages-Demo (kein KI-Server):</strong> 0 Bytes Upload. Für echtes <strong>baidu/Unlimited-SVG live auf unserer deutschen GPU (50 Läufe/Tag)</strong>: im <a href="https://cdblab.de/raum/oeffentlich/unlimited-svg" target="_blank" rel="noopener" style="color:#fff;font-weight:700">öffentlichen cdbLAB testen</a>!</div>
         </div>
 
         <div class="side-card live" id="gpuQuotaCard" style="display:none">
           <div class="sc-head">
-            <span>🟢 Tageskontingent (GEX45 GPU)</span>
+            <span class="sc-title"><span class="live-dot-sm"></span><span>Tageskontingent (GEX45 GPU)</span></span>
             <span class="sc-badge ok" id="gpuQuotaBadge">Reset 00:00</span>
           </div>
           <div class="quota-big">
@@ -4614,16 +4727,16 @@ CROP_MODAL_HTML = r'''
 
         <div class="side-card" id="gpuQueueCard" style="display:none">
           <div class="sc-head">
-            <span>📡 Aktive GPU-Queue (anonym)</span>
+            <span class="sc-title">{ph_svg("activity", 13, "ph-duotone")}<span>Aktive GPU-Queue (anonym)</span></span>
             <span class="sc-badge ok" id="gpuQueueBadge">GPU frei</span>
           </div>
           <div class="q-list" id="gpuQueueList">
-            <div class="q-row idle">✓ Keine laufenden Jobs — dein Zuschnitt startet sofort.</div>
+            <div class="q-row idle">{ph_svg("check", 13)}<span>Keine laufenden Jobs — dein Zuschnitt startet sofort.</span></div>
           </div>
         </div>
 
         <div class="side-card">
-          <div class="sc-head"><span>⚙️ Einstellungen</span></div>
+          <div class="sc-head"><span class="sc-title">{ph_svg("gear", 13, "ph-duotone")}<span>Einstellungen</span></span></div>
           <div class="crop-params">
             <label class="crop-param" id="cropGexModeWrap" style="display:none">Unlimited-SVG Modus
               <select class="crop-select" id="selGexMode">
@@ -4670,10 +4783,10 @@ CROP_MODAL_HTML = r'''
         </div>
 
         <div class="side-actions">
-          <button type="button" class="btn primary" id="btnCropGex45" style="display:none">⚡ Mit Unlimited-SVG (GEX45 GPU)</button>
+          <button type="button" class="btn primary" id="btnCropGex45" style="display:none">{ph_svg("lightning", 14, "ph-duotone")}<span>Mit Unlimited-SVG (GEX45 GPU)</span></button>
           <div class="side-actions-sub">
-            <button type="button" class="btn primary" id="btnCropTrace">👁 Browser-Konturtrace</button>
-            <button type="button" class="btn" id="btnCropSavePng">⬇ Zuschnitt (PNG)</button>
+            <button type="button" class="btn primary" id="btnCropTrace">{ph_svg("vector", 14)}<span>Browser-Konturtrace</span></button>
+            <button type="button" class="btn" id="btnCropSavePng">{ph_svg("download", 14)}<span>Zuschnitt (PNG)</span></button>
           </div>
         </div>
       </aside>
@@ -4681,15 +4794,15 @@ CROP_MODAL_HTML = r'''
   </div>
 </div>'''
 
-SIDEBAR_HTML = r'''
+SIDEBAR_HTML = f'''
     <aside class="sidebar" id="studioSidebar">
       <div class="stabs">
-        <button type="button" class="stab active" data-stab="inspector">Inspektor</button>
-        <button type="button" class="stab" data-stab="layers">Elem <span class="cnt" id="layerCnt">0</span></button>
-        <button type="button" class="stab" data-stab="texts">Texte <span class="cnt" id="txtCnt">0</span></button>
-        <button type="button" class="stab vcheck-tab" data-stab="visual" title="Visueller Bildabgleich (Original ↔ SVG) mit Positions- &amp; Textvorschlägen">🎯 Optik <span class="cnt" id="vcTabCnt"></span></button>
-        <button type="button" class="stab ai-tab" data-stab="ai" title="Strukturierte Daten &amp; lokaler KI-Chat direkt aus dem SVG">✦ KI-Daten</button>
-        <button type="button" class="stab-close" id="btnCloseSidebar" title="Seitenleiste ausblenden">✕</button>
+        <button type="button" class="stab active" data-stab="inspector">{ph_svg("sliders", 13)}<span>Inspektor</span></button>
+        <button type="button" class="stab" data-stab="layers">{ph_svg("stack", 13)}<span>Elem</span><span class="cnt" id="layerCnt">0</span></button>
+        <button type="button" class="stab" data-stab="texts">{ph_svg("textT", 13)}<span>Texte</span><span class="cnt" id="txtCnt">0</span></button>
+        <button type="button" class="stab vcheck-tab" data-stab="visual" title="Visueller Bildabgleich (Original ↔ SVG) mit Positions- &amp; Textvorschlägen">{ph_svg("crosshair", 13)}<span>Optik</span><span class="cnt" id="vcTabCnt"></span></button>
+        <button type="button" class="stab ai-tab" data-stab="ai" title="Strukturierte Daten &amp; lokaler KI-Chat direkt aus dem SVG">{ph_svg("sparkle", 13)}<span>KI-Daten</span></button>
+        <button type="button" class="stab-close" id="btnCloseSidebar" title="Seitenleiste ausblenden" aria-label="Seitenleiste ausblenden">{ph_svg("x", 13)}</button>
       </div>
       <div class="spanel active" id="panel-inspector"><div class="insp-scroll" id="inspectorBody"></div></div>
       <div class="spanel" id="panel-layers">
@@ -4715,12 +4828,12 @@ SIDEBAR_HTML = r'''
       <div class="spanel" id="panel-visual">
         <div class="vc-head">
           <div class="ai-model-row">
-            <span style="color:#C7D2FE;font-weight:700">🎯 GEX45 Vision · Bildabgleich</span>
+            <span class="inline-ic-row" style="color:#C7D2FE;font-weight:700">{ph_svg("crosshair", 14, "ph-duotone")}<span>GEX45 Vision · Bildabgleich</span></span>
             <span>Sub-Pixel + Lokal</span>
           </div>
           <div class="vc-acts">
-            <button type="button" class="btn vcheck" id="btnVisualRun" style="flex:1;min-width:154px">🎯 Jetzt abgleichen</button>
-            <button type="button" class="btn" id="btnVisualDiff" style="min-width:74px" aria-pressed="false" disabled title="Rot/Cyan Pixel-Diff-Overlay direkt auf dem SVG ein-/ausblenden">👁 Diff</button>
+            <button type="button" class="btn vcheck vcheck-cta" id="btnVisualRun" style="flex:1;min-width:154px">{ph_svg("crosshair", 14, "ph-duotone")}<span>Jetzt abgleichen</span></button>
+            <button type="button" class="btn" id="btnVisualDiff" style="min-width:74px" aria-pressed="false" disabled title="Rot/Cyan Pixel-Diff-Overlay direkt auf dem SVG ein-/ausblenden">{ph_svg("eye", 14)}<span>Diff</span></button>
           </div>
         </div>
         <div class="vc-scroll" id="visualScroll"></div>
@@ -4728,12 +4841,12 @@ SIDEBAR_HTML = r'''
       <div class="spanel" id="panel-ai">
         <div class="ai-head">
           <div class="ai-model-row">
-            <span style="color:#6EE7B7;font-weight:700">🤖 GEX45 Lokal · qwen3.5:4b</span>
+            <span class="inline-ic-row" style="color:#6EE7B7;font-weight:700">{ph_svg("cpu", 14, "ph-duotone")}<span>GEX45 Lokal · qwen3.5:4b</span></span>
             <span id="aiModelMeta">0 Bytes Cloud</span>
           </div>
           <div class="ai-head-acts">
-            <button type="button" class="btn primary" id="btnAiExtract" style="flex:1;min-width:168px">⚡ Aus SVG auslesen</button>
-            <button type="button" class="btn" id="btnAiCopyJson" style="min-width:74px" title="Ausgelesenen JSON-Datensatz kopieren">{ } JSON</button>
+            <button type="button" class="btn primary" id="btnAiExtract" style="flex:1;min-width:168px">{ph_svg("lightning", 14, "ph-duotone")}<span>Aus SVG auslesen</span></button>
+            <button type="button" class="btn" id="btnAiCopyJson" style="min-width:78px" title="Ausgelesenen JSON-Datensatz kopieren">{ph_svg("braces", 13)}<span>JSON</span></button>
           </div>
         </div>
         <div class="ai-chat-log" id="aiChatLog"></div>
@@ -4753,7 +4866,11 @@ SIDEBAR_HTML = r'''
 
 
 def build_demo_html(cases_js: str, direct: bool = False, public_lab_api: str = "") -> str:
-    js_core = SHARED_JS_CORE.replace("__DEMO_PICK_CARD__", DEMO_PICK_CARD)
+    js_core = (
+        SHARED_JS_CORE
+        .replace("__DEMO_PICK_CARD__", DEMO_PICK_CARD)
+        .replace("__PH_ICONS_JSON__", json.dumps(PH_ICONS, ensure_ascii=False))
+    )
     if direct:
         env_badge = "GEX45 DIREKT"
         pwa_head = (
@@ -4818,10 +4935,10 @@ def build_demo_html(cases_js: str, direct: bool = False, public_lab_api: str = "
       <div class="case-nav" id="caseBtns" role="group" aria-label="Beispiele &amp; eigenes Bild"></div>
     </div>
     <div class="top-right">
-      <button type="button" class="btn vcheck" id="btnVisualCheck" title="Visuellen Abgleich (Original ↔ SVG) mit lokalem Vision-Modell starten &amp; Vorschläge einzeln bestätigen">🎯 Optik-Check</button>
-      <button type="button" class="btn upload" id="btnOpenCrop" title="Bild oder PDF (auch Bild-PDFs) hochladen, zuschneiden (Crop) &amp; vektorisieren">+ Bild / PDF</button>
-      <button type="button" class="btn primary" id="btnDl" title="Aktuelles SVG herunterladen">↓ SVG</button>
-      <button type="button" class="btn toggle-insp active" id="btnToggleSidebar" aria-expanded="true" title="Inspektor, Elemente &amp; Texte rechts ein-/ausblenden">◧ Inspektor</button>
+      <button type="button" class="btn vcheck" id="btnVisualCheck" title="Visuellen Abgleich (Original ↔ SVG) mit lokalem Vision-Modell starten &amp; Vorschläge einzeln bestätigen">{ph_svg("crosshair", 14)}<span>Optik-Check</span></button>
+      <button type="button" class="btn upload" id="btnOpenCrop" title="Bild oder PDF (auch Bild-PDFs) hochladen, zuschneiden (Crop) &amp; vektorisieren">{ph_svg("upload", 14, "ph-duotone")}<span>Bild / PDF</span></button>
+      <button type="button" class="btn dl-svg" id="btnDl" title="Aktuelles SVG herunterladen">{ph_svg("download", 14)}<span>SVG</span></button>
+      <button type="button" class="btn toggle-insp active" id="btnToggleSidebar" aria-expanded="true" title="Inspektor, Elemente &amp; Texte rechts ein-/ausblenden">{ph_svg("sidebar", 14)}<span>Inspektor</span></button>
     </div>
   </header>
   <div class="workbar">
@@ -4840,13 +4957,13 @@ def build_demo_html(cases_js: str, direct: bool = False, public_lab_api: str = "
       <span class="ld-kpi" id="ldTps">0,0 t/s</span>
       <span class="ld-kpi" id="ldTime">0,0 s</span>
       <div class="ld-bar-wrap"><div class="ld-bar-fill" id="ldBarFill"></div></div>
-      <button type="button" class="btn sm danger" id="btnCancelLive" style="display:none;min-width:96px" title="Aktuellen GPU-Lauf sofort abbrechen">■ Abbrechen</button>
-      <button type="button" class="btn sm" id="btnDismissLiveBar" title="Leiste ausblenden">✕</button>
+      <button type="button" class="btn sm danger" id="btnCancelLive" style="display:none;min-width:96px" title="Aktuellen GPU-Lauf sofort abbrechen">{ph_svg("stop", 12)}<span>Abbrechen</span></button>
+      <button type="button" class="btn sm icon" id="btnDismissLiveBar" title="Leiste ausblenden" aria-label="Leiste ausblenden">{ph_svg("x", 13)}</button>
     </div>
   </div>
   <div class="repair-bar" id="repairNotice" role="status">
-    <span id="repairNoticeTxt"></span>
-    <button type="button" class="btn sm" id="btnDismissRepair">✕ Ausblenden</button>
+    <span id="repairNoticeTxt" class="inline-ic-row"></span>
+    <button type="button" class="btn sm" id="btnDismissRepair">{ph_svg("x", 13)}<span>Ausblenden</span></button>
   </div>
   <div class="main">
     <div class="canvas-area" id="canvasArea"></div>
@@ -4874,8 +4991,10 @@ function renderView() {{
   area.classList.toggle('wireframe', wire);
   const c = CASES[curIdx];
   const paneLbl = liveDrawingActive
-    ? 'ZEICHNET LIVE AUF GEX45 …'
-    : (c.isCustom ? ('EIGENES SVG · ' + (c.filename || c.sub || '').slice(0, 32)) : (c.title + ' · SVG-EDITOR'));
+    ? 'LIVE …'
+    : (mode === 'split'
+      ? (c.isCustom ? 'SVG' : 'SVG')
+      : (c.isCustom ? ('EIGENES SVG · ' + (c.filename || c.sub || '').slice(0, 32)) : (c.title + ' · SVG-EDITOR')));
   if (mode === 'split') {{
     const sp = document.createElement('div'); sp.className = 'split';
     sp.innerHTML = `<div class="pane"><div class="phead"><span>ORIGINAL (PNG)</span><span>${{c.isCustom ? (c.width + '×' + c.height + ' px Crop') : '1600 px Input'}}</span></div><div class="stage"><div class="stage-inner fit"><img src="${{c.orig}}" alt="Original"></div></div></div>` + buildSvgPaneHtml(paneLbl);
@@ -4930,7 +5049,7 @@ function renderCaseButtons() {{
 
   const prev = document.createElement('button');
   prev.type = 'button'; prev.className = 'btn icon'; prev.id = 'btnPrevCase';
-  prev.textContent = '‹'; prev.title = 'Vorheriges Beispiel';
+  prev.innerHTML = phIcon('chevronLeft', 14); prev.title = 'Vorheriges Beispiel'; prev.setAttribute('aria-label', 'Vorheriges Beispiel');
   prev.disabled = liveDrawingActive || curIdx <= 0;
   prev.addEventListener('click', () => {{ if (!liveDrawingActive && curIdx > 0) loadCase(curIdx - 1); }});
   cb.appendChild(prev);
@@ -4955,7 +5074,7 @@ function renderCaseButtons() {{
 
   const next = document.createElement('button');
   next.type = 'button'; next.className = 'btn icon'; next.id = 'btnNextCase';
-  next.textContent = '›'; next.title = 'Nächstes Beispiel';
+  next.innerHTML = phIcon('chevronRight', 14); next.title = 'Nächstes Beispiel'; next.setAttribute('aria-label', 'Nächstes Beispiel');
   next.disabled = liveDrawingActive || curIdx >= CASES.length - 1;
   next.addEventListener('click', () => {{ if (!liveDrawingActive && curIdx < CASES.length - 1) loadCase(curIdx + 1); }});
   cb.appendChild(next);
@@ -4971,7 +5090,8 @@ function renderCaseButtons() {{
     rb.className = 'btn session-reset icon';
     rb.id = 'btnResetSession';
     rb.title = 'Session leeren: eigenes Bild rückstandslos aus dem Speicher löschen';
-    rb.textContent = '↺';
+    rb.setAttribute('aria-label', 'Session leeren');
+    rb.innerHTML = phIcon('reset', 14);
     rb.addEventListener('click', resetSessionToExamples);
     cb.appendChild(rb);
   }}
@@ -4988,7 +5108,8 @@ function loadCase(idx) {{
   if (rb && rt) {{
     if (c.notice) {{
       const isOk = c.notice.startsWith('✓') && !c.truncated;
-      rt.textContent = isOk ? c.notice : ('ℹ️ ' + c.notice);
+      const cleanNotice = c.notice.replace(/^✓\s*/, '');
+      rt.innerHTML = (isOk ? phIcon('check', 14) : phIcon('info', 14, 'ph-duotone')) + '<span>' + escHtml(cleanNotice) + '</span>';
       rb.classList.add('active');
       rb.classList.toggle('success', isOk);
     }} else {{
@@ -5003,8 +5124,8 @@ function loadCase(idx) {{
     ? `${{Number(c.wall_s).toFixed(1).replace('.', ',')}} s · ${{c.shapes}} Shapes · ${{c.texts_count || 0}} Text`
     : (liveDrawingActive ? 'Zeichnet live …' : `${{c.shapes}} Shapes · ${{c.texts_count || 0}} Text · ${{kb}} KB`);
   const rightPill = (window.__GEX45_DIRECT__ || window.__LAB_PUBLIC_API__)
-    ? `<span class="pill" title="0 Bytes gespeichert · Upload wird sofort nach Auslieferung gelöscht">🔒 Session-only</span>`
-    : `<a class="pill pill-link" href="https://cdblab.de/raum/oeffentlich/unlimited-svg" target="_blank" rel="noopener">cdbLAB Live-Demo ↗</a>`;
+    ? `<span class="pill" title="0 Bytes gespeichert · Upload wird sofort nach Auslieferung gelöscht">${{phIcon('lock', 12)}}<span>Session-only</span></span>`
+    : `<a class="pill pill-link" href="https://cdblab.de/raum/oeffentlich/unlimited-svg" target="_blank" rel="noopener"><span>cdbLAB Live-Demo</span>${{phIcon('arrowSquareOut', 12)}}</a>`;
   document.getElementById('metaPills').innerHTML = `<span class="pill ok" title="${{detailTitle}}">${{statTxt}}</span>${{rightPill}}`;
   renderCaseButtons();
 
@@ -5127,7 +5248,11 @@ loadCase(curIdx);
 
 
 def build_gex45_module() -> str:
-    js_core = SHARED_JS_CORE.replace("__DEMO_PICK_CARD__", "")
+    js_core = (
+        SHARED_JS_CORE
+        .replace("__DEMO_PICK_CARD__", "")
+        .replace("__PH_ICONS_JSON__", json.dumps(PH_ICONS, ensure_ascii=False))
+    )
     html_tpl = f'''<!doctype html>
 <html lang="de">
 <head>
@@ -5156,17 +5281,17 @@ def build_gex45_module() -> str:
       </div>
     </div>
     <div class="top-right">
-      <button type="button" class="btn vcheck" id="btnVisualCheck" title="Visuellen Abgleich (Original ↔ SVG) mit lokalem Vision-Modell starten &amp; Vorschläge einzeln bestätigen">🎯 Optik-Check</button>
-      <button type="button" class="btn upload" id="btnOpenCrop" title="Bild oder PDF (auch Bild-PDFs) hochladen, zuschneiden &amp; vektorisieren">+ Bild / PDF</button>
-      <button type="button" class="btn primary" id="btnDl" title="SVG herunterladen">↓ SVG</button>
-      <button type="button" class="btn toggle-insp active" id="btnToggleSidebar" aria-expanded="true" title="Inspektor ein-/ausblenden">◧ Inspektor</button>
+      <button type="button" class="btn vcheck" id="btnVisualCheck" title="Visuellen Abgleich (Original ↔ SVG) mit lokalem Vision-Modell starten &amp; Vorschläge einzeln bestätigen">{ph_svg("crosshair", 14)}<span>Optik-Check</span></button>
+      <button type="button" class="btn upload" id="btnOpenCrop" title="Bild oder PDF (auch Bild-PDFs) hochladen, zuschneiden &amp; vektorisieren">{ph_svg("upload", 14, "ph-duotone")}<span>Bild / PDF</span></button>
+      <button type="button" class="btn dl-svg" id="btnDl" title="SVG herunterladen">{ph_svg("download", 14)}<span>SVG</span></button>
+      <button type="button" class="btn toggle-insp active" id="btnToggleSidebar" aria-expanded="true" title="Inspektor ein-/ausblenden">{ph_svg("sidebar", 14)}<span>Inspektor</span></button>
     </div>
   </header>
   <div class="workbar">
     <div class="tgroup">{WORKBAR_LEFT_HTML}</div>
     <div class="meta-strip" id="metaPills">
       <span class="pill ok" title="__GPU__ · Peak VRAM __VRAM__ GB · Temp __TEMP__ · ViewBox: __CROP_LBL__ · IDs: __IDS_FIXED__">__WALL_S__ s · __TPS__ t/s · __SHAPES__ Shapes · __TEXTS_N__ Text</span>
-      <span class="pill" title="Upload wird nach der Konvertierung sofort gelöscht (0 Bytes gespeichert)">🔒 Session-only</span>
+      <span class="pill" title="Upload wird nach der Konvertierung sofort gelöscht (0 Bytes gespeichert)">{ph_svg("lock", 12)}<span>Session-only</span></span>
     </div>
   </div>
   <div class="live-draw-bar" id="liveDrawBar" role="status">
@@ -5181,13 +5306,13 @@ def build_gex45_module() -> str:
       <span class="ld-kpi" id="ldTps">0,0 t/s</span>
       <span class="ld-kpi" id="ldTime">0,0 s</span>
       <div class="ld-bar-wrap"><div class="ld-bar-fill" id="ldBarFill"></div></div>
-      <button type="button" class="btn sm danger" id="btnCancelLive" style="display:none;min-width:96px" title="Aktuellen GPU-Lauf sofort abbrechen">■ Abbrechen</button>
-      <button type="button" class="btn sm" id="btnDismissLiveBar" title="Leiste ausblenden">✕</button>
+      <button type="button" class="btn sm danger" id="btnCancelLive" style="display:none;min-width:96px" title="Aktuellen GPU-Lauf sofort abbrechen">{ph_svg("stop", 12)}<span>Abbrechen</span></button>
+      <button type="button" class="btn sm icon" id="btnDismissLiveBar" title="Leiste ausblenden" aria-label="Leiste ausblenden">{ph_svg("x", 13)}</button>
     </div>
   </div>
   <div class="repair-bar __NOTICE_CLASS__" id="repairNotice" role="status">
-    <span id="repairNoticeTxt">__NOTICE_TEXT__</span>
-    <button type="button" class="btn sm" id="btnDismissRepair">✕ Ausblenden</button>
+    <span id="repairNoticeTxt" class="inline-ic-row">{ph_svg("info", 14, "ph-duotone")}<span>__NOTICE_TEXT__</span></span>
+    <button type="button" class="btn sm" id="btnDismissRepair">{ph_svg("x", 13)}<span>Ausblenden</span></button>
   </div>
   <div class="main">
     <div class="canvas-area" id="canvasArea"></div>
@@ -5206,7 +5331,7 @@ function renderView() {{
   const area = document.getElementById('canvasArea');
   area.innerHTML = '';
   area.classList.toggle('wireframe', wire);
-  const paneLbl = liveDrawingActive ? 'ZEICHNET LIVE AUF GEX45 …' : 'GEX45 SVG-EDITOR';
+  const paneLbl = liveDrawingActive ? 'LIVE …' : (mode === 'split' ? 'SVG' : 'GEX45 SVG-EDITOR');
   if (mode === 'split') {{
     const sp = document.createElement('div'); sp.className = 'split';
     sp.innerHTML = `<div class="pane"><div class="phead"><span>ORIGINAL (PNG)</span><span>Input</span></div><div class="stage"><div class="stage-inner fit"><img src="${{ORIG_URI}}" alt="Original"></div></div></div>` + buildSvgPaneHtml(paneLbl);
@@ -5273,7 +5398,8 @@ wireCropModal(res => {{
   if (rb && rt) {{
     if (res.notice) {{
       const isOk = res.notice.startsWith('✓') && !res.truncated;
-      rt.textContent = isOk ? res.notice : ('ℹ️ ' + res.notice);
+      const cleanNotice = res.notice.replace(/^✓\s*/, '');
+      rt.innerHTML = (isOk ? phIcon('check', 14) : phIcon('info', 14, 'ph-duotone')) + '<span>' + escHtml(cleanNotice) + '</span>';
       rb.classList.add('active');
       rb.classList.toggle('success', isOk);
     }} else {{
@@ -5283,7 +5409,7 @@ wireCropModal(res => {{
   if (res.wall_s) {{
     document.getElementById('metaPills').innerHTML = `
       <span class="pill ok" title="Peak VRAM ${{Number(res.peak_vram_gb||0).toFixed(2).replace('.',',')}} GB · ${{res.tokens}} Tokens · Temp ${{Number(res.temp||0).toFixed(1).replace('.',',')}}">${{Number(res.wall_s).toFixed(1).replace('.',',')}} s · ${{Number(res.tok_per_s||0).toFixed(0)}} t/s · ${{res.shapes}} Shapes · ${{res.texts||0}} Text</span>
-      <span class="pill">🔒 Session-only</span>`;
+      <span class="pill">${{phIcon('lock', 12)}}<span>Session-only</span></span>`;
   }}
   initSvg();
   setSidebarOpen(true, false);
@@ -5370,7 +5496,7 @@ if ('serviceWorker' in navigator && window.isSecureContext && location.protocol.
         '        "__CROP_LBL__": "zugeschnitten ✓" if cropped else "original",\n'
         '        "__IDS_FIXED__": str(ids_fixed),\n'
         '        "__NOTICE_CLASS__": "active" if notice_raw else "",\n'
-        '        "__NOTICE_TEXT__": ("ℹ️ " + _h.escape(notice_raw)) if notice_raw else "",\n'
+        '        "__NOTICE_TEXT__": _h.escape(notice_raw) if notice_raw else "",\n'
         '        "__ORIG_JSON__": json.dumps(orig_data_uri).replace("</", "<\\\\/"),\n'
         '        "__SVG_JSON__": json.dumps(svg_code).replace("</", "<\\\\/"),\n'
         '        "__DL_JSON__": json.dumps(dl_name),\n'
