@@ -394,6 +394,12 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
 .ld-kpi.acc{border-color:rgba(16,185,129,.45);color:#6EE7B7}
 .ld-bar-wrap{width:110px;height:7px;background:#172238;border-radius:999px;overflow:hidden}
 .ld-bar-fill{height:100%;width:10%;background:linear-gradient(90deg,#10B981,#FFAA3A);border-radius:999px;transition:width .35s ease}
+.ai-extract-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;flex-wrap:wrap}
+.ai-doc-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:rgba(16,185,129,.16);border:1px solid rgba(16,185,129,.45);color:#6EE7B7;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.02em}
+.ai-md-h{font-weight:800;color:#FFCA7A;font-size:12px;margin:8px 0 3px;letter-spacing:.01em}
+.ai-md-h:first-child{margin-top:0}
+.ai-code{margin:6px 0;padding:8px 9px;border-radius:7px;background:#050A14;border:1px solid #1E293B;font-family:var(--mono);font-size:10.5px;line-height:1.45;color:#A7F3D0;overflow-x:auto;white-space:pre;max-height:260px}
+.ai-inline-code{font-family:var(--mono);font-size:11px;padding:1px 4px;border-radius:4px;background:rgba(255,255,255,.08);color:#7DD3FC}
 '''
 
 SHARED_JS_CORE = r'''
@@ -3192,6 +3198,33 @@ function escHtml(s) {
     .replace(/"/g, '&quot;');
 }
 
+function renderAiMarkdown(raw) {
+  const txt = String(raw == null ? '' : raw);
+  const blocks = [];
+  const withPlaceholders = txt.replace(/```[a-zA-Z0-9_-]*\n?([\s\S]*?)```/g, (_, code) => {
+    const idx = blocks.length;
+    blocks.push(`<pre class="ai-code">${escHtml(code.trim())}</pre>`);
+    return `@@CODEBLOCK_${idx}@@`;
+  });
+  const lines = withPlaceholders.split('\n').map(ln => {
+    const t = ln.trim();
+    if (/^@@CODEBLOCK_\d+@@$/.test(t)) return t;
+    let safe = escHtml(ln);
+    safe = safe.replace(/`([^`]+)`/g, '<code class="ai-inline-code">$1</code>');
+    safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    if (/^#{1,4}\s+/.test(safe)) {
+      return `<div class="ai-md-h">${safe.replace(/^#{1,4}\s+/, '')}</div>`;
+    }
+    if (/^[-*]\s+/.test(safe)) {
+      return `<div style="padding-left:10px;text-indent:-8px;margin:2px 0">• ${safe.replace(/^[-*]\s+/, '')}</div>`;
+    }
+    return safe === '' ? '<div style="height:5px"></div>' : `<div>${safe}</div>`;
+  });
+  let out = lines.join('');
+  blocks.forEach((b, i) => { out = out.replace(`@@CODEBLOCK_${i}@@`, b); });
+  return out;
+}
+
 function buildAiExtractHtml(payload) {
   if (!payload || !payload.data) return '';
   const d = payload.data;
@@ -3246,7 +3279,7 @@ function renderAiChatLog() {
   }
   aiChatHistory.forEach(m => {
     const cls = m.role === 'user' ? 'user' : (m.role === 'sys' ? 'sys' : 'assistant');
-    const body = escHtml(m.content || '').replace(/\n/g, '<br>');
+    const body = m.role === 'assistant' ? renderAiMarkdown(m.content || '') : escHtml(m.content || '').replace(/\n/g, '<br>');
     const foot = m.meta ? `<div class="ai-meta">${escHtml(m.meta)}</div>` : '';
     html += `<div class="ai-msg ${cls}">${body}${foot}</div>`;
   });
