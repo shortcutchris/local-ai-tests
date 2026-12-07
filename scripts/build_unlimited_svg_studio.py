@@ -341,6 +341,9 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
 .crop-ack input{width:14px;height:14px;margin-top:1px;accent-color:var(--green);cursor:pointer;flex:none}
 .repair-bar{display:none;align-items:center;justify-content:space-between;gap:12px;padding:7px 16px;background:rgba(255,170,58,.12);border-bottom:1px solid rgba(255,170,58,.42);color:#FDE68A;font-size:12px;line-height:1.4}
 .repair-bar.active{display:flex}
+.repair-bar.success{background:rgba(16,185,129,.13);border-bottom-color:rgba(16,185,129,.45);color:#A7F3D0}
+.bc-card{background:linear-gradient(180deg,rgba(16,185,129,.1),#0C1322);border:1px solid rgba(16,185,129,.42)}
+.bc-payload{font-family:var(--mono);font-size:11px;color:#A7F3D0;background:#070D19;border:1px solid #1E293B;border-radius:6px;padding:6px 8px;word-break:break-all;user-select:text;-webkit-user-select:text}
 .live-draw-bar{display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 16px;background:linear-gradient(90deg,rgba(16,185,129,.16),rgba(8,14,26,.96));border-bottom:1px solid rgba(16,185,129,.5);color:#A7F3D0;font-family:var(--mono);font-size:11.5px;font-variant-numeric:tabular-nums}
 .live-draw-bar.active{display:flex}
 .live-draw-bar.error{background:rgba(230,57,70,.16);border-bottom-color:rgba(230,57,70,.55);color:#FCA5A5}
@@ -667,6 +670,8 @@ function getSvgStr() {
     n.removeAttribute('data-editable');
     n.removeAttribute('data-eid');
     n.removeAttribute('data-atomic');
+    n.removeAttribute('data-barcode-format');
+    n.removeAttribute('data-barcode-text');
     n.classList.remove('sel-text');
     if (n.getAttribute('class') === '') n.removeAttribute('class');
     if (n.style && n.style.opacity === '0' && buildPct < 100) n.style.opacity = '';
@@ -1863,6 +1868,15 @@ function renderInspector() {
       ${renderGuidesSectionHtml()}`;
 
     document.getElementById('btnDeselect').addEventListener('click', () => selectElement(null));
+  if (bcFmt) {
+    const pb = document.getElementById('bcPayloadBox');
+    if (pb) pb.textContent = bcTxt;
+    const ou = document.getElementById('btnOpenBcUrl');
+    if (ou) ou.href = bcTxt;
+    document.getElementById('btnCopyBc')?.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(bcTxt); showToast('Barcode-Inhalt kopiert ✓'); } catch {}
+    });
+  }
     document.getElementById('btnDup').addEventListener('click', duplicateSelected);
     document.getElementById('btnDelete').addEventListener('click', deleteSelected);
     wireAlignSectionEvents();
@@ -1883,6 +1897,9 @@ function renderInspector() {
   const el = validSel[0];
   const tag = el.tagName.toLowerCase();
   const isText = tag === 'text';
+  const bcFmt = el.getAttribute('data-barcode-format') || '';
+  const bcTxt = el.getAttribute('data-barcode-text') || '';
+  const bcIsUrl = /^https?:\/\//i.test(bcTxt);
   const st = ensureElState(el);
   const sty = getEffectiveStyle(el);
   const parentGrp = findSemanticGroup(el);
@@ -1890,7 +1907,7 @@ function renderInspector() {
   box.innerHTML = `
     <div class="sec">
       <div class="sec-head">
-        <div class="sel-badge"><span class="sel-tag">&lt;${tag}&gt;</span><span>${el.getAttribute('id') ? '#'+el.getAttribute('id') : (isText ? (el.textContent||'').trim().slice(0,18) : (parentGrp ? 'in #'+parentGrp.getAttribute('id') : 'Vektorform'))}</span></div>
+        <div class="sel-badge"><span class="sel-tag">&lt;${tag}&gt;</span><span>${bcFmt ? ('📱 ' + bcFmt) : (el.getAttribute('id') ? '#'+el.getAttribute('id') : (isText ? (el.textContent||'').trim().slice(0,18) : (parentGrp ? 'in #'+parentGrp.getAttribute('id') : 'Vektorform')))}</span></div>
         <button type="button" class="btn sm" id="btnDeselect" title="Auswahl aufheben">✕</button>
       </div>
       <div class="act-grid">
@@ -1898,6 +1915,16 @@ function renderInspector() {
         <button type="button" class="btn sm" id="btnDup">⧉ Duplizieren</button>
       </div>
     </div>
+
+    ${bcFmt ? `
+    <div class="sec bc-card">
+      <div class="sec-head"><span class="sec-title" style="color:#34D399">2D-Barcode · Bit-exakt &amp; scanbar</span><span class="sc-badge ok">${bcFmt}</span></div>
+      <div class="bc-payload" id="bcPayloadBox"></div>
+      <div class="act-grid">
+        <button type="button" class="btn sm" id="btnCopyBc">📋 Inhalt kopieren</button>
+        ${bcIsUrl ? '<a class="btn sm" id="btnOpenBcUrl" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Link öffnen ↗</a>' : '<span class="btn sm" style="opacity:.55;cursor:default">100 % Vektor</span>'}
+      </div>
+    </div>` : ''}
 
     ${renderAlignSectionHtml(1)}
 
@@ -1952,6 +1979,15 @@ function renderInspector() {
     ${renderGuidesSectionHtml()}`;
 
   document.getElementById('btnDeselect').addEventListener('click', () => selectElement(null));
+  if (bcFmt) {
+    const pb = document.getElementById('bcPayloadBox');
+    if (pb) pb.textContent = bcTxt;
+    const ou = document.getElementById('btnOpenBcUrl');
+    if (ou) ou.href = bcTxt;
+    document.getElementById('btnCopyBc')?.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(bcTxt); showToast('Barcode-Inhalt kopiert ✓'); } catch {}
+    });
+  }
   document.getElementById('btnSelGroup').addEventListener('click', () => {
     if (parentGrp) { selectElement(parentGrp); showToast('Gruppe gewählt: #' + parentGrp.getAttribute('id')); }
   });
@@ -2091,8 +2127,10 @@ function renderLayerList() {
     const tag = el.tagName.toLowerCase();
     const id = el.getAttribute('id') || '';
     const sty = getEffectiveStyle(el);
-    const title = isGrp ? `#${id} (Gruppe)` : describeEl(el);
-    const sub = isGrp ? `${el.querySelectorAll(SHAPE_SEL).length} Elemente` : `${sty.fillNone ? 'kein Fill' : sty.fillHex} · ${sty.strokeNone ? 'keine Kontur' : 'Kontur ' + sty.strokeHex}`;
+    const bcFmt = el.getAttribute('data-barcode-format') || '';
+    const bcTxt = el.getAttribute('data-barcode-text') || '';
+    const title = bcFmt ? `📱 ${bcFmt} (${bcTxt.slice(0, 20)}${bcTxt.length > 20 ? '…' : ''})` : (isGrp ? `#${id} (Gruppe)` : describeEl(el));
+    const sub = bcFmt ? `Bit-exakt & 100 % scanbar · #${id}` : (isGrp ? `${el.querySelectorAll(SHAPE_SEL).length} Elemente` : `${sty.fillNone ? 'kein Fill' : sty.fillHex} · ${sty.strokeNone ? 'keine Kontur' : 'Kontur ' + sty.strokeHex}`);
     if (q && !(title + ' ' + sub + ' ' + tag).toLowerCase().includes(q)) return;
     shown++;
     const row = document.createElement('div');
@@ -3454,8 +3492,14 @@ function loadCase(idx) {{
   const rb = document.getElementById('repairNotice');
   const rt = document.getElementById('repairNoticeTxt');
   if (rb && rt) {{
-    if (c.notice) {{ rt.textContent = 'ℹ️ ' + c.notice; rb.classList.add('active'); }}
-    else {{ rb.classList.remove('active'); }}
+    if (c.notice) {{
+      const isOk = c.notice.startsWith('✓') && !c.truncated;
+      rt.textContent = isOk ? c.notice : ('ℹ️ ' + c.notice);
+      rb.classList.add('active');
+      rb.classList.toggle('success', isOk);
+    }} else {{
+      rb.classList.remove('active', 'success');
+    }}
   }}
   const kb = ((c.svg_bytes || 0) / 1024).toFixed(1).replace('.', ',');
   const detailTitle = c.isCustom
@@ -3716,8 +3760,14 @@ wireCropModal(res => {{
   const rb = document.getElementById('repairNotice');
   const rt = document.getElementById('repairNoticeTxt');
   if (rb && rt) {{
-    if (res.notice) {{ rt.textContent = 'ℹ️ ' + res.notice; rb.classList.add('active'); }}
-    else {{ rb.classList.remove('active'); }}
+    if (res.notice) {{
+      const isOk = res.notice.startsWith('✓') && !res.truncated;
+      rt.textContent = isOk ? res.notice : ('ℹ️ ' + res.notice);
+      rb.classList.add('active');
+      rb.classList.toggle('success', isOk);
+    }} else {{
+      rb.classList.remove('active', 'success');
+    }}
   }}
   if (res.wall_s) {{
     document.getElementById('metaPills').innerHTML = `
