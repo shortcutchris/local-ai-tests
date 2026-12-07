@@ -252,6 +252,9 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
 .crop-banner.live{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.42);color:#A7F3D0}
 .gpu-prog{display:none;flex-direction:column;gap:8px;background:#070D19;border:1px solid rgba(16,185,129,.45);border-radius:10px;padding:12px 14px}
 .gpu-prog.active{display:flex}
+.gpu-prog.error{border-color:rgba(230,57,70,.65);background:#160B12}
+.gpu-prog.error .gpu-prog-phase{color:#FCA5A5}
+.gpu-prog.error .gpu-spin{animation:none;border-color:#E63946;background:#E63946}
 .gpu-prog-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-family:var(--mono);font-size:12px}
 .gpu-prog-phase{color:#34D399;font-weight:700;display:flex;align-items:center;gap:7px}
 .gpu-spin{width:12px;height:12px;border:2px solid rgba(52,211,153,.3);border-top-color:#34D399;border-radius:50%;animation:gspin .75s linear infinite;flex:none}
@@ -263,6 +266,14 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
 .gpu-stream{font-family:var(--mono);font-size:11px;color:#7DD3FC;background:#040812;border:1px solid #1E293B;border-radius:6px;padding:6px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pill-link{text-decoration:none;transition:border-color .12s,color .12s}
 .pill-link:hover{border-color:var(--accent);color:#fff}
+.btn.upload.live-gex{background:rgba(16,185,129,.18);border-color:rgba(16,185,129,.65);color:#6EE7B7;font-weight:700}
+.btn.upload.live-gex:hover:not(:disabled){background:rgba(16,185,129,.3);border-color:#34D399;color:#fff}
+.btn.session-reset{border-color:rgba(255,170,58,.45);color:#FFCA7A;background:rgba(255,170,58,.08)}
+.btn.session-reset:hover:not(:disabled){border-color:var(--accent);background:rgba(255,170,58,.2);color:#fff}
+.crop-ack{display:none;align-items:center;gap:8px;padding:8px 11px;border-radius:8px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.35);font-size:12px;color:#D1FAE5;cursor:pointer;user-select:none}
+.crop-ack input{width:15px;height:15px;accent-color:var(--green);cursor:pointer;flex:none}
+.repair-bar{display:none;align-items:center;justify-content:space-between;gap:12px;padding:7px 16px;background:rgba(255,170,58,.12);border-bottom:1px solid rgba(255,170,58,.42);color:#FDE68A;font-size:12px;line-height:1.4}
+.repair-bar.active{display:flex}
 '''
 
 SHARED_JS_CORE = r'''
@@ -2562,16 +2573,63 @@ function wireCropModal(onApplyCustomSvg) {
     showToast('Zugeschnittenes PNG gespeichert');
   });
 
-  // Action 3: Direct GEX45 Live Neural Convert with Real-Time Streaming Token Progress!
+  // Action 3: Live Neural Convert (Direct Tailnet GEX45 OR Hardened Public cdbLAB 50/day Gateway!)
   const gexBtn = document.getElementById('btnCropGex45');
   const traceBtn = document.getElementById('btnCropTrace');
   const bannerStatic = document.getElementById('cropBannerStatic');
   const bannerLive = document.getElementById('cropBannerLive');
+  const bannerPublic = document.getElementById('cropBannerPublic');
+  const ackWrap = document.getElementById('cropPublicAckWrap');
+  const ackChk = document.getElementById('cropPublicAck');
   const gexModeWrap = document.getElementById('cropGexModeWrap');
   const progBox = document.getElementById('gpuProgBox');
-  if (window.__GEX45_DIRECT__) {
+  const openCropBtn = document.getElementById('btnOpenCrop');
+  const publicApiBase = (window.__LAB_PUBLIC_API__ || '').replace(/\/$/, '');
+  const liveApiBase = window.__GEX45_DIRECT__ ? '' : publicApiBase;
+  const hasLiveGpu = Boolean(window.__GEX45_DIRECT__ || publicApiBase);
+
+  const refreshPublicQuota = async () => {
+    if (!publicApiBase || window.__GEX45_DIRECT__) return;
+    const txt = document.getElementById('cropBannerPublicTxt');
+    const bnr = bannerPublic;
+    try {
+      const r = await fetch(publicApiBase + '/status', { cache: 'no-store' });
+      const s = await r.json();
+      if (!s || !s.ok) throw new Error('Status nicht erreichbar');
+      if (s.kill_switch) {
+        if (bnr) { bnr.classList.remove('live'); bnr.classList.add('warn'); }
+        if (txt) txt.innerHTML = '<strong>Live-GPU-Demo vorübergehend pausiert:</strong> Alle 3 Referenzbeispiele und der lokale <em>Browser-Konturtrace (ohne KI)</em> stehen dir weiter vollständig zur Verfügung.';
+        if (gexBtn) gexBtn.disabled = true;
+      } else if (s.remaining_today <= 0) {
+        if (bnr) { bnr.classList.remove('live'); bnr.classList.add('warn'); }
+        if (txt) txt.innerHTML = `<strong>Tageskontingent erreicht (${s.used_today}/${s.daily_limit} GPU-Läufe):</strong> Morgen ab 00:00 Uhr sind wieder ${s.daily_limit} kostenlose Läufe frei — alle 3 Beispiele &amp; Browser-Konturtrace bleiben weiter nutzbar!`;
+        if (gexBtn) gexBtn.disabled = true;
+      } else {
+        if (bnr) { bnr.classList.remove('warn'); bnr.classList.add('live'); }
+        const qInfo = s.queue_waiting > 0 ? ` · ${s.queue_waiting} in Warteschlange` : '';
+        if (txt) txt.innerHTML = `<strong>Live mit unserer deutschen GPU verbunden (BIK GEX45 · Session-only):</strong> Noch <strong>${s.remaining_today} / ${s.daily_limit} kostenlose Läufe</strong> heute frei (max. ${s.ip_hourly_limit}/Std. · ${s.max_mb} MB${qInfo}). Bild wird sofort nach Auslieferung gelöscht (0 Bytes gespeichert).`;
+        if (gexBtn) gexBtn.disabled = false;
+      }
+    } catch (_e) {
+      if (bnr) { bnr.classList.remove('live'); bnr.classList.add('warn'); }
+      if (txt) txt.innerHTML = '<strong>Live-GPU-Status wird geprüft …</strong> Falls der GPU-Server gerade pausiert, kannst du alle 3 Beispiele und den lokalen Browser-Konturtrace direkt nutzen.';
+    }
+  };
+
+  if (hasLiveGpu) {
+    if (openCropBtn) {
+      openCropBtn.classList.add('live-gex');
+      openCropBtn.textContent = window.__GEX45_DIRECT__ ? '⚡ + Eigenes Bild (GEX45 Live)' : '⚡ + Eigenes Bild (Live-GPU)';
+    }
     if (bannerStatic) bannerStatic.style.display = 'none';
-    if (bannerLive) bannerLive.style.display = 'flex';
+    if (window.__GEX45_DIRECT__) {
+      if (bannerLive) bannerLive.style.display = 'flex';
+    } else {
+      if (bannerPublic) bannerPublic.style.display = 'flex';
+      if (ackWrap) ackWrap.style.display = 'flex';
+      document.getElementById('btnOpenCrop')?.addEventListener('click', refreshPublicQuota);
+      refreshPublicQuota();
+    }
     if (gexModeWrap) gexModeWrap.style.display = 'flex';
     if (gexBtn) gexBtn.style.display = 'inline-flex';
     if (traceBtn) {
@@ -2582,11 +2640,18 @@ function wireCropModal(onApplyCustomSvg) {
     if (gexBtn) {
       gexBtn.addEventListener('click', async () => {
         if (!cropImg) return;
+        if (publicApiBase && !window.__GEX45_DIRECT__ && ackChk && !ackChk.checked) {
+          showToast('Bitte kurz das Datenschutz-Häkchen (Session-only · keine vertraulichen Daten) bestätigen.');
+          ackWrap?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          return;
+        }
         const origLbl = gexBtn.textContent;
         gexBtn.disabled = true;
         if (traceBtn) traceBtn.disabled = true;
-        if (progBox) progBox.classList.add('active');
+        if (progBox) { progBox.classList.remove('error'); progBox.classList.add('active'); }
+        let lastToks = 0, lastTps = 0, lastElap = 0;
         const setProg = (phase, pct, toks, tps, elap, preview) => {
+          lastToks = toks; lastTps = tps; lastElap = elap;
           const ph = document.getElementById('gpuProgPhaseTxt'); if (ph) ph.textContent = phase;
           const bf = document.getElementById('gpuBarFill'); if (bf) bf.style.width = clamp(pct, 6, 100) + '%';
           const kt = document.getElementById('gpuKpiTok'); if (kt) kt.textContent = `Tokens: ${toks}`;
@@ -2600,17 +2665,22 @@ function wireCropModal(onApplyCustomSvg) {
           const dataUri = outCanvas.toDataURL('image/png');
           const b64 = dataUri.split(',')[1];
           const gexMode = (document.getElementById('selGexMode') || {}).value || 'cad';
-          const startResp = await fetch('/convert/start', {
+          const payload = { image_b64: b64, filename: cropFileName, mode: gexMode, clean: 'clean' };
+          if (publicApiBase && !window.__GEX45_DIRECT__) {
+            payload.ack_public = Boolean(ackChk && ackChk.checked);
+            payload.hp = (document.getElementById('cropHp') || {}).value || '';
+          }
+          const startResp = await fetch(liveApiBase + '/convert/start', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ image_b64: b64, filename: cropFileName, mode: gexMode, clean: 'clean' }),
+            body: JSON.stringify(payload),
           });
           const sj = await startResp.json();
           if (!sj.ok || !sj.job_id) throw new Error(sj.error || 'Job konnte nicht gestartet werden');
           const jobId = sj.job_id;
           while (true) {
-            await new Promise(res => setTimeout(res, 380));
-            const pr = await fetch('/convert/status/' + encodeURIComponent(jobId));
+            await new Promise(res => setTimeout(res, 420));
+            const pr = await fetch(liveApiBase + '/convert/status/' + encodeURIComponent(jobId));
             const st = await pr.json();
             if (!st.ok) throw new Error(st.error || 'Status-Fehler');
             const toks = st.tokens || 0;
@@ -2625,17 +2695,22 @@ function wireCropModal(onApplyCustomSvg) {
                 wall_s: j.meta?.wall_s || 0, tokens: j.meta?.tokens || 0, tok_per_s: j.meta?.tok_per_s || 0,
                 peak_vram_gb: j.meta?.peak_vram_gb || 0, ids_fixed: j.meta?.ids_fixed || 0,
                 cropped: j.meta?.viewbox_cropped ?? true, temp: j.meta?.temperature ?? 0,
+                truncated: !!j.meta?.truncated, notice: j.meta?.notice || '',
                 engine: 'GEX45 Unlimited-SVG (DeepSeek-OCR · MIT)', width: outCanvas.width, height: outCanvas.height,
               });
               closeCropModal();
-              showToast(`GEX45 fertig: ${j.meta?.shapes||0} Shapes · ${j.meta?.texts_count||0} <text> in ${Number(j.meta?.wall_s||0).toFixed(1).replace('.',',')} s!`);
+              refreshPublicQuota();
+              const extra = j.meta?.truncated ? ' (automatisch abgeschlossen ✓)' : '!';
+              showToast(`GEX45 fertig: ${j.meta?.shapes||0} Shapes · ${j.meta?.texts_count||0} <text> in ${Number(j.meta?.wall_s||0).toFixed(1).replace('.',',')} s${extra}`);
               break;
             }
             if (st.status === 'error') throw new Error(st.error || 'GPU-Konvertierung fehlgeschlagen');
           }
         } catch (err) {
-          setProg('Fehler: ' + err.message, 100, 0, 0, 0, err.message);
+          if (progBox) progBox.classList.add('error');
+          setProg('Fehler: ' + err.message, 100, lastToks, lastTps, lastElap, err.message);
           showToast('GEX45-Fehler: ' + err.message);
+          refreshPublicQuota();
         } finally {
           gexBtn.disabled = false; gexBtn.textContent = origLbl;
           if (traceBtn) traceBtn.disabled = false;
@@ -2812,11 +2887,15 @@ CROP_MODAL_HTML = r'''
     <div class="crop-body">
       <div class="crop-banner warn" id="cropBannerStatic">
         <span style="font-size:15px">ℹ️</span>
-        <div><strong>Statische GitHub-Pages-Demo (kein KI-Server):</strong> Dein Bild bleibt zu 100 % lokal in deinem Browser (0 Bytes Upload). <em>„Browser-Konturtrace (ohne KI)“</em> zeigt zum direkten Vergleich klassische Pixel-Kontur-Erkennung ohne &lt;text&gt;. Für echtes <strong>baidu/Unlimited-SVG (DeepSeek-OCR + &lt;text&gt;)</strong>: Zuschnitt speichern und ins <a href="https://n8n.cdblab.de/form/svg" target="_blank" rel="noopener" style="color:#fff;font-weight:700">cdbLAB (GEX45 · BIK-intern)</a> oder den <a href="https://huggingface.co/spaces/baidu/Unlimited-SVG" target="_blank" rel="noopener" style="color:#7DD3FC;font-weight:700">offiziellen Hugging Face Space</a> laden.</div>
+        <div><strong>Statische GitHub-Pages-Demo (kein KI-Server):</strong> Dein Bild bleibt zu 100 % lokal in deinem Browser (0 Bytes Upload). <em>„Browser-Konturtrace (ohne KI)“</em> zeigt zum direkten Vergleich klassische Pixel-Kontur-Erkennung ohne &lt;text&gt;. Für echtes <strong>baidu/Unlimited-SVG live auf unserer deutschen GPU (50 kostenlose Läufe/Tag · Session-only)</strong>: direkt im <a href="https://cdblab.de/raum/oeffentlich/unlimited-svg" target="_blank" rel="noopener" style="color:#fff;font-weight:700">öffentlichen cdbLAB testen ↗</a>!</div>
       </div>
       <div class="crop-banner live" id="cropBannerLive" style="display:none">
         <span style="font-size:15px">🟢</span>
-        <div><strong>Live mit unserem GEX45 verbunden (RTX PRO 4000 Blackwell · 24 GB · 0 Bytes Cloud):</strong> Schneide dein Bild zu und starte direkt <strong>baidu/Unlimited-SVG (DeepSeek-OCR · MIT)</strong> mit Live-Token-Fortschritt — das fertige SVG inkl. editierbarem &lt;text&gt; landet direkt im Vektor-Editor.</div>
+        <div><strong>Live mit unserem GEX45 verbunden (RTX PRO 4000 Blackwell · 24 GB · Session-only):</strong> Dein Bild wird nur im Arbeitsspeicher verarbeitet, nach der Auslieferung sofort vom Server gelöscht und beim Schließen des Tabs vollständig entfernt (0 Bytes gespeichert).</div>
+      </div>
+      <div class="crop-banner live" id="cropBannerPublic" style="display:none">
+        <span style="font-size:15px">🟢</span>
+        <div id="cropBannerPublicTxt"><strong>Live mit unserer deutschen GPU verbunden (BIK GEX45 · Session-only):</strong> Prüfe verfügbares Tageskontingent (50 kostenlose Läufe/Tag) …</div>
       </div>
       <input type="file" id="cropFileInput" accept=".png,.jpg,.jpeg,.webp,image/*" style="display:none">
       <div class="crop-drop" id="cropDropZone">
@@ -2869,6 +2948,11 @@ CROP_MODAL_HTML = r'''
             </select>
           </label>
         </div>
+        <label class="crop-ack" id="cropPublicAckWrap">
+          <input type="checkbox" id="cropPublicAck" checked>
+          <span><strong>Datenschutz (Session-only):</strong> Ich lade keine vertraulichen/personenbezogenen Daten hoch — mein Bild wird nach dem Lauf sofort gelöscht (0 Bytes gespeichert).</span>
+        </label>
+        <input type="text" id="cropHp" name="website_url" style="display:none" tabindex="-1" autocomplete="off">
         <div class="gpu-prog" id="gpuProgBox">
           <div class="gpu-prog-top">
             <div class="gpu-prog-phase"><span class="gpu-spin"></span><span id="gpuProgPhaseTxt">Startet …</span></div>
@@ -2885,7 +2969,7 @@ CROP_MODAL_HTML = r'''
     </div>
     <div class="crop-foot">
       <div class="crop-note">
-        <strong>Tipp:</strong> Zuschneiden vor der Konvertierung entfernt unnötige Ränder und verbessert die Linien- &amp; Texterkennung deutlich.
+        <strong>Tipp:</strong> Bei ganzen A3/A4-CAD-Zeichnungen oder dichten QR-/DataMatrix-Blöcken am besten einen einzelnen Detailbereich eng zuschneiden — deutlich schärfer, schneller &amp; vollständiger.
       </div>
       <div class="tgroup">
         <button type="button" class="btn" id="btnCropSavePng">⬇ Zuschnitt (PNG)</button>
@@ -2927,8 +3011,16 @@ SIDEBAR_HTML = r'''
     </aside>'''
 
 
-def build_demo_html(cases_js: str) -> str:
+def build_demo_html(cases_js: str, direct: bool = False, public_lab_api: str = "") -> str:
     js_core = SHARED_JS_CORE.replace("__DEMO_PICK_CARD__", DEMO_PICK_CARD)
+    if direct:
+        sub_hdr = "cdbLAB · GEX45 DIREKT-STUDIO (RTX PRO 4000 BLACKWELL · 24 GB) · LIVE-UPLOAD + PRO VEKTOR-EDITOR"
+    elif public_lab_api:
+        sub_hdr = "cdbLAB ÖFFENTLICH · LIVE-DEMO AUF DEUTSCHER GPU (50 LÄUFE/TAG · SESSION-ONLY) · PRO SVG-VEKTOR-EDITOR"
+    else:
+        sub_hdr = "CH. LOCAL AI · EIGENER TEST AUF GEX45 (RTX PRO 4000 BLACKWELL · 24 GB) · SVG VEKTOR-EDITOR"
+    direct_flag = "true" if direct else "false"
+    pub_api_js = json.dumps(public_lab_api)
     return f'''<!doctype html>
 <html lang="de">
 <head>
@@ -2941,7 +3033,7 @@ def build_demo_html(cases_js: str) -> str:
 <div class="app">
   <header class="topbar">
     <div class="brand"><span class="dot"></span><div>
-      <div class="bsub">CH. LOCAL AI · EIGENER TEST AUF GEX45 (RTX PRO 4000 BLACKWELL · 24 GB) · SVG VEKTOR-EDITOR</div>
+      <div class="bsub">{sub_hdr}</div>
       <div class="btitle" id="topTitle">Baidu Unlimited-SVG · Live-Test im cdbLAB</div>
     </div></div>
     <div class="pills" id="metaPills"></div>
@@ -2950,6 +3042,10 @@ def build_demo_html(cases_js: str) -> str:
     <div class="tgroup" id="caseBtns"></div>
     <div class="tgroup">{TOOLBAR_RIGHT_HTML}</div>
   </div>
+  <div class="repair-bar" id="repairNotice" role="status">
+    <span id="repairNoticeTxt"></span>
+    <button type="button" class="btn sm" id="btnDismissRepair">✕ Ausblenden</button>
+  </div>
   <div class="main">
     <div class="canvas-area" id="canvasArea"></div>
     {SIDEBAR_HTML}
@@ -2957,7 +3053,10 @@ def build_demo_html(cases_js: str) -> str:
 </div>
 {CROP_MODAL_HTML}
 <script>
+window.__GEX45_DIRECT__ = {direct_flag};
+window.__LAB_PUBLIC_API__ = {pub_api_js};
 const CASES = {cases_js};
+const BASE_CASE_COUNT = CASES.length;
 let curIdx = 1;
 {js_core}
 
@@ -3002,6 +3101,16 @@ function renderView() {{
   requestAnimationFrame(() => {{ renderGizmo(); drawRulers(); }});
 }}
 
+function resetSessionToExamples() {{
+  while (CASES.length > BASE_CASE_COUNT) CASES.pop();
+  cropImg = null;
+  const ws = document.getElementById('cropWorkspace'); if (ws) ws.classList.remove('active');
+  const dz = document.getElementById('cropDropZone'); if (dz) dz.style.display = 'flex';
+  const pb = document.getElementById('gpuProgBox'); if (pb) {{ pb.classList.remove('active'); pb.classList.remove('error'); }}
+  loadCase(1);
+  showToast('Session bereinigt · eigenes Bild aus dem Speicher gelöscht (3 Beispiele aktiv)');
+}}
+
 function renderCaseButtons() {{
   const cb = document.getElementById('caseBtns');
   cb.innerHTML = '';
@@ -3012,6 +3121,15 @@ function renderCaseButtons() {{
     b.addEventListener('click', () => loadCase(i));
     cb.appendChild(b);
   }});
+  if (CASES.length > BASE_CASE_COUNT) {{
+    const rb = document.createElement('button'); rb.type = 'button';
+    rb.className = 'btn session-reset';
+    rb.id = 'btnResetSession';
+    rb.title = 'Eigenes Bild rückstandslos aus dieser Sitzung löschen und zu den 3 Beispielen zurückkehren';
+    rb.textContent = '↺ Session leeren';
+    rb.addEventListener('click', resetSessionToExamples);
+    cb.appendChild(rb);
+  }}
 }}
 
 function loadCase(idx) {{
@@ -3019,13 +3137,23 @@ function loadCase(idx) {{
   document.getElementById('rngBuild').value = '100';
   const c = CASES[idx];
   document.getElementById('topTitle').textContent = c.title + ' — ' + c.sub;
+  const rb = document.getElementById('repairNotice');
+  const rt = document.getElementById('repairNoticeTxt');
+  if (rb && rt) {{
+    if (c.notice) {{ rt.textContent = 'ℹ️ ' + c.notice; rb.classList.add('active'); }}
+    else {{ rb.classList.remove('active'); }}
+  }}
+  const sessionPill = `<span class="pill" title="Eigene Uploads bleiben nur im Arbeitsspeicher dieser Sitzung und werden beim Schließen/Zurücksetzen rückstandslos gelöscht">🔒 Session-only · 0 Bytes gespeichert</span>`;
   document.getElementById('metaPills').innerHTML = c.isCustom
-    ? `<span class="pill acc">${{c.engine || 'Browser-Konturtrace (ohne KI)'}}</span><span class="pill ok">${{c.width}}×${{c.height}} px Crop</span><span class="pill">${{c.shapes}} Shapes · ${{(c.svg_bytes/1024).toFixed(1).replace('.',',')}} KB</span><a class="pill pill-link" href="https://cdblab.de/raum/intern/unlimited-svg" target="_blank" rel="noopener">cdbLAB Vorhaben ↗</a>`
+    ? `<span class="pill acc">${{c.engine || 'Browser-Konturtrace (ohne KI)'}}</span>`
+      + (c.wall_s ? `<span class="pill ok">${{Number(c.wall_s).toFixed(1).replace('.',',')}} s · ${{c.tokens}} Tokens (${{Number(c.tok_per_s||0).toFixed(1).replace('.',',')}} tok/s)</span>` : `<span class="pill ok">${{c.width}}×${{c.height}} px Crop</span>`)
+      + `<span class="pill">${{c.shapes}} Shapes · ${{c.texts_count||0}} &lt;text&gt; · ${{(c.svg_bytes/1024).toFixed(1).replace('.',',')}} KB</span>`
+      + sessionPill
     : `<span class="pill acc">RTX PRO 4000 Blackwell · 24 GB</span>
        <span class="pill ok">${{c.wall_s.toFixed(1).replace('.',',')}} s · ${{c.tokens}} Tokens (${{c.tok_per_s.toFixed(1).replace('.',',')}} tok/s)</span>
        <span class="pill">Peak VRAM ${{c.peak_vram_gb.toFixed(2).replace('.',',')}} GB</span>
        <span class="pill">${{c.shapes}} Shapes · ${{c.texts_count}} &lt;text&gt; · ${{(c.svg_bytes/1024).toFixed(1).replace('.',',')}} KB</span>
-       <a class="pill pill-link" href="https://cdblab.de/raum/intern/unlimited-svg" target="_blank" rel="noopener">cdbLAB Vorhaben ↗</a>`;
+       ${{(window.__GEX45_DIRECT__ || window.__LAB_PUBLIC_API__) ? sessionPill : '<a class="pill pill-link" href="https://cdblab.de/raum/oeffentlich/unlimited-svg" target="_blank" rel="noopener">cdbLAB Live-Demo ↗</a>'}}`;
   renderCaseButtons();
 
   const doc = new DOMParser().parseFromString(c.svg, 'image/svg+xml');
@@ -3037,12 +3165,20 @@ function loadCase(idx) {{
   renderView(); renderInspector(); renderLayerList(); renderTextList(); pushHistory();
 }}
 
+document.getElementById('btnDismissRepair')?.addEventListener('click', () => {{
+  document.getElementById('repairNotice')?.classList.remove('active');
+}});
+window.addEventListener('beforeunload', () => {{
+  while (CASES.length > BASE_CASE_COUNT) CASES.pop();
+  cropImg = null;
+}});
+
 renderCaseButtons();
 wireSharedToolbar();
 wireCropModal(res => {{
   const customObj = {{
     id: 'eigenes-bild',
-    title: '04 · Eigenes Bild',
+    title: '04 · Eigenes Bild (Session)',
     sub: res.filename + ' (' + res.engine + ')',
     orig: res.origUri,
     svg: res.svg,
@@ -3052,8 +3188,10 @@ wireCropModal(res => {{
     width: res.width,
     height: res.height,
     engine: res.engine,
+    notice: res.notice || '',
+    truncated: !!res.truncated,
     isCustom: true,
-    wall_s: res.wall_s || 0, tokens: res.tokens || 0, tok_per_s: res.tok_per_s || 0, peak_vram_gb: 0,
+    wall_s: res.wall_s || 0, tokens: res.tokens || 0, tok_per_s: res.tok_per_s || 0, peak_vram_gb: res.peak_vram_gb || 0,
   }};
   const existIdx = CASES.findIndex(x => x.isCustom);
   if (existIdx >= 0) {{ CASES[existIdx] = customObj; loadCase(existIdx); }}
@@ -3093,10 +3231,15 @@ def build_gex45_module() -> str:
       <span class="pill">Peak VRAM __VRAM__ GB · Temp __TEMP__</span>
       <span class="pill">__SHAPES__ Shapes · __TEXTS_N__ &lt;text&gt;</span>
       <span class="pill ok">ViewBox: __CROP_LBL__ · IDs bereinigt: __IDS_FIXED__</span>
+      <span class="pill" title="Upload wird nach der Konvertierung sofort gelöscht (0 Bytes gespeichert)">🔒 Session-only · 0 Bytes gespeichert</span>
     </div>
   </header>
   <div class="casebar">
     <div class="tgroup">{TOOLBAR_RIGHT_HTML}</div>
+  </div>
+  <div class="repair-bar __NOTICE_CLASS__" id="repairNotice" role="status">
+    <span id="repairNoticeTxt">__NOTICE_TEXT__</span>
+    <button type="button" class="btn sm" id="btnDismissRepair">✕ Ausblenden</button>
   </div>
   <div class="main">
     <div class="canvas-area" id="canvasArea"></div>
@@ -3164,18 +3307,28 @@ function initSvg() {{
 }}
 
 wireSharedToolbar();
+document.getElementById('btnDismissRepair')?.addEventListener('click', () => {{
+  document.getElementById('repairNotice')?.classList.remove('active');
+}});
 wireCropModal(res => {{
   ORIG_URI = res.origUri;
   INITIAL_SVG = res.svg;
   DL_NAME = res.filename.replace(/\.[^.]+$/, '') + '.svg';
   document.getElementById('topTitle').textContent = res.filename + ' — ' + res.engine;
+  const rb = document.getElementById('repairNotice');
+  const rt = document.getElementById('repairNoticeTxt');
+  if (rb && rt) {{
+    if (res.notice) {{ rt.textContent = 'ℹ️ ' + res.notice; rb.classList.add('active'); }}
+    else {{ rb.classList.remove('active'); }}
+  }}
   if (res.wall_s) {{
     document.getElementById('metaPills').innerHTML = `
       <span class="pill acc">NVIDIA RTX PRO 4000 Blackwell · 24 GB</span>
       <span class="pill ok">${{Number(res.wall_s).toFixed(1).replace('.',',')}} s · ${{res.tokens}} Tokens (${{Number(res.tok_per_s).toFixed(1).replace('.',',')}} tok/s)</span>
       <span class="pill">Peak VRAM ${{Number(res.peak_vram_gb||0).toFixed(2).replace('.',',')}} GB · Temp ${{Number(res.temp||0).toFixed(1).replace('.',',')}}</span>
       <span class="pill">${{res.shapes}} Shapes · ${{res.texts||0}} &lt;text&gt;</span>
-      <span class="pill ok">ViewBox: ${{res.cropped ? 'zugeschnitten ✓' : 'original'}} · IDs: ${{res.ids_fixed||0}}</span>`;
+      <span class="pill ok">ViewBox: ${{res.cropped ? 'zugeschnitten ✓' : 'original'}} · IDs: ${{res.ids_fixed||0}}</span>
+      <span class="pill">🔒 Session-only · 0 Bytes gespeichert</span>`;
   }}
   initSvg();
 }});
@@ -3208,6 +3361,7 @@ initSvg();
         '    cropped = bool(meta.get("viewbox_cropped", False))\n'
         '    temp = f"{float(meta.get(\'temperature\', 0)):.1f}".replace(".", ",")\n'
         '    dl_name = filename if filename.endswith(".svg") else (filename.rsplit(".", 1)[0] + ".svg")\n'
+        '    notice_raw = str(meta.get("notice") or "").strip()\n'
         '    repls = {\n'
         '        "__TITLE__": title,\n'
         '        "__GPU__": gpu,\n'
@@ -3220,6 +3374,8 @@ initSvg();
         '        "__TEXTS_N__": str(texts_n),\n'
         '        "__CROP_LBL__": "zugeschnitten ✓" if cropped else "original",\n'
         '        "__IDS_FIXED__": str(ids_fixed),\n'
+        '        "__NOTICE_CLASS__": "active" if notice_raw else "",\n'
+        '        "__NOTICE_TEXT__": ("ℹ️ " + _h.escape(notice_raw)) if notice_raw else "",\n'
         '        "__ORIG_JSON__": json.dumps(orig_data_uri).replace("</", "<\\\\/"),\n'
         '        "__SVG_JSON__": json.dumps(svg_code).replace("</", "<\\\\/"),\n'
         '        "__DL_JSON__": json.dumps(dl_name),\n'
@@ -3236,15 +3392,30 @@ initSvg();
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--emit-gex45", default="", help="Optional path to emit studio_html.py for GEX45")
+    ap.add_argument("--emit-direct-html", default="", help="Optional path to emit full 3-example direct_studio.html for GEX45")
+    ap.add_argument("--emit-public-lab-html", default="", help="Optional path to emit public cdbLAB Live-GPU studio.html")
     args = ap.parse_args()
 
     src = TARGET_DEMO.read_text(encoding="utf-8")
     m = re.search(r"const CASES = (\[.*?\]);", src, re.S)
     if not m:
         raise RuntimeError("Could not find CASES JSON payload in existing HTML!")
-    demo_out = build_demo_html(m.group(1))
+    cases_js = m.group(1)
+    demo_out = build_demo_html(cases_js, direct=False, public_lab_api="")
     TARGET_DEMO.write_text(demo_out, encoding="utf-8")
     print(f"Wrote {TARGET_DEMO} ({len(demo_out):,} bytes)")
+
+    if args.emit_direct_html:
+        dp = Path(args.emit_direct_html)
+        direct_out = build_demo_html(cases_js, direct=True, public_lab_api="")
+        dp.write_text(direct_out, encoding="utf-8")
+        print(f"Wrote Direct GEX45 Studio {dp} ({len(direct_out):,} bytes)")
+
+    if args.emit_public_lab_html:
+        pp = Path(args.emit_public_lab_html)
+        pub_out = build_demo_html(cases_js, direct=False, public_lab_api="https://cdblab.de/public-svg-demo")
+        pp.write_text(pub_out, encoding="utf-8")
+        print(f"Wrote Public cdbLAB Live-GPU Studio {pp} ({len(pub_out):,} bytes)")
 
     if args.emit_gex45:
         p = Path(args.emit_gex45)
