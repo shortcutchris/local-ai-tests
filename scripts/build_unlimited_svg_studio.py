@@ -115,10 +115,32 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--text);
 .live-pulse-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#10B981;margin-right:5px;animation:lpulse 1.1s ease-in-out infinite}
 @keyframes lpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.82)}}
 .phead{padding:5px 10px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--muted);flex-wrap:wrap}
-.phead-controls{display:flex;align-items:center;gap:4px}
-.zbtn{appearance:none;border:1px solid var(--border);background:#0C1322;color:#E2E8F0;font-family:var(--mono);font-size:11px;height:23px;min-width:25px;padding:0 6px;border-radius:5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
-.zbtn:hover{border-color:var(--accent);color:#fff}
-.zbtn.zpct{min-width:46px}
+.phead-controls{display:flex;align-items:center;gap:4px;flex-wrap:nowrap}
+.zbtn{appearance:none;border:1px solid var(--border);background:#0C1322;color:#E2E8F0;font-family:var(--mono);font-size:11px;height:24px;min-width:26px;padding:0 6px;border-radius:5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;font-variant-numeric:tabular-nums;transition:border-color .12s,background .12s,color .12s}
+.zbtn:hover:not(:disabled){border-color:var(--accent);color:#fff}
+.zbtn:disabled{opacity:.35;cursor:not-allowed}
+.zbtn.active{background:rgba(255,170,58,.18);border-color:rgba(255,170,58,.65);color:#FFCA7A;font-weight:700}
+.zbtn.zpct{min-width:52px}
+.zbtn.zfit{min-width:34px}
+.zbtn.zhand{min-width:28px;padding:0 5px}
+.zbtn.zfs{min-width:96px;background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.42);color:#6EE7B7;font-weight:700}
+.zbtn.zfs:hover{background:#10B981;border-color:#10B981;color:#04281B}
+.zbtn.zfs.active{background:rgba(230,57,70,.18);border-color:rgba(230,57,70,.55);color:#FCA5A5}
+.zbtn.zfs.active:hover{background:var(--red);border-color:var(--red);color:#fff}
+.fs-only{display:none}
+.zbtn.zfs-panel{min-width:76px}
+
+/* Fullscreen SVG Canvas Focus Mode (works in Desktop/Tablet PWA & cdbLAB iframe!) */
+body.canvas-fs .topbar,
+body.canvas-fs .workbar,
+body.canvas-fs .repair-bar,
+body.canvas-fs .live-draw-bar{display:none !important}
+body.canvas-fs .canvas-area{padding:0}
+body.canvas-fs .split{grid-template-columns:1fr;gap:0}
+body.canvas-fs .split > .pane:not(.svg-pane){display:none}
+body.canvas-fs .pane.svg-pane{border-radius:0;border:0}
+body.canvas-fs .stage-inner svg{max-height:calc(100vh - 82px)}
+body.canvas-fs .fs-only{display:inline-flex}
 
 /* Ruler Shell */
 .stage-shell{flex:1;min-height:0;display:grid;grid-template-columns:22px 1fr;grid-template-rows:22px 1fr;background:#0E1627;overflow:hidden}
@@ -510,7 +532,11 @@ function setSidebarOpen(open, announce = false) {
     b.setAttribute('aria-expanded', sidebarOpen ? 'true' : 'false');
     b.textContent = sidebarOpen ? '◧ Inspektor' : '◨ Inspektor';
   }
-  const refit = () => { baseFitW = 0; applyZoom(); renderGizmo(); drawRulers(); };
+  if (typeof updateFullscreenButtons === 'function') updateFullscreenButtons();
+  const refit = () => {
+    if (Math.abs(zoom - 1) < 0.02) { baseFitW = 0; applyZoom(); }
+    renderGizmo(); drawRulers();
+  };
   requestAnimationFrame(refit);
   setTimeout(refit, 210);
   if (announce) showToast(sidebarOpen ? 'Inspektor eingeblendet' : 'Inspektor ausgeblendet (maximale Zeichenfläche)');
@@ -756,8 +782,14 @@ function doRedo() {
 function updateHistoryBtns() {
   const u = document.getElementById('btnUndo');
   const r = document.getElementById('btnRedo');
-  if (u) u.disabled = undoStack.length <= 1;
-  if (r) r.disabled = redoStack.length === 0;
+  const fu = document.getElementById('btnFsUndo');
+  const fr = document.getElementById('btnFsRedo');
+  const canU = undoStack.length > 1;
+  const canR = redoStack.length > 0;
+  if (u) u.disabled = !canU;
+  if (r) r.disabled = !canR;
+  if (fu) fu.disabled = !canU;
+  if (fr) fr.disabled = !canR;
 }
 
 // --- Clean SVG Export ---
@@ -1432,8 +1464,8 @@ function onSvgDblClick(e) {
 
 function onSvgPointerDown(e) {
   if (mode === 'curtain' || mode === 'code') return;
-  // Middle button or Spacebar -> Pan canvas
-  if (e.button === 1 || (e.button === 0 && spaceDown)) {
+  // Middle button, Spacebar, or Hand tool -> Pan canvas smoothly
+  if (e.button === 1 || (e.button === 0 && (spaceDown || handMode))) {
     const stg = document.getElementById('svgStage');
     if (stg) {
       e.preventDefault(); e.stopPropagation();
@@ -1674,11 +1706,97 @@ function onWindowPanUp() {
   window.removeEventListener('pointerup', onWindowPanUp);
 }
 
-// --- Trackpad Pinch-to-Zoom & Cursor-Anchored Zoom ---
+// --- Trackpad Pinch-to-Zoom, Touch Pinch, Hand Tool & Canvas Fullscreen ---
+let handMode = false;
+let canvasFullscreen = false;
+let _sidebarBeforeFs = true;
+
+function setHandMode(on) {
+  handMode = Boolean(on);
+  const stg = document.getElementById('svgStage');
+  const hb = document.getElementById('btnHandTool');
+  if (stg) stg.classList.toggle('pan-ready', handMode || spaceDown);
+  if (hb) {
+    hb.classList.toggle('active', handMode);
+    hb.setAttribute('aria-pressed', handMode ? 'true' : 'false');
+  }
+}
+
+function updateFullscreenButtons() {
+  const fsBtn = document.getElementById('btnCanvasFs');
+  if (fsBtn) {
+    fsBtn.textContent = canvasFullscreen ? '✕ Verlassen' : '⛶ Vollbild';
+    fsBtn.classList.toggle('active', canvasFullscreen);
+    fsBtn.setAttribute('aria-pressed', canvasFullscreen ? 'true' : 'false');
+    fsBtn.title = canvasFullscreen ? 'Vollbild verlassen (Esc / F)' : 'SVG-Canvas im Vollbild bearbeiten (F)';
+  }
+  const fpBtn = document.getElementById('btnFsPanel');
+  if (fpBtn) {
+    fpBtn.classList.toggle('active', sidebarOpen);
+    fpBtn.setAttribute('aria-pressed', sidebarOpen ? 'true' : 'false');
+  }
+}
+
+function toggleCanvasFullscreen(forceState) {
+  const next = typeof forceState === 'boolean' ? forceState : !canvasFullscreen;
+  if (next === canvasFullscreen) return;
+  if (next && (mode === 'code' || mode === 'curtain')) {
+    mode = 'editor';
+    document.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('active', x.dataset.mode === mode));
+    renderView();
+  }
+  canvasFullscreen = next;
+  if (canvasFullscreen) {
+    _sidebarBeforeFs = sidebarOpen;
+    document.body.classList.add('canvas-fs');
+    if (sidebarOpen) setSidebarOpen(false, false);
+  } else {
+    document.body.classList.remove('canvas-fs');
+    if (_sidebarBeforeFs && !sidebarOpen) setSidebarOpen(true, false);
+  }
+  updateFullscreenButtons();
+  // Recalculate crisp fit scale for the new viewport size!
+  zoom = 1;
+  baseFitW = 0;
+  requestAnimationFrame(() => {
+    applyZoom();
+    requestAnimationFrame(() => { renderGizmo(); drawRulers(); });
+  });
+}
+
+function zoomAroundViewportCenter(factor) {
+  const stg = document.getElementById('svgStage');
+  if (!stg || !masterSvg) { zoom = clamp(r2(zoom * factor), 0.25, 12.0); applyZoom(); return; }
+  // If a single element is selected and visible, anchor smoothly on it; otherwise viewport center
+  let ax = null, ay = null;
+  if (selectedEls.length === 1 && masterSvg.contains(selectedEls[0])) {
+    const er = selectedEls[0].getBoundingClientRect();
+    const sr = stg.getBoundingClientRect();
+    if (er.width > 0 && er.right > sr.left && er.left < sr.right && er.bottom > sr.top && er.top < sr.bottom) {
+      ax = er.left + er.width / 2;
+      ay = er.top + er.height / 2;
+    }
+  }
+  if (ax == null) {
+    const sr = stg.getBoundingClientRect();
+    ax = sr.left + sr.width / 2;
+    ay = sr.top + sr.height / 2;
+  }
+  setZoomAt(zoom * factor, ax, ay);
+}
+
+function fitCanvasZoom() {
+  zoom = 1;
+  baseFitW = 0;
+  applyZoom();
+  const stg = document.getElementById('svgStage');
+  if (stg) { stg.scrollLeft = 0; stg.scrollTop = 0; }
+}
+
 function setZoomAt(newZoom, clientX, clientY) {
   if (!masterSvg) return;
   const stg = document.getElementById('svgStage');
-  const clamped = clamp(r2(newZoom), 0.35, 5.0);
+  const clamped = clamp(r2(newZoom), 0.25, 12.0);
   if (Math.abs(clamped - zoom) < 0.005) return;
 
   let fx = 0.5, fy = 0.5, hasAnchor = false;
@@ -1763,21 +1881,68 @@ function wireStageInteractions() {
     }, { passive: true });
     stg.addEventListener('pointerleave', () => { cursorSvgPt = null; drawRulers(); });
 
-    // Laptop Trackpad Pinch-to-Zoom (Chrome/Edge/Firefox fire ctrlKey+wheel)
+    // Laptop Trackpad Pinch-to-Zoom (ctrlKey+wheel) & Ctrl/Cmd/Alt + Mouse Wheel Zoom
     stg.addEventListener('wheel', e => {
-      if (e.ctrlKey || e.metaKey) {
+      if (e.ctrlKey || e.metaKey || e.altKey) {
         e.preventDefault();
-        const delta = clamp(e.deltaY, -80, 80);
+        const delta = clamp(e.deltaY, -90, 90);
         const factor = Math.exp(-delta * 0.011);
         setZoomAt(zoom * factor, e.clientX, e.clientY);
       }
     }, { passive: false });
+
+    // Pan from anywhere on stage background when Spacebar, Hand mode, or Middle Mouse is active
+    stg.addEventListener('pointerdown', e => {
+      if (e.button === 1 || (e.button === 0 && (spaceDown || handMode))) {
+        if (panOp) return;
+        e.preventDefault();
+        panOp = { stg, sx: e.clientX, sy: e.clientY, sl: stg.scrollLeft, st: stg.scrollTop };
+        stg.classList.add('panning');
+        window.addEventListener('pointermove', onWindowPanMove);
+        window.addEventListener('pointerup', onWindowPanUp);
+      }
+    });
+
+    // 2-Finger Touch Pinch-to-Zoom + Pan (Android Tablet / iPad PWA!)
+    let touchPinch = null;
+    stg.addEventListener('touchstart', e => {
+      if (e.touches.length === 2) {
+        e.preventDefault();
+        const [a, b] = [e.touches[0], e.touches[1]];
+        touchPinch = {
+          dist: Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY),
+          zoom0: zoom,
+          cx: (a.clientX + b.clientX) / 2,
+          cy: (a.clientY + b.clientY) / 2,
+        };
+      }
+    }, { passive: false });
+    stg.addEventListener('touchmove', e => {
+      if (e.touches.length === 2 && touchPinch) {
+        e.preventDefault();
+        const [a, b] = [e.touches[0], e.touches[1]];
+        const d = Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
+        const cx = (a.clientX + b.clientX) / 2;
+        const cy = (a.clientY + b.clientY) / 2;
+        if (touchPinch.dist > 10) {
+          setZoomAt(touchPinch.zoom0 * (d / touchPinch.dist), cx, cy);
+        }
+        stg.scrollLeft -= (cx - touchPinch.cx);
+        stg.scrollTop -= (cy - touchPinch.cy);
+        touchPinch.cx = cx;
+        touchPinch.cy = cy;
+      }
+    }, { passive: false });
+    stg.addEventListener('touchend', e => {
+      if (e.touches.length < 2) touchPinch = null;
+    });
 
     // Safari native Trackpad Pinch Gesture fallback
     let gestStartZoom = 1;
     stg.addEventListener('gesturestart', e => { e.preventDefault(); gestStartZoom = zoom; });
     stg.addEventListener('gesturechange', e => { e.preventDefault(); setZoomAt(gestStartZoom * (e.scale || 1), e.clientX, e.clientY); });
     stg.addEventListener('gestureend', e => { e.preventDefault(); });
+    stg.classList.toggle('pan-ready', handMode || spaceDown);
   }
 
   // Drag out horizontal guide from top ruler
@@ -2312,10 +2477,25 @@ function applyBuild() {
 }
 
 function wireZoomControls() {
-  const zi = document.getElementById('btnZoomIn'), zo = document.getElementById('btnZoomOut'), zr = document.getElementById('btnZoomReset');
-  if (zi) zi.addEventListener('click', () => { zoom = clamp(r2(zoom + 0.25), 0.35, 5); applyZoom(); });
-  if (zo) zo.addEventListener('click', () => { zoom = clamp(r2(zoom - 0.25), 0.35, 5); applyZoom(); });
-  if (zr) zr.addEventListener('click', () => { zoom = 1; applyZoom(); });
+  document.getElementById('btnZoomIn')?.addEventListener('click', () => zoomAroundViewportCenter(1.25));
+  document.getElementById('btnZoomOut')?.addEventListener('click', () => zoomAroundViewportCenter(1 / 1.25));
+  document.getElementById('btnZoomReset')?.addEventListener('click', fitCanvasZoom);
+  document.getElementById('btnZoomFit')?.addEventListener('click', fitCanvasZoom);
+  document.getElementById('btnHandTool')?.addEventListener('click', () => {
+    setHandMode(!handMode);
+    showToast(handMode ? 'Hand-Werkzeug aktiv — auf dem Canvas ziehen zum Verschieben (H / Esc)' : 'Auswahl-Werkzeug aktiv');
+  });
+  document.getElementById('btnCanvasFs')?.addEventListener('click', () => toggleCanvasFullscreen());
+  document.getElementById('btnFsPanel')?.addEventListener('click', () => {
+    setSidebarOpen(!sidebarOpen, false);
+    updateFullscreenButtons();
+    if (Math.abs(zoom - 1) < 0.02) { baseFitW = 0; requestAnimationFrame(() => applyZoom()); }
+  });
+  document.getElementById('btnFsUndo')?.addEventListener('click', doUndo);
+  document.getElementById('btnFsRedo')?.addEventListener('click', doRedo);
+  updateFullscreenButtons();
+  updateHistoryBtns();
+  setHandMode(handMode);
 }
 
 // --- Vektor-CRUD: Create New Shapes Directly at Visible Canvas Center ---
@@ -3311,9 +3491,15 @@ function buildSvgPaneHtml(titleText) {
     </div>`;
   const zoomHtml = `
     <div class="phead-controls">
-      <button type="button" class="zbtn" id="btnZoomOut" title="Verkleinern">−</button>
-      <button type="button" class="zbtn zpct" id="btnZoomReset" title="100% (Trackpad Pinch unterstützt)">${Math.round(zoom*100)}%</button>
-      <button type="button" class="zbtn" id="btnZoomIn" title="Vergrößern">+</button>
+      <button type="button" class="zbtn fs-only" id="btnFsUndo" title="Rückgängig (⌘Z)" disabled>↶</button>
+      <button type="button" class="zbtn fs-only" id="btnFsRedo" title="Wiederholen (⇧⌘Z)" disabled>↷</button>
+      <button type="button" class="zbtn zhand ${handMode ? 'active' : ''}" id="btnHandTool" aria-pressed="${handMode ? 'true' : 'false'}" title="Hand-Werkzeug zum Verschieben (H oder Leertaste halten)">✋</button>
+      <button type="button" class="zbtn" id="btnZoomOut" title="Verkleinern (−)">−</button>
+      <button type="button" class="zbtn zpct" id="btnZoomReset" title="Klick: Einpassen · Pinch / Strg+Rad bis 1200%">${Math.round(zoom*100)}%</button>
+      <button type="button" class="zbtn" id="btnZoomIn" title="Vergrößern (+)">+</button>
+      <button type="button" class="zbtn zfit" id="btnZoomFit" title="Ganze Zeichnung einpassen (0)">Fit</button>
+      <button type="button" class="zbtn fs-only zfs-panel ${sidebarOpen ? 'active' : ''}" id="btnFsPanel" aria-pressed="${sidebarOpen ? 'true' : 'false'}" title="Inspektor &amp; Optik-Check im Vollbild ein-/ausblenden">◧ Panel</button>
+      <button type="button" class="zbtn zfs ${canvasFullscreen ? 'active' : ''}" id="btnCanvasFs" aria-pressed="${canvasFullscreen ? 'true' : 'false'}" title="SVG-Canvas im Vollbild bearbeiten (F)">${canvasFullscreen ? '✕ Verlassen' : '⛶ Vollbild'}</button>
     </div>`;
   return `
     <div class="pane svg-pane ${liveDrawingActive ? 'live-drawing' : ''}" id="svgPane">
@@ -3347,8 +3533,19 @@ window.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     const ov = document.getElementById('cropOverlay');
     if (ov && ov.classList.contains('open')) { closeCropModal(); return; }
+    if (handMode) { setHandMode(false); showToast('Auswahl-Werkzeug aktiv'); return; }
+    if (canvasFullscreen) { toggleCanvasFullscreen(false); return; }
     if (selectedEls.length) { selectElement(null); return; }
   }
+  if (!e.metaKey && !e.ctrlKey && !e.altKey) {
+    const k = e.key.toLowerCase();
+    if (k === 'f') { e.preventDefault(); toggleCanvasFullscreen(); return; }
+    if (k === 'h') { e.preventDefault(); setHandMode(!handMode); showToast(handMode ? 'Hand-Werkzeug aktiv' : 'Auswahl-Werkzeug aktiv'); return; }
+    if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomAroundViewportCenter(1.25); return; }
+    if (e.key === '-') { e.preventDefault(); zoomAroundViewportCenter(1 / 1.25); return; }
+    if (e.key === '0') { e.preventDefault(); fitCanvasZoom(); return; }
+  }
+  if ((e.metaKey || e.ctrlKey) && e.key === '0') { e.preventDefault(); fitCanvasZoom(); return; }
   if ((e.key === 'Delete' || e.key === 'Backspace') && selectedEls.length) { e.preventDefault(); deleteSelected(); return; }
   if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key) && selectedEls.length) {
     e.preventDefault();
@@ -3366,7 +3563,7 @@ window.addEventListener('keyup', e => {
   if (e.code === 'Space') {
     spaceDown = false;
     const stg = document.getElementById('svgStage');
-    if (stg) stg.classList.remove('pan-ready');
+    if (stg && !handMode) stg.classList.remove('pan-ready');
   }
 });
 
