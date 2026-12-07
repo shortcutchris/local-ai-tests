@@ -97,7 +97,8 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--text);
 .stage{flex:1;min-height:0;min-width:0;overflow:auto;background:#fff;background-image:radial-gradient(rgba(15,23,42,.09) 1px,transparent 1px);background-size:16px 16px;display:flex;padding:16px;position:relative;user-select:none;-webkit-user-select:none}
 .stage.panning{cursor:grabbing !important}
 .stage.pan-ready{cursor:grab !important}
-.stage-inner{margin:auto;display:flex;align-items:center;justify-content:center;flex:none}
+.stage-inner{margin:auto;display:flex;align-items:center;justify-content:center}
+.stage-inner.fit{max-width:100%;max-height:100%}
 .stage-inner img{max-width:100%;max-height:calc(100vh - 220px);width:auto;height:auto;display:block;pointer-events:none}
 .stage-inner svg{max-width:100%;max-height:calc(100vh - 220px);width:auto;height:auto;display:block;overflow:visible;touch-action:none}
 .single .stage-inner svg{max-height:calc(100vh - 205px)}
@@ -203,6 +204,49 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
 .eye-btn:hover{background:rgba(255,255,255,.08);color:#fff}
 .eye-btn.hidden-el{opacity:.4}
 .empty-filter{text-align:center;padding:18px 10px;color:var(--muted);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:8px}
+
+/* CRUD Create Strip inside SVG pane header */
+.crud-strip{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+.cbtn{appearance:none;border:1px solid var(--border);background:#0C1322;color:#E2E8F0;font-family:var(--font);font-size:11px;font-weight:600;height:24px;padding:0 7px;border-radius:5px;cursor:pointer;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.cbtn:hover{border-color:var(--green);color:#fff;background:rgba(16,185,129,.16)}
+.btn.upload{background:rgba(230,57,70,.16);border-color:rgba(230,57,70,.55);color:#FECDD3;font-weight:700}
+.btn.upload:hover{background:var(--red);border-color:var(--red);color:#fff}
+
+/* Upload & Crop Modal */
+.crop-overlay{position:fixed;inset:0;background:rgba(4,8,16,.82);backdrop-filter:blur(6px);z-index:100;display:none;align-items:center;justify-content:center;padding:18px}
+.crop-overlay.open{display:flex}
+.crop-modal{width:min(920px,96vw);max-height:92vh;background:var(--surface);border:1px solid var(--border);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.65)}
+.crop-head{padding:12px 16px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.crop-head h3{margin:0;font-size:14.5px;font-weight:800;display:flex;align-items:center;gap:8px}
+.crop-sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+.crop-body{flex:1;min-height:0;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.crop-drop{border:2px dashed var(--border);border-radius:12px;background:#0B1220;padding:34px 20px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;transition:border-color .15s,background .15s}
+.crop-drop:hover,.crop-drop.dragover{border-color:var(--accent);background:rgba(255,170,58,.06)}
+.crop-drop strong{font-size:14px;color:#fff}
+.crop-drop span{font-size:12px;color:var(--muted)}
+.crop-workspace{display:none;flex-direction:column;gap:10px}
+.crop-workspace.has-img{display:flex}
+.crop-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.crop-stage-wrap{position:relative;background:#070B14;border:1px solid var(--border);border-radius:10px;padding:10px;display:flex;align-items:center;justify-content:center;min-height:280px;max-height:48vh;overflow:hidden;user-select:none;-webkit-user-select:none}
+.crop-canvas-box{position:relative;display:inline-block;line-height:0}
+.crop-canvas-box canvas{display:block;max-width:100%;max-height:44vh;width:auto;height:auto;border-radius:4px}
+.crop-shade{position:absolute;inset:0;pointer-events:none;background:rgba(4,8,16,.55)}
+.crop-rect{position:absolute;border:2px solid var(--accent);box-shadow:0 0 0 9999px rgba(4,8,16,.58);cursor:move;touch-action:none}
+.crop-rect::before,.crop-rect::after{content:"";position:absolute;inset:0;pointer-events:none;border:1px dashed rgba(255,255,255,.35)}
+.crop-h{position:absolute;width:11px;height:11px;background:#fff;border:2px solid var(--red);border-radius:2px}
+.crop-h[data-ch="nw"]{left:-6px;top:-6px;cursor:nwse-resize}
+.crop-h[data-ch="n"]{left:calc(50% - 5px);top:-6px;cursor:ns-resize}
+.crop-h[data-ch="ne"]{right:-6px;top:-6px;cursor:nesw-resize}
+.crop-h[data-ch="e"]{right:-6px;top:calc(50% - 5px);cursor:ew-resize}
+.crop-h[data-ch="se"]{right:-6px;bottom:-6px;cursor:nwse-resize}
+.crop-h[data-ch="s"]{left:calc(50% - 5px);bottom:-6px;cursor:ns-resize}
+.crop-h[data-ch="sw"]{left:-6px;bottom:-6px;cursor:nesw-resize}
+.crop-h[data-ch="w"]{left:-6px;top:calc(50% - 5px);cursor:ew-resize}
+.crop-params{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#0C1322;border:1px solid var(--border);border-radius:9px;padding:8px 12px;font-size:12px}
+.crop-param{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.crop-select{appearance:none;-webkit-appearance:none;height:32px;padding:0 28px 0 10px;border-radius:7px;border:1px solid var(--border);background-color:var(--surface);color:#fff;font-family:var(--font);font-size:12px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394A3B8' d='M2.5 4.2 6 7.8l3.5-3.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;cursor:pointer}
+.crop-foot{padding:11px 16px;background:#0C1322;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.crop-note{font-size:11.5px;color:var(--muted);line-height:1.35;max-width:440px}
 '''
 
 SHARED_JS_CORE = r'''
@@ -475,6 +519,7 @@ function getSvgStr() {
     n.removeAttribute('data-st');
     n.removeAttribute('data-editable');
     n.removeAttribute('data-eid');
+    n.removeAttribute('data-atomic');
     n.classList.remove('sel-text');
     if (n.getAttribute('class') === '') n.removeAttribute('class');
     if (n.style && n.style.opacity === '0' && buildPct < 100) n.style.opacity = '';
@@ -1072,14 +1117,16 @@ function renderGizmo() {
 // --- Pointer Interaction ---
 function findTargetElement(node) {
   let cur = node;
+  let leaf = null;
   while (cur && cur !== masterSvg) {
     if (cur.getAttribute && cur.getAttribute('data-studio-ui') === '1') return null;
+    if (cur.getAttribute && cur.getAttribute('data-atomic') === '1') return cur;
     const tag = (cur.tagName || '').toLowerCase();
     if (tag === 'tspan') { cur = cur.parentNode; continue; }
-    if (cur.getAttribute && cur.getAttribute('data-editable') === '1') return cur;
+    if (!leaf && cur.getAttribute && cur.getAttribute('data-editable') === '1') leaf = cur;
     cur = cur.parentNode;
   }
-  return null;
+  return leaf;
 }
 
 function startMoveDrag(els, clientX, clientY) {
@@ -1393,10 +1440,13 @@ function setZoomAt(newZoom, clientX, clientY) {
   const zp = document.getElementById('btnZoomReset');
   if (zp) zp.textContent = Math.round(zoom * 100) + '%';
 
+  const mount = document.getElementById('svgMount');
   if (Math.abs(zoom - 1) < 0.005 && !hasAnchor) {
+    if (mount) mount.classList.add('fit');
     masterSvg.style.width = ''; masterSvg.style.height = '';
     masterSvg.style.maxWidth = ''; masterSvg.style.maxHeight = '';
   } else {
+    if (mount) mount.classList.remove('fit');
     const vb = getViewBoxObj(masterSvg);
     const w = Math.round(baseFitW * zoom);
     const h = Math.round(w * (vb.h / vb.w));
@@ -1417,9 +1467,11 @@ function setZoomAt(newZoom, clientX, clientY) {
 
 function applyZoom() {
   if (!masterSvg) return;
+  const mount = document.getElementById('svgMount');
   const zp = document.getElementById('btnZoomReset');
   if (zp) zp.textContent = Math.round(zoom * 100) + '%';
   if (Math.abs(zoom - 1) < 0.005) {
+    if (mount) mount.classList.add('fit');
     masterSvg.style.width = ''; masterSvg.style.height = '';
     masterSvg.style.maxWidth = ''; masterSvg.style.maxHeight = '';
     requestAnimationFrame(() => {
@@ -1428,6 +1480,7 @@ function applyZoom() {
       renderGizmo(); drawRulers();
     });
   } else {
+    if (mount) mount.classList.remove('fit');
     if (!baseFitW) { const rect = masterSvg.getBoundingClientRect(); baseFitW = rect.width > 40 ? rect.width : 640; }
     const vb = getViewBoxObj(masterSvg);
     const w = Math.round(baseFitW * zoom), h = Math.round(w * (vb.h / vb.w));
@@ -1966,24 +2019,602 @@ function wireZoomControls() {
   if (zr) zr.addEventListener('click', () => { zoom = 1; applyZoom(); });
 }
 
+// --- Vektor-CRUD: Create New Shapes Directly at Visible Canvas Center ---
+let crudSeq = 1;
+function getVisibleSvgCenter() {
+  const vb = getViewBoxObj(masterSvg);
+  const stg = document.getElementById('svgStage');
+  const sCtm = masterSvg && masterSvg.getScreenCTM();
+  if (stg && sCtm) {
+    const sr = stg.getBoundingClientRect();
+    const p = svgPt(sCtm.inverse(), sr.left + sr.width / 2, sr.top + sr.height / 2);
+    if (p.x >= vb.x && p.x <= vb.x + vb.w && p.y >= vb.y && p.y <= vb.y + vb.h) {
+      return { x: r2(p.x), y: r2(p.y) };
+    }
+  }
+  return { x: r2(vb.x + vb.w / 2), y: r2(vb.y + vb.h / 2) };
+}
+
+function addNewShape(kind) {
+  if (!masterSvg) return;
+  if (mode === 'curtain' || mode === 'code') {
+    mode = 'editor';
+    document.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('active', x.dataset.mode === mode));
+    renderView();
+  }
+  const vb = getViewBoxObj(masterSvg);
+  const c = getVisibleSvgCenter();
+  const unit = Math.max(20, Math.min(vb.w, vb.h));
+  let el = null;
+  let label = 'Element';
+
+  if (kind === 'rect') {
+    const w = r2(unit * 0.16), h = r2(unit * 0.10);
+    el = document.createElementNS(SVG_NS, 'rect');
+    el.setAttribute('x', r2(c.x - w / 2)); el.setAttribute('y', r2(c.y - h / 2));
+    el.setAttribute('width', w); el.setAttribute('height', h);
+    el.setAttribute('rx', r2(Math.max(4, unit * 0.01)));
+    el.setAttribute('fill', '#eef4ff'); el.setAttribute('stroke', '#2563eb');
+    el.setAttribute('stroke-width', r2(Math.max(1.5, unit * 0.003)));
+    label = 'Rechteck';
+  } else if (kind === 'circle') {
+    const rad = r2(Math.max(8, unit * 0.022));
+    el = document.createElementNS(SVG_NS, 'circle');
+    el.setAttribute('cx', c.x); el.setAttribute('cy', c.y); el.setAttribute('r', rad);
+    el.setAttribute('fill', '#e2efd8'); el.setAttribute('stroke', '#3c632b');
+    el.setAttribute('stroke-width', r2(Math.max(1.2, unit * 0.002)));
+    label = 'Kreis';
+  } else if (kind === 'line') {
+    const len = r2(unit * 0.18);
+    el = document.createElementNS(SVG_NS, 'line');
+    el.setAttribute('x1', r2(c.x - len / 2)); el.setAttribute('y1', c.y);
+    el.setAttribute('x2', r2(c.x + len / 2)); el.setAttribute('y2', c.y);
+    el.setAttribute('stroke', '#1e293b');
+    el.setAttribute('stroke-width', r2(Math.max(2, unit * 0.004)));
+    el.setAttribute('stroke-linecap', 'round');
+    label = 'Linie';
+  } else if (kind === 'arrow') {
+    const len = r2(unit * 0.18), ah = r2(Math.max(7, unit * 0.018));
+    const sw = r2(Math.max(2, unit * 0.004));
+    el = document.createElementNS(SVG_NS, 'g');
+    el.setAttribute('id', 'pfeil-' + (crudSeq++));
+    el.setAttribute('data-atomic', '1');
+    const ln = document.createElementNS(SVG_NS, 'line');
+    ln.setAttribute('x1', r2(c.x - len / 2)); ln.setAttribute('y1', c.y);
+    ln.setAttribute('x2', r2(c.x + len / 2 - ah * 0.7)); ln.setAttribute('y2', c.y);
+    ln.setAttribute('stroke', '#e63946'); ln.setAttribute('stroke-width', sw); ln.setAttribute('stroke-linecap', 'round');
+    const hd = document.createElementNS(SVG_NS, 'polygon');
+    const xTip = r2(c.x + len / 2), xBase = r2(c.x + len / 2 - ah);
+    hd.setAttribute('points', `${xTip},${c.y} ${xBase},${r2(c.y - ah * 0.55)} ${xBase},${r2(c.y + ah * 0.55)}`);
+    hd.setAttribute('fill', '#e63946');
+    el.appendChild(ln); el.appendChild(hd);
+    label = 'Pfeil';
+  } else if (kind === 'text') {
+    el = document.createElementNS(SVG_NS, 'text');
+    el.setAttribute('x', c.x); el.setAttribute('y', c.y);
+    el.setAttribute('text-anchor', 'middle');
+    el.setAttribute('font-family', 'Inter, Arial, Helvetica, sans-serif');
+    el.setAttribute('font-size', r2(Math.max(14, unit * 0.032)));
+    el.setAttribute('font-weight', '700');
+    el.setAttribute('fill', '#111827');
+    el.textContent = 'Neuer Text';
+    label = 'Text';
+  }
+  if (!el) return;
+
+  masterSvg.insertBefore(el, uiLayer || null);
+  indexSvgNodes();
+  selectElement(el, { switchToInspector: true });
+  renderLayerList();
+  renderTextList();
+  pushHistory();
+  showToast(label + ' hinzugefügt');
+  if (kind === 'text') {
+    const ti = document.getElementById('inpTextContent');
+    if (ti) { ti.focus(); ti.select(); }
+  }
+}
+
+// --- Pure-JS Client Vectorizer (Multi-Color Connected-Component Contours -> Real Editable SVG!) ---
+function rdpSimplify(pts, eps) {
+  if (pts.length <= 3) return pts;
+  let maxD = 0, idx = 0;
+  const [x1, y1] = pts[0], [x2, y2] = pts[pts.length - 1];
+  const dx = x2 - x1, dy = y2 - y1;
+  const lenSq = dx * dx + dy * dy;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [px, py] = pts[i];
+    let d;
+    if (lenSq === 0) d = Math.hypot(px - x1, py - y1);
+    else {
+      const t = clamp(((px - x1) * dx + (py - y1) * dy) / lenSq, 0, 1);
+      d = Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    }
+    if (d > maxD) { maxD = d; idx = i; }
+  }
+  if (maxD > eps) {
+    const left = rdpSimplify(pts.slice(0, idx + 1), eps);
+    const right = rdpSimplify(pts.slice(idx), eps);
+    return left.slice(0, -1).concat(right);
+  }
+  return [pts[0], pts[pts.length - 1]];
+}
+
+function simplifyClosedLoop(pts, eps) {
+  if (pts.length <= 4) return pts;
+  // Find vertex farthest from pts[0] so closed loop never collapses!
+  let farIdx = 1, maxD = -1;
+  const [x0, y0] = pts[0];
+  for (let i = 1; i < pts.length; i++) {
+    const d = (pts[i][0] - x0) ** 2 + (pts[i][1] - y0) ** 2;
+    if (d > maxD) { maxD = d; farIdx = i; }
+  }
+  const h1 = rdpSimplify(pts.slice(0, farIdx + 1), eps);
+  const h2 = rdpSimplify(pts.slice(farIdx).concat([pts[0]]), eps);
+  return h1.slice(0, -1).concat(h2.slice(0, -1));
+}
+
+function traceComponentLoops(cmask, bw, bh) {
+  // Exact pixel-cell boundary edges (outer contours + inner holes!)
+  const adj = new Map();
+  const addEdge = (x1, y1, x2, y2) => {
+    const k = x1 + ',' + y1;
+    let arr = adj.get(k);
+    if (!arr) { arr = []; adj.set(k, arr); }
+    arr.push([x2, y2]);
+  };
+  for (let y = 0; y < bh; y++) {
+    for (let x = 0; x < bw; x++) {
+      if (!cmask[y * bw + x]) continue;
+      if (y === 0 || !cmask[(y - 1) * bw + x]) addEdge(x, y, x + 1, y);
+      if (x === bw - 1 || !cmask[y * bw + x + 1]) addEdge(x + 1, y, x + 1, y + 1);
+      if (y === bh - 1 || !cmask[(y + 1) * bw + x]) addEdge(x + 1, y + 1, x, y + 1);
+      if (x === 0 || !cmask[y * bw + x - 1]) addEdge(x, y + 1, x, y);
+    }
+  }
+  const loops = [];
+  for (const [startK, list] of adj) {
+    while (list.length) {
+      const [sx, sy] = startK.split(',').map(Number);
+      const pts = [[sx, sy]];
+      let cur = list.pop();
+      let guard = 0;
+      while (cur && guard++ < bw * bh * 4) {
+        if (cur[0] === sx && cur[1] === sy) break;
+        pts.push(cur);
+        const nextList = adj.get(cur[0] + ',' + cur[1]);
+        if (!nextList || !nextList.length) break;
+        cur = nextList.pop();
+      }
+      if (pts.length >= 3) {
+        // Remove collinear grid-step points first for super-clean straight CAD/box edges!
+        const clean = [];
+        for (let i = 0; i < pts.length; i++) {
+          const prev = pts[(i - 1 + pts.length) % pts.length];
+          const p = pts[i];
+          const next = pts[(i + 1) % pts.length];
+          const cross = (p[0] - prev[0]) * (next[1] - p[1]) - (p[1] - prev[1]) * (next[0] - p[0]);
+          if (cross !== 0) clean.push(p);
+        }
+        if (clean.length >= 3) loops.push(clean);
+      }
+    }
+  }
+  return loops;
+}
+
+function vectorizeCanvasToSvg(srcCanvas, maxColors = 4, detail = 2) {
+  const sw = srcCanvas.width, sh = srcCanvas.height;
+  const maxDim = detail >= 3 ? 480 : (detail === 2 ? 360 : 240);
+  const scale = Math.min(1, maxDim / Math.max(sw, sh));
+  const w = Math.max(16, Math.round(sw * scale));
+  const h = Math.max(16, Math.round(sh * scale));
+
+  const work = document.createElement('canvas');
+  work.width = w; work.height = h;
+  const ctx = work.getContext('2d', { willReadFrequently: true });
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(srcCanvas, 0, 0, w, h);
+  const data = ctx.getImageData(0, 0, w, h).data;
+
+  let bgR = 0, bgG = 0, bgB = 0, bgN = 0;
+  for (let x = 0; x < w; x++) {
+    for (const y of [0, h - 1]) { const o = (y * w + x) * 4; bgR += data[o]; bgG += data[o+1]; bgB += data[o+2]; bgN++; }
+  }
+  for (let y = 0; y < h; y++) {
+    for (const x of [0, w - 1]) { const o = (y * w + x) * 4; bgR += data[o]; bgG += data[o+1]; bgB += data[o+2]; bgN++; }
+  }
+  bgR = Math.round(bgR / bgN); bgG = Math.round(bgG / bgN); bgB = Math.round(bgB / bgN);
+  const bgHex = '#' + [bgR, bgG, bgB].map(v => v.toString(16).padStart(2, '0')).join('');
+
+  const buckets = new Map();
+  const fgMask = new Uint8Array(w * h);
+  const bgThresh = 38;
+  for (let i = 0; i < w * h; i++) {
+    const o = i * 4;
+    const r = data[o], g = data[o+1], b = data[o+2];
+    const dist = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
+    if (dist < bgThresh) continue;
+    fgMask[i] = 1;
+    const qr = r >> 5, qg = g >> 5, qb = b >> 5;
+    const key = (qr << 6) | (qg << 3) | qb;
+    let bk = buckets.get(key);
+    if (!bk) { bk = { n: 0, r: 0, g: 0, b: 0 }; buckets.set(key, bk); }
+    bk.n++; bk.r += r; bk.g += g; bk.b += b;
+  }
+
+  const sorted = [...buckets.values()].sort((a, b) => b.n - a.n);
+  const palette = [];
+  for (const bk of sorted) {
+    const cr = Math.round(bk.r / bk.n), cg = Math.round(bk.g / bk.n), cb = Math.round(bk.b / bk.n);
+    if (palette.every(p => Math.abs(p.r - cr) + Math.abs(p.g - cg) + Math.abs(p.b - cb) > 75)) {
+      palette.push({ r: cr, g: cg, b: cb, hex: '#' + [cr, cg, cb].map(v => v.toString(16).padStart(2, '0')).join('') });
+      if (palette.length >= maxColors) break;
+    }
+  }
+  if (!palette.length) palette.push({ r: 28, g: 27, b: 33, hex: '#1c1b21' });
+
+  const labels = new Int8Array(w * h).fill(-1);
+  for (let i = 0; i < w * h; i++) {
+    if (!fgMask[i]) continue;
+    const o = i * 4;
+    const r = data[o], g = data[o+1], b = data[o+2];
+    let best = 0, bestD = 9999;
+    for (let p = 0; p < palette.length; p++) {
+      const d = Math.abs(r - palette[p].r) + Math.abs(g - palette[p].g) + Math.abs(b - palette[p].b);
+      if (d < bestD) { bestD = d; best = p; }
+    }
+    labels[i] = best;
+  }
+
+  const visited = new Uint8Array(w * h);
+  const comps = [];
+  const queue = new Int32Array(w * h);
+  const minArea = detail >= 3 ? 4 : (detail === 2 ? 7 : 14);
+  const eps = detail >= 3 ? 0.85 : (detail === 2 ? 1.2 : 1.8);
+
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const idx0 = y * w + x;
+      const col = labels[idx0];
+      if (col < 0 || visited[idx0]) continue;
+      let qh = 0, qt = 0;
+      queue[qt++] = idx0;
+      visited[idx0] = 1;
+      let minX = x, maxX = x, minY = y, maxY = y;
+      const pixels = [];
+      while (qh < qt) {
+        const cur = queue[qh++];
+        pixels.push(cur);
+        const cx = cur % w, cy = (cur - cx) / w;
+        if (cx < minX) minX = cx; if (cx > maxX) maxX = cx;
+        if (cy < minY) minY = cy; if (cy > maxY) maxY = cy;
+        if (cx + 1 < w && !visited[cur + 1] && labels[cur + 1] === col) { visited[cur + 1] = 1; queue[qt++] = cur + 1; }
+        if (cx - 1 >= 0 && !visited[cur - 1] && labels[cur - 1] === col) { visited[cur - 1] = 1; queue[qt++] = cur - 1; }
+        if (cy + 1 < h && !visited[cur + w] && labels[cur + w] === col) { visited[cur + w] = 1; queue[qt++] = cur + w; }
+        if (cy - 1 >= 0 && !visited[cur - w] && labels[cur - w] === col) { visited[cur - w] = 1; queue[qt++] = cur - w; }
+      }
+      if (pixels.length < minArea) continue;
+      comps.push({ col, pixels, minX, maxX, minY, maxY });
+    }
+  }
+
+  comps.sort((a, b) => b.pixels.length - a.pixels.length);
+  const kept = comps.slice(0, detail >= 3 ? 260 : 180);
+  const sxFactor = sw / w, syFactor = sh / h;
+  const groups = palette.map(() => []);
+
+  for (const c of kept) {
+    const bw = c.maxX - c.minX + 1, bh = c.maxY - c.minY + 1;
+    const cmask = new Uint8Array(bw * bh);
+    for (const pi of c.pixels) {
+      const px = pi % w, py = (pi - px) / w;
+      cmask[(py - c.minY) * bw + (px - c.minX)] = 1;
+    }
+    const loops = traceComponentLoops(cmask, bw, bh);
+    if (!loops.length) continue;
+    const dParts = [];
+    for (const lp of loops) {
+      const simp = simplifyClosedLoop(lp, eps);
+      if (simp.length < 3) continue;
+      dParts.push('M' + simp.map(([px, py]) => `${r2((px + c.minX) * sxFactor)} ${r2((py + c.minY) * syFactor)}`).join('L') + 'Z');
+    }
+    if (!dParts.length) continue;
+    groups[c.col].push(`<path d="${dParts.join(' ')}" fill="${palette[c.col].hex}" fill-rule="evenodd"/>`);
+  }
+
+  let body = `<g id="background"><rect x="0" y="0" width="${sw}" height="${sh}" fill="${bgHex}"/></g>`;
+  let totalShapes = 0;
+  groups.forEach((paths, gi) => {
+    if (!paths.length) return;
+    totalShapes += paths.length;
+    body += `\n  <g id="farbe-${gi + 1}" fill="${palette[gi].hex}">\n    ${paths.join('\n    ')}\n  </g>`;
+  });
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${sw}" height="${sh}" viewBox="0 0 ${sw} ${sh}">\n  ${body}\n</svg>`;
+  return { svg, shapes: totalShapes, colors: palette.length };
+}
+
+// --- Upload & Interactive 8-Handle Crop Modal ---
+let cropImg = null;
+let cropFileName = 'eigenes-bild.png';
+let cropRot = 0; // 0, 90, 180, 270
+let cropBox = { x: 0.04, y: 0.04, w: 0.92, h: 0.92 }; // normalized 0..1
+let cropDrag = null;
+
+function openCropModal() {
+  const ov = document.getElementById('cropOverlay');
+  if (ov) ov.classList.add('open');
+}
+function closeCropModal() {
+  const ov = document.getElementById('cropOverlay');
+  if (ov) ov.classList.remove('open');
+}
+
+function loadCropImageFile(file) {
+  if (!file) return;
+  cropFileName = file.name || 'eigenes-bild.png';
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      cropImg = img;
+      cropRot = 0;
+      cropBox = { x: 0.03, y: 0.03, w: 0.94, h: 0.94 };
+      document.getElementById('cropDropZone').style.display = 'none';
+      document.getElementById('cropWorkspace').classList.add('has-img');
+      renderCropPreview();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function getRotatedCanvas() {
+  const c = document.createElement('canvas');
+  const swap = (cropRot % 180) !== 0;
+  c.width = swap ? cropImg.naturalHeight : cropImg.naturalWidth;
+  c.height = swap ? cropImg.naturalWidth : cropImg.naturalHeight;
+  const ctx = c.getContext('2d');
+  ctx.translate(c.width / 2, c.height / 2);
+  ctx.rotate(cropRot * Math.PI / 180);
+  ctx.drawImage(cropImg, -cropImg.naturalWidth / 2, -cropImg.naturalHeight / 2);
+  return c;
+}
+
+function renderCropPreview() {
+  if (!cropImg) return;
+  const rotC = getRotatedCanvas();
+  const cv = document.getElementById('cropCanvas');
+  cv.width = rotC.width; cv.height = rotC.height;
+  cv.getContext('2d').drawImage(rotC, 0, 0);
+  updateCropRectUI();
+}
+
+function updateCropRectUI() {
+  const rectEl = document.getElementById('cropRect');
+  if (!rectEl || !cropImg) return;
+  rectEl.style.left = (cropBox.x * 100) + '%';
+  rectEl.style.top = (cropBox.y * 100) + '%';
+  rectEl.style.width = (cropBox.w * 100) + '%';
+  rectEl.style.height = (cropBox.h * 100) + '%';
+  const cv = document.getElementById('cropCanvas');
+  const pw = Math.max(1, Math.round(cropBox.w * cv.width));
+  const ph = Math.max(1, Math.round(cropBox.h * cv.height));
+  const dim = document.getElementById('cropDims');
+  if (dim) dim.textContent = `${pw} × ${ph} px`;
+}
+
+function getCroppedOutputCanvas() {
+  const rotC = getRotatedCanvas();
+  const sx = Math.round(cropBox.x * rotC.width);
+  const sy = Math.round(cropBox.y * rotC.height);
+  const sw = Math.max(8, Math.round(cropBox.w * rotC.width));
+  const sh = Math.max(8, Math.round(cropBox.h * rotC.height));
+  const maxOut = 1600;
+  const sc = Math.min(1, maxOut / Math.max(sw, sh));
+  const out = document.createElement('canvas');
+  out.width = Math.max(8, Math.round(sw * sc));
+  out.height = Math.max(8, Math.round(sh * sc));
+  out.getContext('2d').drawImage(rotC, sx, sy, sw, sh, 0, 0, out.width, out.height);
+  return out;
+}
+
+function wireCropModal(onApplyCustomSvg) {
+  const ov = document.getElementById('cropOverlay');
+  if (!ov) return;
+  const inp = document.getElementById('cropFileInput');
+  const dz = document.getElementById('cropDropZone');
+  const rectEl = document.getElementById('cropRect');
+
+  document.getElementById('btnOpenCrop').addEventListener('click', openCropModal);
+  document.getElementById('btnCloseCrop').addEventListener('click', closeCropModal);
+  ov.addEventListener('click', e => { if (e.target === ov) closeCropModal(); });
+
+  dz.addEventListener('click', () => inp.click());
+  document.getElementById('btnCropChangeImg').addEventListener('click', () => inp.click());
+  inp.addEventListener('change', e => { if (e.target.files && e.target.files[0]) loadCropImageFile(e.target.files[0]); inp.value = ''; });
+
+  ['dragenter','dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('dragover'); }));
+  ['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('dragover'); }));
+  dz.addEventListener('drop', e => {
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) loadCropImageFile(f);
+  });
+
+  // Paste image directly from clipboard (⌘V) while modal is open!
+  window.addEventListener('paste', e => {
+    if (!ov.classList.contains('open')) return;
+    const items = e.clipboardData && e.clipboardData.items;
+    if (!items) return;
+    for (const it of items) {
+      if (it.type && it.type.startsWith('image/')) {
+        const f = it.getAsFile();
+        if (f) { loadCropImageFile(f); showToast('Bild aus Zwischenablage eingefügt'); break; }
+      }
+    }
+  });
+
+  // Crop presets & Rotate 90°
+  document.getElementById('btnCropAll').addEventListener('click', () => { cropBox = { x: 0, y: 0, w: 1, h: 1 }; updateCropRectUI(); });
+  document.getElementById('btnCropRot').addEventListener('click', () => { cropRot = (cropRot + 90) % 360; cropBox = { x: 0.03, y: 0.03, w: 0.94, h: 0.94 }; renderCropPreview(); });
+  document.querySelectorAll('[data-crop-ar]').forEach(b => b.addEventListener('click', () => {
+    if (!cropImg) return;
+    const cv = document.getElementById('cropCanvas');
+    const ar = Number(b.dataset.cropAr);
+    const imgAr = cv.width / cv.height;
+    let w = 0.88, h = w * (imgAr / ar);
+    if (h > 0.88) { h = 0.88; w = h * (ar / imgAr); }
+    cropBox = { x: (1 - w) / 2, y: (1 - h) / 2, w, h };
+    updateCropRectUI();
+  }));
+
+  // 8-Handle Interactive Crop Box Dragging
+  rectEl.addEventListener('pointerdown', e => {
+    e.preventDefault(); e.stopPropagation();
+    const ch = e.target.getAttribute && e.target.getAttribute('data-ch');
+    const cv = document.getElementById('cropCanvas');
+    const br = cv.getBoundingClientRect();
+    cropDrag = { mode: ch || 'move', sx: e.clientX, sy: e.clientY, br, b0: { ...cropBox } };
+    const onMove = ev => {
+      if (!cropDrag) return;
+      const dx = (ev.clientX - cropDrag.sx) / cropDrag.br.width;
+      const dy = (ev.clientY - cropDrag.sy) / cropDrag.br.height;
+      const b0 = cropDrag.b0;
+      const m = cropDrag.mode;
+      const minS = 0.06;
+      if (m === 'move') {
+        cropBox.x = clamp(b0.x + dx, 0, 1 - b0.w);
+        cropBox.y = clamp(b0.y + dy, 0, 1 - b0.h);
+      } else {
+        let x1 = b0.x, y1 = b0.y, x2 = b0.x + b0.w, y2 = b0.y + b0.h;
+        if (m.includes('w')) x1 = clamp(b0.x + dx, 0, x2 - minS);
+        if (m.includes('e')) x2 = clamp(b0.x + b0.w + dx, x1 + minS, 1);
+        if (m.includes('n')) y1 = clamp(b0.y + dy, 0, y2 - minS);
+        if (m.includes('s')) y2 = clamp(b0.y + b0.h + dy, y1 + minS, 1);
+        cropBox = { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+      }
+      updateCropRectUI();
+    };
+    const onUp = () => {
+      cropDrag = null;
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  });
+
+  // Action 1: Instant Client-Side Trace straight into Editor
+  document.getElementById('btnCropTrace').addEventListener('click', () => {
+    if (!cropImg) return;
+    const btn = document.getElementById('btnCropTrace');
+    const origLbl = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Zeichnet nach …';
+    requestAnimationFrame(() => {
+      try {
+        const outCanvas = getCroppedOutputCanvas();
+        const maxColors = Number(document.getElementById('selTraceColors').value || 4);
+        const detail = Number(document.getElementById('selTraceDetail').value || 2);
+        const res = vectorizeCanvasToSvg(outCanvas, maxColors, detail);
+        const dataUri = outCanvas.toDataURL('image/png');
+        onApplyCustomSvg({
+          filename: cropFileName,
+          origUri: dataUri,
+          svg: res.svg,
+          shapes: res.shapes,
+          engine: 'Browser-Schnelltrace',
+          width: outCanvas.width,
+          height: outCanvas.height,
+        });
+        closeCropModal();
+        showToast(`Nachgezeichnet: ${res.shapes} editierbare Vektor-Shapes!`);
+      } finally {
+        btn.disabled = false; btn.textContent = origLbl;
+      }
+    });
+  });
+
+  // Action 2: Download cropped PNG (for GEX45 /form/svg or HF Space)
+  document.getElementById('btnCropSavePng').addEventListener('click', () => {
+    if (!cropImg) return;
+    const outCanvas = getCroppedOutputCanvas();
+    const a = document.createElement('a');
+    a.href = outCanvas.toDataURL('image/png');
+    a.download = cropFileName.replace(/\.[^.]+$/, '') + '-crop.png';
+    a.click();
+    showToast('Zugeschnittenes PNG gespeichert');
+  });
+
+  // Action 3: Direct GEX45 Neural Convert (only visible when served directly from GEX45)
+  const gexBtn = document.getElementById('btnCropGex45');
+  if (gexBtn) {
+    if (window.__GEX45_DIRECT__) {
+      gexBtn.style.display = 'inline-flex';
+      gexBtn.addEventListener('click', async () => {
+        if (!cropImg) return;
+        const origLbl = gexBtn.textContent;
+        const t0 = Date.now();
+        gexBtn.disabled = true;
+        const tm = setInterval(() => { gexBtn.textContent = `GEX45 rechnet … ${Math.round((Date.now()-t0)/1000)} s`; }, 400);
+        try {
+          const outCanvas = getCroppedOutputCanvas();
+          const dataUri = outCanvas.toDataURL('image/png');
+          const b64 = dataUri.split(',')[1];
+          const resp = await fetch('/convert', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ image_b64: b64, filename: cropFileName, mode: 'cad', clean: 'clean' }),
+          });
+          const j = await resp.json();
+          if (!j.ok || !j.svg) throw new Error(j.error || 'Fehler bei GEX45');
+          onApplyCustomSvg({
+            filename: cropFileName, origUri: dataUri, svg: j.svg,
+            shapes: j.meta?.shapes || 0, texts: j.meta?.texts_count || 0,
+            wall_s: j.meta?.wall_s || 0, tokens: j.meta?.tokens || 0, tok_per_s: j.meta?.tok_per_s || 0,
+            engine: 'GEX45 Unlimited-SVG (DeepSeek-OCR)', width: outCanvas.width, height: outCanvas.height,
+          });
+          closeCropModal();
+          showToast('GEX45 Unlimited-SVG fertig!');
+        } catch (err) {
+          showToast('GEX45-Fehler: ' + err.message);
+        } finally {
+          clearInterval(tm); gexBtn.disabled = false; gexBtn.textContent = origLbl;
+        }
+      });
+    }
+  }
+}
+
 function buildSvgPaneHtml(titleText) {
+  const crudHtml = `
+    <div class="crud-strip">
+      <button type="button" class="cbtn" data-add="rect" title="Neues Rechteck hinzufügen">+ ▭ Rechteck</button>
+      <button type="button" class="cbtn" data-add="circle" title="Neuen Kreis / Stuhl hinzufügen">+ ○ Kreis</button>
+      <button type="button" class="cbtn" data-add="line" title="Neue Linie hinzufügen">+ ╱ Linie</button>
+      <button type="button" class="cbtn" data-add="arrow" title="Neuen Pfeil hinzufügen">+ ↗ Pfeil</button>
+      <button type="button" class="cbtn" data-add="text" title="Neues Textfeld hinzufügen">+ T Text</button>
+    </div>`;
   const zoomHtml = `
     <div class="phead-controls">
-      <span style="color:#94A3B8;margin-right:4px">Shift+Klick / Rahmen = Multi · Pinch = Zoom</span>
       <button type="button" class="zbtn" id="btnZoomOut" title="Verkleinern">−</button>
-      <button type="button" class="zbtn zpct" id="btnZoomReset" title="100%">${Math.round(zoom*100)}%</button>
+      <button type="button" class="zbtn zpct" id="btnZoomReset" title="100% (Trackpad Pinch unterstützt)">${Math.round(zoom*100)}%</button>
       <button type="button" class="zbtn" id="btnZoomIn" title="Vergrößern">+</button>
     </div>`;
   return `
     <div class="pane svg-pane">
-      <div class="phead"><span style="color:#34D399">● ${titleText}</span>${zoomHtml}</div>
+      <div class="phead"><span style="color:#34D399">● ${titleText}</span>${crudHtml}${zoomHtml}</div>
       <div class="stage-shell ${showRulers ? '' : 'no-rulers'}" id="stageShell">
         <div class="ruler-corner" id="rulerCorner" title="Klick: Mittel-Hilfslinien anlegen / alle leeren">✛</div>
         <canvas class="ruler-x" id="rulerX" title="Nach unten ziehen für horizontale Hilfslinie"></canvas>
         <canvas class="ruler-y" id="rulerY" title="Nach rechts ziehen für vertikale Hilfslinie"></canvas>
-        <div class="stage" id="svgStage"><div class="stage-inner" id="svgMount"></div></div>
+        <div class="stage" id="svgStage"><div class="stage-inner fit" id="svgMount"></div></div>
       </div>
     </div>`;
+}
+
+function wireCrudButtons() {
+  document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => addNewShape(b.dataset.add)));
 }
 
 // --- Keyboard Shortcuts ---
@@ -1999,7 +2630,11 @@ window.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { if (inField) return; e.preventDefault(); if (e.shiftKey) doRedo(); else doUndo(); return; }
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'd') { if (inField || !selectedEls.length) return; e.preventDefault(); duplicateSelected(); return; }
   if (inField) return;
-  if (e.key === 'Escape' && selectedEls.length) { selectElement(null); return; }
+  if (e.key === 'Escape') {
+    const ov = document.getElementById('cropOverlay');
+    if (ov && ov.classList.contains('open')) { closeCropModal(); return; }
+    if (selectedEls.length) { selectElement(null); return; }
+  }
   if ((e.key === 'Delete' || e.key === 'Backspace') && selectedEls.length) { e.preventDefault(); deleteSelected(); return; }
   if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key) && selectedEls.length) {
     e.preventDefault();
@@ -2085,6 +2720,8 @@ DEMO_PICK_CARD = r'''
       </div>'''
 
 TOOLBAR_RIGHT_HTML = r'''
+      <button type="button" class="btn upload" id="btnOpenCrop" title="Eigenes Bild hochladen, zuschneiden (Crop) &amp; nachzeichnen">+ Eigenes Bild (Crop)</button>
+      <span class="sep"></span>
       <button type="button" class="btn active" data-mode="split">Nebeneinander</button>
       <button type="button" class="btn" data-mode="editor">SVG-Editor</button>
       <button type="button" class="btn" data-mode="curtain">Vorher / Nachher</button>
@@ -2101,6 +2738,76 @@ TOOLBAR_RIGHT_HTML = r'''
       <input type="range" class="range" id="rngBuild" min="0" max="100" value="100" title="Vektor-Aufbau simulieren">
       <button type="button" class="btn copy" id="btnCopy">SVG kopieren</button>
       <button type="button" class="btn primary" id="btnDl">SVG herunterladen</button>'''
+
+CROP_MODAL_HTML = r'''
+<div class="crop-overlay" id="cropOverlay" role="dialog" aria-modal="true" aria-label="Eigenes Bild hochladen &amp; zuschneiden">
+  <div class="crop-modal">
+    <div class="crop-head">
+      <div>
+        <h3>✂️ Eigenes Bild hochladen, zuschneiden (Crop) &amp; nachzeichnen</h3>
+        <div class="crop-sub">PNG, JPG oder WebP auswählen, hierher ziehen oder per ⌘V einfügen — Ausschnitt wählen und direkt im Vektor-Editor weiterbearbeiten.</div>
+      </div>
+      <button type="button" class="btn sm" id="btnCloseCrop">✕ Schließen</button>
+    </div>
+    <div class="crop-body">
+      <input type="file" id="cropFileInput" accept=".png,.jpg,.jpeg,.webp,image/*" style="display:none">
+      <div class="crop-drop" id="cropDropZone">
+        <div style="font-size:28px">📐</div>
+        <strong>Bilddatei hier ablegen, klicken oder per ⌘V einfügen</strong>
+        <span>CAD-Ausschnitt, Grundriss, Diagramm, Logo oder Skizze (PNG / JPG / WebP)</span>
+      </div>
+      <div class="crop-workspace" id="cropWorkspace">
+        <div class="crop-tools">
+          <div class="tgroup">
+            <button type="button" class="btn sm" id="btnCropAll">Ganzes Bild</button>
+            <button type="button" class="btn sm" data-crop-ar="1.6">16:10</button>
+            <button type="button" class="btn sm" data-crop-ar="1.333">4:3</button>
+            <button type="button" class="btn sm" data-crop-ar="1">1:1</button>
+            <button type="button" class="btn sm" id="btnCropRot">↻ 90° drehen</button>
+            <button type="button" class="btn sm" id="btnCropChangeImg">Anderes Bild …</button>
+          </div>
+          <span class="pill acc" id="cropDims">0 × 0 px</span>
+        </div>
+        <div class="crop-stage-wrap">
+          <div class="crop-canvas-box">
+            <canvas id="cropCanvas"></canvas>
+            <div class="crop-rect" id="cropRect">
+              <span class="crop-h" data-ch="nw"></span><span class="crop-h" data-ch="n"></span><span class="crop-h" data-ch="ne"></span>
+              <span class="crop-h" data-ch="e"></span><span class="crop-h" data-ch="se"></span><span class="crop-h" data-ch="s"></span>
+              <span class="crop-h" data-ch="sw"></span><span class="crop-h" data-ch="w"></span>
+            </div>
+          </div>
+        </div>
+        <div class="crop-params">
+          <label class="crop-param">Farben:
+            <select class="crop-select" id="selTraceColors">
+              <option value="2">2 (Schwarz/Weiß · CAD)</option>
+              <option value="4" selected>4 (Grundriss / Diagramm)</option>
+              <option value="6">6 (Bunte Grafik / Logo)</option>
+            </select>
+          </label>
+          <label class="crop-param">Detailgrad:
+            <select class="crop-select" id="selTraceDetail">
+              <option value="1">Grob (wenige Pfade)</option>
+              <option value="2" selected>Ausgewogen (Empfohlen)</option>
+              <option value="3">Fein (mehr Details)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="crop-foot">
+      <div class="crop-note">
+        <strong>Browser-Schnelltrace</strong> zerlegt dein Bild sofort lokal in editierbare SVG-Pfade. Für volle neuronale <strong>DeepSeek-OCR-Qualität inkl. echtem &lt;text&gt;</strong>: Zuschnitt speichern und ins <a href="https://n8n.cdblab.de/form/svg" target="_blank" rel="noopener" style="color:var(--accent)">cdbLAB (GEX45)</a> oder den <a href="https://huggingface.co/spaces/baidu/Unlimited-SVG" target="_blank" rel="noopener" style="color:var(--blue)">HF Space</a> laden.
+      </div>
+      <div class="tgroup">
+        <button type="button" class="btn" id="btnCropSavePng">⬇ Zuschnitt (PNG)</button>
+        <button type="button" class="btn active" id="btnCropGex45" style="display:none;min-width:190px">⚡ Auf GEX45 (DeepSeek-OCR)</button>
+        <button type="button" class="btn primary" id="btnCropTrace" style="min-width:185px">⚡ Im Editor nachzeichnen</button>
+      </div>
+    </div>
+  </div>
+</div>'''
 
 SIDEBAR_HTML = r'''
     <aside class="sidebar">
@@ -2161,6 +2868,7 @@ def build_demo_html(cases_js: str) -> str:
     {SIDEBAR_HTML}
   </div>
 </div>
+{CROP_MODAL_HTML}
 <script>
 const CASES = {cases_js};
 let curIdx = 1;
@@ -2173,21 +2881,21 @@ function renderView() {{
   const c = CASES[curIdx];
   if (mode === 'split') {{
     const sp = document.createElement('div'); sp.className = 'split';
-    sp.innerHTML = `<div class="pane"><div class="phead"><span>ORIGINAL (RASTER-PNG)</span><span>1600 px Input</span></div><div class="stage"><div class="stage-inner"><img src="${{c.orig}}" alt="Original"></div></div></div>` + buildSvgPaneHtml('GEX45 SVG-EDITOR');
+    sp.innerHTML = `<div class="pane"><div class="phead"><span>ORIGINAL (RASTER-PNG)</span><span>${{c.isCustom ? (c.width + '×' + c.height + ' px Crop') : '1600 px Input'}}</span></div><div class="stage"><div class="stage-inner fit"><img src="${{c.orig}}" alt="Original"></div></div></div>` + buildSvgPaneHtml(c.isCustom ? 'EIGENES BILD · SVG-EDITOR' : 'GEX45 SVG-EDITOR');
     area.appendChild(sp);
     document.getElementById('svgMount').appendChild(masterSvg);
-    wireZoomControls(); wireStageInteractions(); applyZoom();
+    wireZoomControls(); wireCrudButtons(); wireStageInteractions(); applyZoom();
   }} else if (mode === 'editor') {{
     const sg = document.createElement('div'); sg.className = 'single';
-    sg.innerHTML = buildSvgPaneHtml('VOLLBILD SVG-VEKTOR-EDITOR (GEX45)');
+    sg.innerHTML = buildSvgPaneHtml(c.isCustom ? 'VOLLBILD SVG-EDITOR (EIGENES BILD)' : 'VOLLBILD SVG-VEKTOR-EDITOR (GEX45)');
     area.appendChild(sg);
     document.getElementById('svgMount').appendChild(masterSvg);
-    wireZoomControls(); wireStageInteractions(); applyZoom();
+    wireZoomControls(); wireCrudButtons(); wireStageInteractions(); applyZoom();
   }} else if (mode === 'curtain') {{
     const cw = document.createElement('div'); cw.className = 'curtain-wrap';
     cw.innerHTML = `
       <span class="curtain-tag" style="left:14px;background:#0F172A;color:#fff">ORIGINAL PNG</span>
-      <span class="curtain-tag" style="right:14px;background:#065F46;color:#6EE7B7">GEX45 UNLIMITED-SVG</span>
+      <span class="curtain-tag" style="right:14px;background:#065F46;color:#6EE7B7">${{c.isCustom ? 'EIGENES SVG' : 'GEX45 UNLIMITED-SVG'}}</span>
       <div class="curtain-layer" id="svgMount"></div>
       <div class="curtain-layer curtain-top" id="cTop"><img src="${{c.orig}}" alt="Original"></div>
       <div class="curtain-line" id="cLine"></div>
@@ -2207,17 +2915,30 @@ function renderView() {{
   requestAnimationFrame(() => {{ renderGizmo(); drawRulers(); }});
 }}
 
+function renderCaseButtons() {{
+  const cb = document.getElementById('caseBtns');
+  cb.innerHTML = '';
+  CASES.forEach((c, i) => {{
+    const b = document.createElement('button'); b.type = 'button';
+    b.className = 'btn case-btn' + (i === curIdx ? ' active' : '');
+    b.textContent = c.title;
+    b.addEventListener('click', () => loadCase(i));
+    cb.appendChild(b);
+  }});
+}}
+
 function loadCase(idx) {{
   curIdx = idx; selectedEls = []; userGuides = []; buildPct = 100; zoom = 1; baseFitW = 0; undoStack = []; redoStack = [];
   document.getElementById('rngBuild').value = '100';
   const c = CASES[idx];
   document.getElementById('topTitle').textContent = c.title + ' — ' + c.sub;
-  document.getElementById('metaPills').innerHTML = `
-    <span class="pill acc">RTX PRO 4000 Blackwell · 24 GB</span>
-    <span class="pill ok">${{c.wall_s.toFixed(1).replace('.',',')}} s · ${{c.tokens}} Tokens (${{c.tok_per_s.toFixed(1).replace('.',',')}} tok/s)</span>
-    <span class="pill">Peak VRAM ${{c.peak_vram_gb.toFixed(2).replace('.',',')}} GB</span>
-    <span class="pill">${{c.shapes}} Shapes · ${{c.texts_count}} &lt;text&gt; · ${{(c.svg_bytes/1024).toFixed(1).replace('.',',')}} KB</span>`;
-  document.querySelectorAll('.case-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.getElementById('metaPills').innerHTML = c.isCustom
+    ? `<span class="pill acc">${{c.engine || 'Browser-Schnelltrace'}}</span><span class="pill ok">${{c.width}}×${{c.height}} px Crop</span><span class="pill">${{c.shapes}} Shapes · ${{(c.svg_bytes/1024).toFixed(1).replace('.',',')}} KB</span>`
+    : `<span class="pill acc">RTX PRO 4000 Blackwell · 24 GB</span>
+       <span class="pill ok">${{c.wall_s.toFixed(1).replace('.',',')}} s · ${{c.tokens}} Tokens (${{c.tok_per_s.toFixed(1).replace('.',',')}} tok/s)</span>
+       <span class="pill">Peak VRAM ${{c.peak_vram_gb.toFixed(2).replace('.',',')}} GB</span>
+       <span class="pill">${{c.shapes}} Shapes · ${{c.texts_count}} &lt;text&gt; · ${{(c.svg_bytes/1024).toFixed(1).replace('.',',')}} KB</span>`;
+  renderCaseButtons();
 
   const doc = new DOMParser().parseFromString(c.svg, 'image/svg+xml');
   masterSvg = doc.documentElement;
@@ -2228,12 +2949,28 @@ function loadCase(idx) {{
   renderView(); renderInspector(); renderLayerList(); renderTextList(); pushHistory();
 }}
 
-const cb = document.getElementById('caseBtns');
-CASES.forEach((c, i) => {{
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn case-btn'; b.textContent = c.title;
-  b.addEventListener('click', () => loadCase(i)); cb.appendChild(b);
-}});
+renderCaseButtons();
 wireSharedToolbar();
+wireCropModal(res => {{
+  const customObj = {{
+    id: 'eigenes-bild',
+    title: '04 · Eigenes Bild',
+    sub: res.filename + ' (' + res.engine + ')',
+    orig: res.origUri,
+    svg: res.svg,
+    shapes: res.shapes,
+    texts_count: res.texts || 0,
+    svg_bytes: res.svg.length,
+    width: res.width,
+    height: res.height,
+    engine: res.engine,
+    isCustom: true,
+    wall_s: res.wall_s || 0, tokens: res.tokens || 0, tok_per_s: res.tok_per_s || 0, peak_vram_gb: 0,
+  }};
+  const existIdx = CASES.findIndex(x => x.isCustom);
+  if (existIdx >= 0) {{ CASES[existIdx] = customObj; loadCase(existIdx); }}
+  else {{ CASES.push(customObj); loadCase(CASES.length - 1); }}
+}});
 document.getElementById('btnResetAll').addEventListener('click', () => {{ loadCase(curIdx); showToast('Original-Output wiederhergestellt'); }});
 document.getElementById('btnDl').addEventListener('click', () => {{
   const blob = new Blob([getSvgStr()], {{ type: 'image/svg+xml;charset=utf-8' }});
@@ -2260,9 +2997,9 @@ def build_gex45_module() -> str:
   <header class="topbar">
     <div class="brand"><span class="dot"></span><div>
       <div class="bsub">cdbLAB · GEX45 LOKALER KI-SERVER · BAIDU UNLIMITED-SVG (MIT) · VEKTOR-EDITOR</div>
-      <div class="btitle">__TITLE__</div>
+      <div class="btitle" id="topTitle">__TITLE__</div>
     </div></div>
-    <div class="pills">
+    <div class="pills" id="metaPills">
       <span class="pill acc">__GPU__</span>
       <span class="pill ok">__WALL_S__ s · __TOKENS__ Tokens (__TPS__ tok/s)</span>
       <span class="pill">Peak VRAM __VRAM__ GB · Temp __TEMP__</span>
@@ -2278,10 +3015,11 @@ def build_gex45_module() -> str:
     {SIDEBAR_HTML}
   </div>
 </div>
+{CROP_MODAL_HTML}
 <script>
-const ORIG_URI = __ORIG_JSON__;
-const INITIAL_SVG = __SVG_JSON__;
-const DL_NAME = __DL_JSON__;
+let ORIG_URI = __ORIG_JSON__;
+let INITIAL_SVG = __SVG_JSON__;
+let DL_NAME = __DL_JSON__;
 {js_core}
 
 function renderView() {{
@@ -2290,16 +3028,16 @@ function renderView() {{
   area.classList.toggle('wireframe', wire);
   if (mode === 'split') {{
     const sp = document.createElement('div'); sp.className = 'split';
-    sp.innerHTML = `<div class="pane"><div class="phead"><span>ORIGINAL-UPLOAD</span><span>Input</span></div><div class="stage"><div class="stage-inner"><img src="${{ORIG_URI}}" alt="Original"></div></div></div>` + buildSvgPaneHtml('GEX45 SVG-EDITOR');
+    sp.innerHTML = `<div class="pane"><div class="phead"><span>ORIGINAL-UPLOAD</span><span>Input</span></div><div class="stage"><div class="stage-inner fit"><img src="${{ORIG_URI}}" alt="Original"></div></div></div>` + buildSvgPaneHtml('GEX45 SVG-EDITOR');
     area.appendChild(sp);
     document.getElementById('svgMount').appendChild(masterSvg);
-    wireZoomControls(); wireStageInteractions(); applyZoom();
+    wireZoomControls(); wireCrudButtons(); wireStageInteractions(); applyZoom();
   }} else if (mode === 'editor') {{
     const sg = document.createElement('div'); sg.className = 'single';
     sg.innerHTML = buildSvgPaneHtml('VOLLBILD SVG-VEKTOR-EDITOR (GEX45)');
     area.appendChild(sg);
     document.getElementById('svgMount').appendChild(masterSvg);
-    wireZoomControls(); wireStageInteractions(); applyZoom();
+    wireZoomControls(); wireCrudButtons(); wireStageInteractions(); applyZoom();
   }} else if (mode === 'curtain') {{
     const cw = document.createElement('div'); cw.className = 'curtain-wrap';
     cw.innerHTML = `
@@ -2337,6 +3075,13 @@ function initSvg() {{
 }}
 
 wireSharedToolbar();
+wireCropModal(res => {{
+  ORIG_URI = res.origUri;
+  INITIAL_SVG = res.svg;
+  DL_NAME = res.filename.replace(/\.[^.]+$/, '') + '.svg';
+  document.getElementById('topTitle').textContent = res.filename + ' (' + res.engine + ')';
+  initSvg();
+}});
 document.getElementById('btnResetAll').addEventListener('click', () => {{ initSvg(); showToast('Original-Output wiederhergestellt'); }});
 document.getElementById('btnDl').addEventListener('click', () => {{
   const blob = new Blob([getSvgStr()], {{ type: 'image/svg+xml;charset=utf-8' }});
