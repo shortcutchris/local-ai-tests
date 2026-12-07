@@ -15,6 +15,7 @@ Features:
   - Duplicate (Cmd/Ctrl+D), Z-order, Hide, Delete, Undo/Redo (Cmd/Ctrl+Z), Clean W3C SVG export
 """
 import argparse
+import json
 import re
 from pathlib import Path
 
