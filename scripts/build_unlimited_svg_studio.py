@@ -209,6 +209,7 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
 .vc-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
 .vc-card{background:#0C1322;border:1px solid var(--border);border-radius:10px;padding:9px 10px;display:flex;flex-direction:column;gap:6px;transition:border-color .14s,opacity .16s,background .14s;cursor:pointer}
 .vc-card:hover,.vc-card.hovering{border-color:#818CF8;background:#111B30}
+.vc-card.selected{border-color:#10B981;background:rgba(16,185,129,.1);box-shadow:0 0 0 1px rgba(16,185,129,.35)}
 .vc-card.applied{border-color:rgba(16,185,129,.45);background:rgba(16,185,129,.06)}
 .vc-card.dismissed{opacity:.58;border-style:dashed}
 .vc-card-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
@@ -3882,6 +3883,7 @@ let visualCheckState = null;
 let visualCheckBusy = false;
 let visualDiffVisible = false;
 let visualHoverProposalId = null;
+let visualSelectedProposalId = null;
 
 function getVisualCheckEndpointUrl() {
   if (window.__GEX45_DIRECT__) return '/visual-check';
@@ -3900,6 +3902,7 @@ function resetVisualCheckState() {
   visualCheckBusy = false;
   visualDiffVisible = false;
   visualHoverProposalId = null;
+  visualSelectedProposalId = null;
   const topBtn = document.getElementById('btnVisualCheck');
   if (topBtn) {
     topBtn.disabled = false;
@@ -3968,8 +3971,9 @@ function renderVisualOverlaysInUiLayer(vb, s) {
     img.style.pointerEvents = 'none';
     uiLayer.appendChild(img);
   }
-  if (visualHoverProposalId && visualCheckState && Array.isArray(visualCheckState.proposals)) {
-    const p = visualCheckState.proposals.find(x => x.id === visualHoverProposalId);
+  const activePid = visualHoverProposalId || visualSelectedProposalId;
+  if (activePid && visualCheckState && Array.isArray(visualCheckState.proposals)) {
+    const p = visualCheckState.proposals.find(x => x.id === activePid);
     if (p && p.status === 'pending') {
       const liveEl = masterSvg.querySelector('[data-eid="' + CSS.escape(p.eid) + '"]');
       const b = liveEl ? getElRootBox(liveEl) : (Array.isArray(p.vb_box) && p.vb_box.length === 4 ? {
@@ -4154,6 +4158,7 @@ function applyVisualProposal(pid, silent = false) {
     p.status = 'applied';
     if (!silent) {
       visualHoverProposalId = null;
+      if (visualSelectedProposalId === pid) visualSelectedProposalId = null;
       selectElement(el, { switchToInspector: false });
       pushHistory();
       showToast(`✓ Verschoben: ${p.label} (Δx ${p.dx_px >= 0 ? '+' : ''}${p.dx_px}, Δy ${p.dy_px >= 0 ? '+' : ''}${p.dy_px} px)`);
@@ -4163,6 +4168,7 @@ function applyVisualProposal(pid, silent = false) {
     p.status = 'applied';
     if (!silent) {
       visualHoverProposalId = null;
+      if (visualSelectedProposalId === pid) visualSelectedProposalId = null;
       selectElement(el, { switchToInspector: false });
       renderTextList();
       pushHistory();
@@ -4205,8 +4211,59 @@ function dismissVisualProposal(pid) {
   if (!p) return;
   p.status = p.status === 'dismissed' ? 'pending' : 'dismissed';
   if (visualHoverProposalId === pid) visualHoverProposalId = null;
+  if (visualSelectedProposalId === pid) visualSelectedProposalId = null;
   renderGizmo();
   renderVisualPanel();
+}
+
+function focusVisualProposalOnCanvas(p) {
+  if (!p || !masterSvg) return;
+  const stg = document.getElementById('svgStage');
+  if (!stg) return;
+  const liveEl = masterSvg.querySelector('[data-eid="' + CSS.escape(p.eid) + '"]');
+  const b = liveEl ? getElRootBox(liveEl) : (Array.isArray(p.vb_box) && p.vb_box.length === 4 ? {
+    x1: p.vb_box[0], y1: p.vb_box[1], x2: p.vb_box[2], y2: p.vb_box[3],
+    w: p.vb_box[2] - p.vb_box[0], h: p.vb_box[3] - p.vb_box[1],
+    cx: (p.vb_box[0] + p.vb_box[2]) / 2, cy: (p.vb_box[1] + p.vb_box[3]) / 2,
+  } : null);
+  if (!b || b.w <= 0 || b.h <= 0) return;
+
+  const vb = getViewBoxObj(masterSvg);
+  const fcx = (p.type === 'move' && p.status === 'pending') ? (b.cx + Number(p.dx || 0) * 0.5) : b.cx;
+  const fcy = (p.type === 'move' && p.status === 'pending') ? (b.cy + Number(p.dy || 0) * 0.5) : b.cy;
+
+  // If currently zoomed out, smoothly zoom in so the element & target ghost are large and crystal-clear!
+  if (zoom < 1.8) {
+    if (!baseFitW) {
+      const r0 = masterSvg.getBoundingClientRect();
+      baseFitW = r0.width > 40 ? r0.width / zoom : 640;
+    }
+    const targetZoom = clamp(r2(Math.min(3.2, Math.max(2.0, (vb.w / Math.max(b.w, vb.w * 0.28)) * 0.55))), 2.0, 3.2);
+    zoom = targetZoom;
+    const mount = document.getElementById('svgMount');
+    if (mount) mount.classList.remove('fit');
+    const w = Math.round(baseFitW * zoom);
+    const h = Math.round(w * (vb.h / vb.w));
+    masterSvg.style.maxWidth = 'none';
+    masterSvg.style.maxHeight = 'none';
+    masterSvg.style.width = w + 'px';
+    masterSvg.style.height = h + 'px';
+    const zp = document.getElementById('btnZoomReset');
+    if (zp) zp.textContent = Math.round(zoom * 100) + '%';
+  }
+
+  // Center the element dead-center in the visible SVG canvas viewport!
+  requestAnimationFrame(() => {
+    const sCtm = masterSvg.getScreenCTM();
+    if (!sCtm) return;
+    const pt = svgPt(sCtm, fcx, fcy);
+    const sr = stg.getBoundingClientRect();
+    const nextL = Math.max(0, stg.scrollLeft + (pt.x - (sr.left + sr.width / 2)));
+    const nextT = Math.max(0, stg.scrollTop + (pt.y - (sr.top + sr.height / 2)));
+    stg.scrollTo({ left: nextL, top: nextT, behavior: 'smooth' });
+    renderGizmo();
+    setTimeout(drawRulers, 240);
+  });
 }
 
 function applyAllVisualProposals() {
@@ -4217,6 +4274,7 @@ function applyAllVisualProposals() {
   open.forEach(p => { if (applyVisualProposal(p.id, true)) count++; });
   if (count > 0) {
     visualHoverProposalId = null;
+    visualSelectedProposalId = null;
     renderTextList();
     renderGizmo();
     renderInspector();
@@ -4303,7 +4361,9 @@ function renderVisualPanel() {
       </div>`;
   } else {
     props.forEach(p => {
-      const cardCls = 'vc-card' + (p.status === 'applied' ? ' applied' : (p.status === 'dismissed' ? ' dismissed' : ''));
+      const cardCls = 'vc-card'
+        + (p.status === 'applied' ? ' applied' : (p.status === 'dismissed' ? ' dismissed' : ''))
+        + (visualSelectedProposalId === p.id ? ' selected' : '');
       const typePill = p.type === 'move'
         ? `<span class="vc-type move">↔ Position</span>`
         : `<span class="vc-type text">Aa Text-Fix</span>`;
@@ -4365,9 +4425,12 @@ function renderVisualPanel() {
     card.addEventListener('click', () => {
       const p = (visualCheckState?.proposals || []).find(x => x.id === pid);
       if (!p || !masterSvg) return;
+      visualSelectedProposalId = p.status === 'pending' ? pid : null;
+      visualHoverProposalId = null;
+      box.querySelectorAll('[data-vc-card]').forEach(c => c.classList.toggle('selected', c.dataset.vcCard === visualSelectedProposalId));
       const el = masterSvg.querySelector('[data-eid="' + CSS.escape(p.eid) + '"]');
-      visualHoverProposalId = p.status === 'pending' ? pid : null;
       if (el) selectElement(el, { switchToInspector: false });
+      focusVisualProposalOnCanvas(p);
       renderGizmo();
     });
   });
