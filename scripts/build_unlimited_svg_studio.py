@@ -287,7 +287,7 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
 .crop-head h3{margin:0;font-size:13.5px;font-weight:800;display:flex;align-items:center;gap:8px}
 .crop-sub{font-size:11px;color:var(--muted);margin-top:1px}
 .crop-body{flex:1;min-height:0;overflow:hidden;padding:10px 13px;display:grid;grid-template-columns:minmax(0,1fr) 368px;gap:11px}
-.crop-left{min-width:0;min-height:0;display:flex;flex-direction:column;gap:7px}
+.crop-left{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;gap:7px}
 .crop-side{min-width:0;min-height:0;display:flex;flex-direction:column;gap:7px;overflow-y:auto;padding-right:2px}
 @media(max-width:920px){
   .crop-modal{height:auto;max-height:94vh}
@@ -301,9 +301,24 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
 .crop-workspace{display:none;flex:1;min-height:0;flex-direction:column;gap:7px}
 .crop-workspace.has-img{display:flex}
 .crop-tools{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;flex:none}
+.pdf-bar{display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:5px 9px;border-radius:8px;background:rgba(59,130,246,.09);border:1px solid rgba(59,130,246,.32);flex:none}
+.pdf-bar.active{display:flex}
+.pdf-nav{display:flex;align-items:center;gap:6px}
+.pdf-tag{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.04em;color:#93C5FD;white-space:nowrap}
+.btn.sm.pdf-step{width:28px;min-width:28px;height:26px;padding:0;justify-content:center;font-size:14px;font-weight:700;line-height:1}
+.pdf-page-txt{min-width:86px;text-align:center;font-family:var(--mono);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;color:#fff;white-space:nowrap}
+.pdf-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.pdf-kind-pill{padding:2px 8px;border-radius:999px;font-family:var(--mono);font-size:10px;font-weight:700;white-space:nowrap;border:1px solid rgba(16,185,129,.42);background:rgba(16,185,129,.15);color:#6EE7B7}
+.pdf-kind-pill.hybrid{border-color:rgba(59,130,246,.45);background:rgba(59,130,246,.16);color:#93C5FD}
+.pdf-kind-pill.vector{border-color:rgba(255,170,58,.45);background:rgba(255,170,58,.15);color:#FDE68A}
+.pdf-meta-txt{font-family:var(--mono);font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.crop-loading-ov{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(7,11,20,.82);backdrop-filter:blur(4px);border-radius:10px;padding:16px}
+.crop-loading-ov.active{display:flex}
+.crop-loading-card{display:flex;align-items:center;gap:10px;padding:11px 16px;border-radius:10px;background:#0F172A;border:1px solid rgba(59,130,246,.45);color:#F8FAFC;font-size:12.5px;font-weight:600;box-shadow:0 12px 32px rgba(0,0,0,.5)}
 .crop-stage-wrap{position:relative;flex:1;min-height:190px;background:#070B14;border:1px solid var(--border);border-radius:10px;padding:7px;display:flex;align-items:center;justify-content:center;overflow:hidden;user-select:none;-webkit-user-select:none}
 .crop-canvas-box{position:relative;display:inline-block;line-height:0;max-width:100%;max-height:100%}
 .crop-canvas-box canvas{display:block;max-width:100%;max-height:calc(min(680px,90vh) - 165px);width:auto;height:auto;border-radius:4px}
+.crop-workspace.is-pdf .crop-canvas-box canvas{max-height:calc(min(680px,90vh) - 210px)}
 .crop-shade{position:absolute;inset:0;pointer-events:none;background:rgba(4,8,16,.55)}
 .crop-rect{position:absolute;border:2px solid var(--accent);box-shadow:0 0 0 9999px rgba(4,8,16,.58);cursor:move;touch-action:none}
 .crop-rect::before,.crop-rect::after{content:"";position:absolute;inset:0;pointer-events:none;border:1px dashed rgba(255,255,255,.35)}
@@ -2571,14 +2586,166 @@ function vectorizeCanvasToSvg(srcCanvas, maxColors = 4, detail = 2) {
   return { svg, shapes: totalShapes, colors: palette.length };
 }
 
-// --- Upload & Interactive 8-Handle Crop Modal ---
+// --- Upload & Interactive 8-Handle Crop Modal (PNG / JPG / WebP + Multi-Page PDF) ---
 let cropImg = null;
 let cropFileName = 'eigenes-bild.png';
 let cropRot = 0; // 0, 90, 180, 270
 let cropBox = { x: 0.04, y: 0.04, w: 0.92, h: 0.92 }; // normalized 0..1
 let cropDrag = null;
+let cropPdfState = null; // { file, baseName, page, pageCount, maxPages, truncatedPages, pageCache }
+let cropPdfBusy = false;
 let _queuePollTimer = null;
 let _refreshLiveStatusFn = null;
+
+function getPdfRenderApiUrl(pageNum) {
+  const q = `?page=${encodeURIComponent(pageNum)}&max_dim=2048`;
+  if (window.__GEX45_DIRECT__) return '/render-pdf' + q;
+  if (window.__LAB_PUBLIC_API__) return window.__LAB_PUBLIC_API__.replace(/\/$/, '') + '/render-pdf' + q;
+  return '';
+}
+
+let _gexDisabledBeforeLoad = false;
+
+function setCropLoading(active, msg) {
+  cropPdfBusy = Boolean(active);
+  const ov = document.getElementById('cropLoadingOv');
+  const txt = document.getElementById('cropLoadingTxt');
+  if (txt && msg) txt.textContent = msg;
+  if (ov) {
+    ov.classList.toggle('active', cropPdfBusy);
+    ov.setAttribute('aria-busy', cropPdfBusy ? 'true' : 'false');
+  }
+  ['btnPdfPrev', 'btnPdfNext', 'btnCropChangeImg', 'btnCropTrace'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = cropPdfBusy;
+  });
+  const gexBtn = document.getElementById('btnCropGex45');
+  if (gexBtn) {
+    if (cropPdfBusy) {
+      _gexDisabledBeforeLoad = Boolean(gexBtn.disabled);
+      gexBtn.disabled = true;
+    } else {
+      gexBtn.disabled = _gexDisabledBeforeLoad;
+    }
+  }
+}
+
+function clearCropPdfState() {
+  cropPdfState = null;
+  const bar = document.getElementById('cropPdfBar');
+  const ws = document.getElementById('cropWorkspace');
+  if (bar) bar.classList.remove('active');
+  if (ws) ws.classList.remove('is-pdf');
+}
+
+function updateCropPdfBarUI(res) {
+  const bar = document.getElementById('cropPdfBar');
+  const ws = document.getElementById('cropWorkspace');
+  const pageTxt = document.getElementById('pdfPageTxt');
+  const prevBtn = document.getElementById('btnPdfPrev');
+  const nextBtn = document.getElementById('btnPdfNext');
+  const kindPill = document.getElementById('pdfKindPill');
+  const metaTxt = document.getElementById('pdfMetaTxt');
+  if (!res || !cropPdfState) {
+    if (bar) bar.classList.remove('active');
+    if (ws) ws.classList.remove('is-pdf');
+    return;
+  }
+  if (bar) bar.classList.add('active');
+  if (ws) ws.classList.add('is-pdf');
+  const pg = Number(res.page || 1);
+  const total = Number(res.page_count || 1);
+  const maxPg = Number(res.max_pages || total);
+  if (pageTxt) pageTxt.textContent = `Seite ${pg} / ${total}`;
+  if (prevBtn) prevBtn.disabled = cropPdfBusy || pg <= 1;
+  if (nextBtn) nextBtn.disabled = cropPdfBusy || pg >= maxPg;
+  if (kindPill) {
+    kindPill.textContent = res.pdf_kind_label || 'Bild-PDF (Scan)';
+    kindPill.className = 'pdf-kind-pill' + (res.pdf_kind === 'hybrid' ? ' hybrid' : (res.pdf_kind === 'vector' ? ' vector' : ''));
+  }
+  if (metaTxt) {
+    const truncNote = res.truncated_pages ? ` · max. ${maxPg} S.` : '';
+    metaTxt.textContent = `${res.dpi || 175} DPI · ${res.render_ms || 0} ms · RAM-only${truncNote}`;
+  }
+  const base = cropPdfState.baseName || 'dokument';
+  cropFileName = total > 1 ? `${base} (S. ${pg}/${total}).png` : `${base}.png`;
+}
+
+function applyCropImageDataUrl(dataUrl) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      cropImg = img;
+      cropRot = 0;
+      cropBox = { x: 0.03, y: 0.03, w: 0.94, h: 0.94 };
+      const dz = document.getElementById('cropDropZone');
+      const ws = document.getElementById('cropWorkspace');
+      if (dz) dz.style.display = 'none';
+      if (ws) ws.classList.add('has-img');
+      renderCropPreview();
+      resolve(img);
+    };
+    img.onerror = () => reject(new Error('Gerenderte Bildvorschau konnte nicht geladen werden.'));
+    img.src = dataUrl;
+  });
+}
+
+async function renderCropPdfPage(pageNum) {
+  if (!cropPdfState || cropPdfBusy) return;
+  const targetPage = Math.max(1, Number(pageNum || 1));
+  const cached = cropPdfState.pageCache.get(targetPage);
+  if (cached) {
+    cropPdfState.page = cached.page;
+    await applyCropImageDataUrl(cached.image_data_url);
+    updateCropPdfBarUI(cached);
+    return;
+  }
+  const apiUrl = getPdfRenderApiUrl(targetPage);
+  if (!apiUrl) {
+    showToast('PDF-Upload benötigt die aktive Live-Engine im cdbLAB (cdblab.de/raum/oeffentlich/unlimited-svg).');
+    return;
+  }
+  const totalHint = cropPdfState.pageCount ? ` / ${cropPdfState.pageCount}` : '';
+  setCropLoading(true, `PDF-Seite ${targetPage}${totalHint} wird im RAM gerastert (0 Bytes gespeichert) …`);
+  try {
+    const resp = await fetch(apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/pdf' },
+      body: cropPdfState.file,
+    });
+    let j = null;
+    try { j = await resp.json(); } catch (_e) { j = null; }
+    if (!resp.ok || !j || !j.ok || !j.image_data_url) {
+      const msg = (j && j.error)
+        || (resp.status === 413 ? 'PDF ist zu groß für die Demo (max. 10 MB).' : `PDF-Renderer meldete HTTP ${resp.status}`);
+      throw new Error(msg);
+    }
+    cropPdfState.page = Number(j.page || targetPage);
+    cropPdfState.pageCount = Number(j.page_count || 1);
+    cropPdfState.maxPages = Number(j.max_pages || cropPdfState.pageCount);
+    cropPdfState.truncatedPages = Boolean(j.truncated_pages);
+    if (cropPdfState.pageCache.size >= 10) {
+      const firstKey = cropPdfState.pageCache.keys().next().value;
+      cropPdfState.pageCache.delete(firstKey);
+    }
+    cropPdfState.pageCache.set(cropPdfState.page, j);
+    await applyCropImageDataUrl(j.image_data_url);
+    updateCropPdfBarUI(j);
+    if (targetPage === 1) {
+      const sNote = j.page_count > 1 ? ` · ${j.page_count} Seiten (oben blättern)` : '';
+      showToast(`PDF geladen (${j.pdf_kind_label || 'Scan'} · ${j.dpi} DPI${sNote})`);
+    }
+  } catch (err) {
+    if (!cropImg) clearCropPdfState();
+    showToast('PDF-Fehler: ' + (err && err.message ? err.message : 'Unbekannter Fehler'));
+  } finally {
+    setCropLoading(false);
+    if (cropPdfState) {
+      const curCached = cropPdfState.pageCache.get(cropPdfState.page);
+      if (curCached) updateCropPdfBarUI(curCached);
+    }
+  }
+}
 
 function openCropModal() {
   const ov = document.getElementById('cropOverlay');
@@ -2597,19 +2764,34 @@ function closeCropModal() {
 
 function loadCropImageFile(file) {
   if (!file) return;
+  const isPdf = (file.type === 'application/pdf') || /\.pdf$/i.test(file.name || '');
+  if (isPdf) {
+    if (!getPdfRenderApiUrl(1)) {
+      showToast('PDF-Upload benötigt die aktive Live-Engine im cdbLAB (cdblab.de/raum/oeffentlich/unlimited-svg) — hier bitte PNG/JPG/WebP nutzen.');
+      return;
+    }
+    const maxMb = window.__GEX45_DIRECT__ ? 25 : 10;
+    if (file.size > maxMb * 1024 * 1024) {
+      showToast(`PDF zu groß (${(file.size / (1024 * 1024)).toFixed(1).replace('.', ',')} MB · max. ${maxMb} MB).`);
+      return;
+    }
+    cropPdfState = {
+      file,
+      baseName: (file.name || 'dokument.pdf').replace(/\.pdf$/i, ''),
+      page: 1,
+      pageCount: 0,
+      maxPages: 1,
+      truncatedPages: false,
+      pageCache: new Map(),
+    };
+    renderCropPdfPage(1);
+    return;
+  }
+  clearCropPdfState();
   cropFileName = file.name || 'eigenes-bild.png';
   const reader = new FileReader();
   reader.onload = ev => {
-    const img = new Image();
-    img.onload = () => {
-      cropImg = img;
-      cropRot = 0;
-      cropBox = { x: 0.03, y: 0.03, w: 0.94, h: 0.94 };
-      document.getElementById('cropDropZone').style.display = 'none';
-      document.getElementById('cropWorkspace').classList.add('has-img');
-      renderCropPreview();
-    };
-    img.src = ev.target.result;
+    applyCropImageDataUrl(ev.target.result).catch(err => showToast(err.message));
   };
   reader.readAsDataURL(file);
 }
@@ -2684,6 +2866,33 @@ function wireCropModal(onApplyCustomSvg, liveHooks) {
   dz.addEventListener('drop', e => {
     const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
     if (f) loadCropImageFile(f);
+  });
+
+  // Also allow dropping a new image or PDF onto the open crop workspace to replace cleanly
+  const cropWs = document.getElementById('cropWorkspace');
+  if (cropWs) {
+    ['dragenter','dragover'].forEach(ev => cropWs.addEventListener(ev, e => { e.preventDefault(); }));
+    cropWs.addEventListener('drop', e => {
+      e.preventDefault();
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) loadCropImageFile(f);
+    });
+  }
+
+  // Multi-page PDF stepper controls
+  const btnPdfPrev = document.getElementById('btnPdfPrev');
+  const btnPdfNext = document.getElementById('btnPdfNext');
+  if (btnPdfPrev) btnPdfPrev.addEventListener('click', () => {
+    if (cropPdfState && cropPdfState.page > 1 && !cropPdfBusy) renderCropPdfPage(cropPdfState.page - 1);
+  });
+  if (btnPdfNext) btnPdfNext.addEventListener('click', () => {
+    if (cropPdfState && cropPdfState.page < (cropPdfState.maxPages || cropPdfState.pageCount) && !cropPdfBusy) renderCropPdfPage(cropPdfState.page + 1);
+  });
+  window.addEventListener('keydown', e => {
+    if (!ov.classList.contains('open') || !cropPdfState || cropPdfBusy) return;
+    if (e.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if (e.key === 'ArrowLeft' && cropPdfState.page > 1) { e.preventDefault(); renderCropPdfPage(cropPdfState.page - 1); }
+    else if (e.key === 'ArrowRight' && cropPdfState.page < (cropPdfState.maxPages || cropPdfState.pageCount)) { e.preventDefault(); renderCropPdfPage(cropPdfState.page + 1); }
   });
 
   // Paste image directly from clipboard (⌘V) while modal is open!
@@ -2825,7 +3034,7 @@ function wireCropModal(onApplyCustomSvg, liveHooks) {
       if (qNum) qNum.textContent = 'Live-GPU pausiert';
       if (qBadge) { qBadge.className = 'sc-badge warn'; qBadge.textContent = 'Pause'; }
       if (qFill) { qFill.className = 'quota-fill low'; qFill.style.width = '0%'; }
-      if (qSub) qSub.textContent = 'Demo-GPU vorübergehend pausiert — alle 3 Referenzbeispiele & Browser-Konturtrace sind voll nutzbar.';
+      if (qSub) qSub.textContent = 'Demo-GPU vorübergehend pausiert — alle 8 Referenzbeispiele & Browser-Konturtrace sind voll nutzbar.';
       if (gexBtn && !_gpuRunBusy) gexBtn.disabled = true;
     } else {
       const rem = Number(s.remaining_today || 0);
@@ -2844,7 +3053,7 @@ function wireCropModal(onApplyCustomSvg, liveHooks) {
       } else {
         if (quotaCard) { quotaCard.classList.remove('full', 'warn'); quotaCard.classList.add(rem <= 10 ? 'warn' : 'live'); }
         if (qBadge) { qBadge.className = 'sc-badge ' + (rem <= 10 ? 'warn' : 'ok'); qBadge.textContent = 'Reset 00:00'; }
-        if (qSub) qSub.textContent = `Fair Use: max. ${s.ip_hourly_limit}/Std. · ${s.max_mb} MB · Session-only (0 Bytes gespeichert).`;
+        if (qSub) qSub.textContent = `Fair Use: max. ${s.ip_hourly_limit}/Std. · ${s.max_mb} MB Bild / ${s.max_pdf_mb || 10} MB PDF · Session-only (0 Bytes gespeichert).`;
         if (gexBtn && !_gpuRunBusy) gexBtn.disabled = false;
       }
     }
@@ -2887,7 +3096,7 @@ function wireCropModal(onApplyCustomSvg, liveHooks) {
       if (s && s.ok) renderQueueAndQuota(s);
     } catch (_e) {
       const qSub = document.getElementById('gpuQuotaSub');
-      if (qSub && !window.__GEX45_DIRECT__) qSub.textContent = 'Live-Status wird geprüft … 3 Beispiele & Browser-Konturtrace sind jederzeit nutzbar.';
+      if (qSub && !window.__GEX45_DIRECT__) qSub.textContent = 'Live-Status wird geprüft … 8 Beispiele & Browser-Konturtrace sind jederzeit nutzbar.';
     }
   };
   _refreshLiveStatusFn = hasLiveGpu ? refreshPublicQuota : null;
@@ -2895,10 +3104,10 @@ function wireCropModal(onApplyCustomSvg, liveHooks) {
   if (hasLiveGpu) {
     if (openCropBtn) {
       openCropBtn.classList.add('live-gex');
-      openCropBtn.textContent = '⚡ + Eigenes Bild';
+      openCropBtn.textContent = '⚡ + Bild / PDF';
       openCropBtn.title = window.__GEX45_DIRECT__
-        ? 'Eigenes Bild zuschneiden & direkt auf GEX45 GPU vektorisieren (unlimitiert)'
-        : 'Eigenes Bild zuschneiden & live auf deutscher GPU vektorisieren (50 Läufe/Tag)';
+        ? 'Bild oder PDF (auch Bild-PDFs) zuschneiden & direkt auf GEX45 GPU vektorisieren (unlimitiert)'
+        : 'Bild oder PDF (auch Bild-PDFs) zuschneiden & live auf deutscher GPU vektorisieren (50 Läufe/Tag)';
     }
     if (bannerStatic) bannerStatic.style.display = 'none';
     if (quotaCard) quotaCard.style.display = 'flex';
@@ -2913,7 +3122,7 @@ function wireCropModal(onApplyCustomSvg, liveHooks) {
     }
     if (gexBtn) {
       gexBtn.addEventListener('click', async () => {
-        if (!cropImg) { showToast('Bitte zuerst links ein Bild ablegen oder per ⌘V einfügen.'); return; }
+        if (!cropImg) { showToast('Bitte zuerst links ein Bild oder PDF ablegen oder per ⌘V einfügen.'); return; }
         if (publicApiBase && !window.__GEX45_DIRECT__ && ackChk && !ackChk.checked) {
           showToast('Bitte kurz das Datenschutz-Häkchen (Session-only · keine vertraulichen Daten) bestätigen.');
           return;
@@ -3451,34 +3660,46 @@ WORKBAR_LEFT_HTML = r'''
       <button type="button" class="btn copy" id="btnCopy" title="Aktuelles SVG in die Zwischenablage kopieren">Kopieren</button>'''
 
 CROP_MODAL_HTML = r'''
-<div class="crop-overlay" id="cropOverlay" role="dialog" aria-modal="true" aria-label="Eigenes Bild hochladen &amp; zuschneiden">
+<div class="crop-overlay" id="cropOverlay" role="dialog" aria-modal="true" aria-label="Bild oder PDF hochladen &amp; zuschneiden">
   <div class="crop-modal">
     <div class="crop-head">
       <div>
-        <h3>✂️ Eigenes Bild zuschneiden (Crop) &amp; live auf GPU vektorisieren</h3>
-        <div class="crop-sub">PNG, JPG oder WebP ablegen, auswählen oder per ⌘V einfügen — rechts siehst du Live-Kontingent, GPU-Queue &amp; Token-Fortschritt ohne Scrollen.</div>
+        <h3>✂️ Bild oder PDF zuschneiden (Crop) &amp; live auf GPU vektorisieren</h3>
+        <div class="crop-sub">PNG, JPG, WebP oder PDF (auch mehrseitige Bild-PDFs / Scans) ablegen, auswählen oder per ⌘V einfügen — 0 Bytes gespeichert.</div>
       </div>
       <button type="button" class="btn sm" id="btnCloseCrop">✕ Schließen</button>
     </div>
     <div class="crop-body">
       <div class="crop-left">
-        <input type="file" id="cropFileInput" accept=".png,.jpg,.jpeg,.webp,image/*" style="display:none">
+        <input type="file" id="cropFileInput" accept=".png,.jpg,.jpeg,.webp,.pdf,application/pdf,image/*" style="display:none">
         <div class="crop-drop" id="cropDropZone">
           <div style="font-size:30px">📐</div>
-          <strong>Bilddatei hier ablegen, klicken oder per ⌘V einfügen</strong>
-          <span>CAD-Ausschnitt, Grundriss, Diagramm, Logo oder Skizze (PNG / JPG / WebP)</span>
+          <strong>Bild oder PDF hier ablegen, klicken oder per ⌘V einfügen</strong>
+          <span>CAD-Ausschnitt, Grundriss, Typenschild, Beleg / Rechnung oder mehrseitiges Bild-PDF (PNG / JPG / WebP / PDF)</span>
         </div>
         <div class="crop-workspace" id="cropWorkspace">
           <div class="crop-tools">
             <div class="tgroup">
-              <button type="button" class="btn sm" id="btnCropAll">Ganzes Bild</button>
+              <button type="button" class="btn sm" id="btnCropAll">Ganze Seite</button>
               <button type="button" class="btn sm" data-crop-ar="1.6">16:10</button>
               <button type="button" class="btn sm" data-crop-ar="1.333">4:3</button>
               <button type="button" class="btn sm" data-crop-ar="1">1:1</button>
               <button type="button" class="btn sm" id="btnCropRot">↻ 90°</button>
-              <button type="button" class="btn sm" id="btnCropChangeImg">Anderes Bild …</button>
+              <button type="button" class="btn sm" id="btnCropChangeImg">Andere Datei …</button>
             </div>
             <span class="pill acc" id="cropDims">0 × 0 px</span>
+          </div>
+          <div class="pdf-bar" id="cropPdfBar" role="region" aria-label="PDF-Seitenauswahl">
+            <div class="pdf-nav">
+              <span class="pdf-tag">📄 PDF</span>
+              <button type="button" class="btn sm pdf-step" id="btnPdfPrev" title="Vorherige Seite (←)" aria-label="Vorherige Seite">‹</button>
+              <span class="pdf-page-txt" id="pdfPageTxt">Seite 1 / 1</span>
+              <button type="button" class="btn sm pdf-step" id="btnPdfNext" title="Nächste Seite (→)" aria-label="Nächste Seite">›</button>
+            </div>
+            <div class="pdf-meta">
+              <span class="pdf-kind-pill" id="pdfKindPill">Bild-PDF (Scan)</span>
+              <span class="pdf-meta-txt" id="pdfMetaTxt">RAM-only</span>
+            </div>
           </div>
           <div class="crop-stage-wrap">
             <div class="crop-canvas-box">
@@ -3492,7 +3713,13 @@ CROP_MODAL_HTML = r'''
           </div>
         </div>
         <div class="crop-left-tip">
-          <strong>Tipp:</strong> Bei großen A3/A4-CAD-Zeichnungen einen einzelnen Detailbereich eng zuschneiden — schärfere Linien, klarere &lt;text&gt;-Knoten und deutlich schneller fertig.
+          <strong>Tipp:</strong> Bei A3/A4-Zeichnungen oder mehrseitigen Bild-PDFs erst die gewünschte Seite wählen und den Detailbereich eng zuschneiden — schärfere Linien, klarere &lt;text&gt;-Knoten und deutlich schneller fertig.
+        </div>
+        <div class="crop-loading-ov" id="cropLoadingOv" role="status" aria-live="polite">
+          <div class="crop-loading-card">
+            <span class="gpu-spin"></span>
+            <div id="cropLoadingTxt">PDF wird im RAM gerastert (0 Bytes gespeichert) …</div>
+          </div>
         </div>
       </div>
 
@@ -3670,7 +3897,7 @@ def build_demo_html(cases_js: str, direct: bool = False, public_lab_api: str = "
       <div class="case-nav" id="caseBtns" role="group" aria-label="Beispiele &amp; eigenes Bild"></div>
     </div>
     <div class="top-right">
-      <button type="button" class="btn upload" id="btnOpenCrop" title="Eigenes Bild hochladen, zuschneiden (Crop) &amp; vektorisieren">+ Eigenes Bild</button>
+      <button type="button" class="btn upload" id="btnOpenCrop" title="Bild oder PDF (auch Bild-PDFs) hochladen, zuschneiden (Crop) &amp; vektorisieren">+ Bild / PDF</button>
       <button type="button" class="btn primary" id="btnDl" title="Aktuelles SVG herunterladen">↓ SVG</button>
       <button type="button" class="btn toggle-insp active" id="btnToggleSidebar" aria-expanded="true" title="Inspektor, Elemente &amp; Texte rechts ein-/ausblenden">◧ Inspektor</button>
     </div>
@@ -3996,7 +4223,7 @@ def build_gex45_module() -> str:
       </div>
     </div>
     <div class="top-right">
-      <button type="button" class="btn upload" id="btnOpenCrop" title="Neues Bild hochladen, zuschneiden &amp; vektorisieren">+ Eigenes Bild</button>
+      <button type="button" class="btn upload" id="btnOpenCrop" title="Bild oder PDF (auch Bild-PDFs) hochladen, zuschneiden &amp; vektorisieren">+ Bild / PDF</button>
       <button type="button" class="btn primary" id="btnDl" title="SVG herunterladen">↓ SVG</button>
       <button type="button" class="btn toggle-insp active" id="btnToggleSidebar" aria-expanded="true" title="Inspektor ein-/ausblenden">◧ Inspektor</button>
     </div>
