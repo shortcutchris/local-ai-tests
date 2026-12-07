@@ -73,6 +73,9 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--text);
 .btn.danger:hover:not(:disabled){background:rgba(230,57,70,.16);border-color:var(--red);color:#fff}
 .btn.toggle-insp{min-width:102px}
 .btn.toggle-insp.active{background:rgba(255,170,58,.16);border-color:rgba(255,170,58,.55);color:#FFCA7A}
+.btn.vcheck{min-width:122px;background:rgba(99,102,241,.16);border-color:rgba(129,140,248,.52);color:#C7D2FE;font-weight:700}
+.btn.vcheck:hover:not(:disabled){background:#6366F1;border-color:#818CF8;color:#fff}
+.btn.vcheck.active{background:rgba(99,102,241,.28);border-color:#818CF8;color:#fff}
 .btn.wire{min-width:74px}
 .btn.rulers{min-width:66px}
 .btn.snap{min-width:54px}
@@ -83,7 +86,7 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--text);
 .range{accent-color:var(--accent);width:64px;cursor:pointer}
 
 /* Workspace with Collapsible Right Inspector Sidebar */
-.main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 358px;transition:grid-template-columns .18s ease}
+.main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 376px;transition:grid-template-columns .18s ease}
 .main.sidebar-collapsed{grid-template-columns:1fr 0px}
 .main.sidebar-collapsed .sidebar{border-left-width:0;opacity:0;pointer-events:none}
 @media(max-width:1040px){
@@ -149,12 +152,53 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
 
 /* Sidebar */
 .sidebar{background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;transition:opacity .15s ease}
-.stabs{display:grid;grid-template-columns:1fr 1fr .92fr 1.08fr 26px;gap:3px;padding:6px 7px;background:#0C1322;border-bottom:1px solid var(--border);align-items:center}
-.stab{appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);font-family:var(--font);font-size:11.5px;font-weight:700;height:29px;padding:0 4px;border-radius:7px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:3px;font-variant-numeric:tabular-nums}
+.stabs{display:grid;grid-template-columns:1.04fr .88fr .86fr .96fr 1.12fr 24px;gap:3px;padding:6px 6px;background:#0C1322;border-bottom:1px solid var(--border);align-items:center}
+.stab{appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);font-family:var(--font);font-size:11px;font-weight:700;height:29px;padding:0 3px;border-radius:7px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:3px;font-variant-numeric:tabular-nums}
+.stab.vcheck-tab{color:#C7D2FE}
+.stab.vcheck-tab.active{background:rgba(99,102,241,.2);border-color:rgba(129,140,248,.5);color:#E0E7FF}
 .stab.ai-tab{color:#6EE7B7}
 .stab.ai-tab.active{background:rgba(16,185,129,.16);border-color:rgba(16,185,129,.45);color:#6EE7B7}
-.stab-close{appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);width:26px;height:26px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+.stab-close{appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);width:24px;height:26px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
 .stab-close:hover{background:rgba(255,255,255,.08);color:#fff}
+
+/* Visual QA / Optik-Check Panel */
+.vc-head{padding:9px 10px;border-bottom:1px solid var(--border);background:#0C1322;display:flex;flex-direction:column;gap:7px;flex:none}
+.vc-acts{display:flex;gap:6px;align-items:center}
+.vc-acts .btn{height:29px;font-size:11.5px}
+.vc-scroll{flex:1;min-height:0;overflow-y:auto;padding:9px 10px;display:flex;flex-direction:column;gap:8px}
+.vc-summary{background:#0C1322;border:1px solid var(--border);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:7px}
+.vc-summary.ok{border-color:rgba(16,185,129,.45);background:linear-gradient(180deg,rgba(16,185,129,.08),#0C1322)}
+.vc-summary.warn{border-color:rgba(129,140,248,.48);background:linear-gradient(180deg,rgba(99,102,241,.1),#0C1322)}
+.vc-score-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.vc-score-pill{padding:2px 8px;border-radius:999px;font-family:var(--mono);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;background:rgba(16,185,129,.16);border:1px solid rgba(16,185,129,.45);color:#6EE7B7}
+.vc-score-pill.mid{background:rgba(255,170,58,.16);border-color:rgba(255,170,58,.45);color:#FDE68A}
+.vc-meta{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.vc-summary-txt{font-size:12px;line-height:1.42;color:#E2E8F0}
+.vc-legend{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:10px;color:var(--muted);flex-wrap:wrap}
+.vc-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.vc-card{background:#0C1322;border:1px solid var(--border);border-radius:10px;padding:9px 10px;display:flex;flex-direction:column;gap:6px;transition:border-color .14s,opacity .16s,background .14s;cursor:pointer}
+.vc-card:hover,.vc-card.hovering{border-color:#818CF8;background:#111B30}
+.vc-card.applied{border-color:rgba(16,185,129,.45);background:rgba(16,185,129,.06)}
+.vc-card.dismissed{opacity:.58;border-style:dashed}
+.vc-card-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.vc-type{padding:2px 7px;border-radius:999px;font-family:var(--mono);font-size:10px;font-weight:700;white-space:nowrap}
+.vc-type.move{background:rgba(255,170,58,.15);border:1px solid rgba(255,170,58,.42);color:#FDE68A}
+.vc-type.text{background:rgba(99,102,241,.2);border:1px solid rgba(129,140,248,.5);color:#C7D2FE}
+.vc-delta{font-family:var(--mono);font-size:10.5px;color:#6EE7B7;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vc-el-title{font-size:12px;font-weight:700;color:#F8FAFC;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vc-reason{font-size:11.5px;color:#CBD5E1;line-height:1.38}
+.vc-text-diff{font-family:var(--mono);font-size:11px;padding:5px 7px;border-radius:6px;background:#070D19;border:1px solid #1E293B;display:flex;flex-direction:column;gap:2px}
+.vc-text-diff .old{color:#FCA5A5;text-decoration:line-through}
+.vc-text-diff .new{color:#6EE7B7;font-weight:700}
+.vc-card-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:30px;padding-top:2px}
+.vc-card-foot .btn{height:28px;font-size:11px;padding:0 9px}
+.vc-btn-apply{min-width:108px;background:var(--green);border-color:var(--green);color:#04281B;font-weight:700}
+.vc-btn-apply:hover:not(:disabled){background:#34D399;border-color:#34D399;color:#04281B}
+.vc-btn-skip{min-width:86px}
+.vc-status-lbl{font-family:var(--mono);font-size:11px;font-weight:700;color:#6EE7B7;display:inline-flex;align-items:center;gap:4px}
+.vc-status-lbl.muted{color:var(--muted);font-weight:600}
+.vc-skel{border-radius:10px;background:linear-gradient(90deg,#0C1322 25%,#16233B 50%,#0C1322 75%);background-size:200% 100%;animation:vcShimmer 1.3s ease infinite;border:1px solid var(--border);height:92px}
+@keyframes vcShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
 
 /* Local AI Data Extraction & Chat Panel */
 .ai-head{padding:9px 10px;border-bottom:1px solid var(--border);background:#0C1322;display:flex;flex-direction:column;gap:7px;flex:none}
@@ -185,7 +229,6 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
 .ai-input{flex:1;min-width:0;height:34px;padding:0 10px;border-radius:7px;border:1px solid var(--border);background:#070D19;color:#fff;font-family:var(--font);font-size:12px}
 .ai-input:focus{outline:none;border-color:var(--green)}
 .ai-send-btn{height:34px;min-width:74px;padding:0 10px}
-.stab{appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);font-family:var(--font);font-size:12px;font-weight:700;height:29px;border-radius:7px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-variant-numeric:tabular-nums}
 .stab:hover{color:#fff;background:rgba(255,255,255,.04)}
 .stab.active{background:var(--surface2);border-color:var(--border);color:var(--accent)}
 .stab .cnt{font-family:var(--mono);font-size:10.5px;opacity:.8}
@@ -420,6 +463,7 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
       <div class="case-nav" id="caseBtns" role="group" aria-label="Beispiele &amp; eigenes Bild"></div>
     </div>
     <div class="top-right">
+      <button type="button" class="btn vcheck" id="btnVisualCheck" title="Visuellen Abgleich (Original ↔ SVG) mit lokalem Vision-Modell starten &amp; Vorschläge einzeln bestätigen">🎯 Optik-Check</button>
       <button type="button" class="btn upload" id="btnOpenCrop" title="Bild oder PDF (auch Bild-PDFs) hochladen, zuschneiden (Crop) &amp; vektorisieren">+ Bild / PDF</button>
       <button type="button" class="btn primary" id="btnDl" title="Aktuelles SVG herunterladen">↓ SVG</button>
       <button type="button" class="btn toggle-insp active" id="btnToggleSidebar" aria-expanded="true" title="Inspektor, Elemente &amp; Texte rechts ein-/ausblenden">◧ Inspektor</button>
@@ -475,6 +519,7 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
         <button type="button" class="stab active" data-stab="inspector">Inspektor</button>
         <button type="button" class="stab" data-stab="layers">Elem <span class="cnt" id="layerCnt">0</span></button>
         <button type="button" class="stab" data-stab="texts">Texte <span class="cnt" id="txtCnt">0</span></button>
+        <button type="button" class="stab vcheck-tab" data-stab="visual" title="Visueller Bildabgleich (Original ↔ SVG) mit Positions- &amp; Textvorschlägen">🎯 Optik <span class="cnt" id="vcTabCnt"></span></button>
         <button type="button" class="stab ai-tab" data-stab="ai" title="Strukturierte Daten &amp; lokaler KI-Chat direkt aus dem SVG">✦ KI-Daten</button>
         <button type="button" class="stab-close" id="btnCloseSidebar" title="Seitenleiste ausblenden">✕</button>
       </div>
@@ -498,6 +543,19 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
           </div>
         </div>
         <div class="tlist" id="txtList"></div>
+      </div>
+      <div class="spanel" id="panel-visual">
+        <div class="vc-head">
+          <div class="ai-model-row">
+            <span style="color:#C7D2FE;font-weight:700">🎯 GEX45 Vision · Bildabgleich</span>
+            <span>Sub-Pixel + Lokal</span>
+          </div>
+          <div class="vc-acts">
+            <button type="button" class="btn vcheck" id="btnVisualRun" style="flex:1;min-width:154px">🎯 Jetzt abgleichen</button>
+            <button type="button" class="btn" id="btnVisualDiff" style="min-width:74px" aria-pressed="false" disabled title="Rot/Cyan Pixel-Diff-Overlay direkt auf dem SVG ein-/ausblenden">👁 Diff</button>
+          </div>
+        </div>
+        <div class="vc-scroll" id="visualScroll"></div>
       </div>
       <div class="spanel" id="panel-ai">
         <div class="ai-head">
@@ -1433,6 +1491,11 @@ function renderGizmo() {
   if (!sCtm) return;
   const s = 1 / Math.max(0.001, Math.hypot(sCtm.a, sCtm.b));
   const vb = getViewBoxObj(masterSvg);
+
+  // 0. Visual QA Diff-Overlay & Proposal Target Ghost (drawn cleanly inside uiLayer)
+  if (typeof renderVisualOverlaysInUiLayer === 'function') {
+    renderVisualOverlaysInUiLayer(vb, s);
+  }
 
   // 1. User Guide Lines (cyan, draggable, dblclick to remove)
   userGuides.forEach(gd => {
@@ -3658,6 +3721,7 @@ function wireSharedToolbar() {
     setTimeout(() => { b.textContent = 'Kopieren'; }, 1500);
   });
   wireAiPanelEvents();
+  wireVisualCheckEvents();
 }
 
 // --- Local AI Data Extraction & Document Chat (GEX45 Ollama qwen3.5:4b) ---
@@ -3901,6 +3965,568 @@ function wireAiPanelEvents() {
   });
 }
 
+// --- Visual QA / Optik-Check (Sub-Pixel Alignment + Local Vision Model + Per-Proposal Confirmation) ---
+let visualCheckState = null;
+let visualCheckBusy = false;
+let visualDiffVisible = false;
+let visualHoverProposalId = null;
+
+function getVisualCheckEndpointUrl() {
+  if (window.__GEX45_DIRECT__) return '/visual-check';
+  if (window.__LAB_PUBLIC_API__) return window.__LAB_PUBLIC_API__.replace(/\/$/, '') + '/visual-check';
+  return '';
+}
+
+function getCurrentOrigImageUri() {
+  if (typeof CASES !== 'undefined' && CASES[curIdx] && CASES[curIdx].orig) return CASES[curIdx].orig;
+  if (typeof ORIG_URI !== 'undefined' && ORIG_URI) return ORIG_URI;
+  return '';
+}
+
+function resetVisualCheckState() {
+  visualCheckState = null;
+  visualCheckBusy = false;
+  visualDiffVisible = false;
+  visualHoverProposalId = null;
+  const topBtn = document.getElementById('btnVisualCheck');
+  if (topBtn) {
+    topBtn.disabled = false;
+    topBtn.textContent = '🎯 Optik-Check';
+    topBtn.removeAttribute('aria-busy');
+    topBtn.classList.remove('active');
+  }
+  const diffBtn = document.getElementById('btnVisualDiff');
+  if (diffBtn) {
+    diffBtn.disabled = true;
+    diffBtn.classList.remove('active');
+    diffBtn.setAttribute('aria-pressed', 'false');
+  }
+  const cntBadge = document.getElementById('vcTabCnt');
+  if (cntBadge) cntBadge.textContent = '';
+  renderVisualPanel();
+}
+
+function setVisualBusy(busy) {
+  visualCheckBusy = Boolean(busy);
+  const topBtn = document.getElementById('btnVisualCheck');
+  const runBtn = document.getElementById('btnVisualRun');
+  if (topBtn) {
+    topBtn.disabled = visualCheckBusy;
+    topBtn.textContent = visualCheckBusy ? '⏳ Prüft …' : '🎯 Optik-Check';
+    topBtn.setAttribute('aria-busy', visualCheckBusy ? 'true' : 'false');
+  }
+  if (runBtn) {
+    runBtn.disabled = visualCheckBusy;
+    runBtn.textContent = visualCheckBusy ? '⏳ Prüft Bild & SVG …' : '🎯 Jetzt abgleichen';
+    runBtn.setAttribute('aria-busy', visualCheckBusy ? 'true' : 'false');
+  }
+}
+
+function setSvgTextContentClean(el, oldTxt, newTxt) {
+  if (!el) return;
+  const tspans = [...el.querySelectorAll('tspan')];
+  if (tspans.length === 1) {
+    tspans[0].textContent = newTxt;
+  } else if (tspans.length > 1) {
+    let replaced = false;
+    for (const ts of tspans) {
+      if (ts.textContent && oldTxt && ts.textContent.includes(oldTxt)) {
+        ts.textContent = ts.textContent.replace(oldTxt, newTxt);
+        replaced = true;
+        break;
+      }
+    }
+    if (!replaced) el.textContent = newTxt;
+  } else {
+    el.textContent = newTxt;
+  }
+}
+
+function renderVisualOverlaysInUiLayer(vb, s) {
+  if (!uiLayer || !masterSvg) return;
+  if (visualDiffVisible && visualCheckState && visualCheckState.diff_overlay_data_url) {
+    const img = document.createElementNS(SVG_NS, 'image');
+    img.setAttribute('href', visualCheckState.diff_overlay_data_url);
+    img.setAttribute('x', r2(vb.x));
+    img.setAttribute('y', r2(vb.y));
+    img.setAttribute('width', r2(vb.w));
+    img.setAttribute('height', r2(vb.h));
+    img.setAttribute('preserveAspectRatio', 'none');
+    img.setAttribute('opacity', '0.88');
+    img.style.pointerEvents = 'none';
+    uiLayer.appendChild(img);
+  }
+  if (visualHoverProposalId && visualCheckState && Array.isArray(visualCheckState.proposals)) {
+    const p = visualCheckState.proposals.find(x => x.id === visualHoverProposalId);
+    if (p && p.status === 'pending') {
+      const liveEl = masterSvg.querySelector('[data-eid="' + CSS.escape(p.eid) + '"]');
+      const b = liveEl ? getElRootBox(liveEl) : (Array.isArray(p.vb_box) && p.vb_box.length === 4 ? {
+        x1: p.vb_box[0], y1: p.vb_box[1], x2: p.vb_box[2], y2: p.vb_box[3],
+        w: p.vb_box[2] - p.vb_box[0], h: p.vb_box[3] - p.vb_box[1],
+        cx: (p.vb_box[0] + p.vb_box[2]) / 2, cy: (p.vb_box[1] + p.vb_box[3]) / 2,
+      } : null);
+      if (b && b.w > 0 && b.h > 0) {
+        const g = document.createElementNS(SVG_NS, 'g');
+        g.style.pointerEvents = 'none';
+        const pad = s * 3;
+        const curR = document.createElementNS(SVG_NS, 'rect');
+        curR.setAttribute('x', r2(b.x1 - pad)); curR.setAttribute('y', r2(b.y1 - pad));
+        curR.setAttribute('width', r2(b.w + pad * 2)); curR.setAttribute('height', r2(b.h + pad * 2));
+        curR.setAttribute('fill', p.type === 'text' ? 'rgba(99,102,241,0.16)' : 'rgba(245,158,11,0.12)');
+        curR.setAttribute('stroke', p.type === 'text' ? '#818CF8' : '#F59E0B');
+        curR.setAttribute('stroke-width', r2(s * 2.2));
+        curR.setAttribute('rx', r2(s * 3));
+        g.appendChild(curR);
+
+        if (p.type === 'move') {
+          const tx1 = b.x1 + Number(p.dx || 0), ty1 = b.y1 + Number(p.dy || 0);
+          const tcx = b.cx + Number(p.dx || 0), tcy = b.cy + Number(p.dy || 0);
+          const tgtR = document.createElementNS(SVG_NS, 'rect');
+          tgtR.setAttribute('x', r2(tx1 - pad)); tgtR.setAttribute('y', r2(ty1 - pad));
+          tgtR.setAttribute('width', r2(b.w + pad * 2)); tgtR.setAttribute('height', r2(b.h + pad * 2));
+          tgtR.setAttribute('fill', 'rgba(16,185,129,0.16)');
+          tgtR.setAttribute('stroke', '#10B981');
+          tgtR.setAttribute('stroke-width', r2(s * 2.4));
+          tgtR.setAttribute('stroke-dasharray', `${r2(s * 6)} ${r2(s * 4)}`);
+          tgtR.setAttribute('rx', r2(s * 3));
+          g.appendChild(tgtR);
+          const ln = document.createElementNS(SVG_NS, 'line');
+          ln.setAttribute('x1', r2(b.cx)); ln.setAttribute('y1', r2(b.cy));
+          ln.setAttribute('x2', r2(tcx)); ln.setAttribute('y2', r2(tcy));
+          ln.setAttribute('stroke', '#10B981'); ln.setAttribute('stroke-width', r2(s * 2.2));
+          g.appendChild(ln);
+          const dot = document.createElementNS(SVG_NS, 'circle');
+          dot.setAttribute('cx', r2(tcx)); dot.setAttribute('cy', r2(tcy)); dot.setAttribute('r', r2(s * 4.5));
+          dot.setAttribute('fill', '#10B981'); dot.setAttribute('stroke', '#04281B'); dot.setAttribute('stroke-width', r2(s * 1.4));
+          g.appendChild(dot);
+        }
+        uiLayer.appendChild(g);
+      }
+    }
+  }
+}
+
+async function collectVisualCheckPayload() {
+  const origUri = getCurrentOrigImageUri();
+  if (!origUri) throw new Error('Kein Originalbild für den Vergleich vorhanden.');
+  if (!masterSvg) throw new Error('Kein SVG geladen.');
+
+  const origImg = await new Promise((resolve, reject) => {
+    const im = new Image();
+    im.onload = () => resolve(im);
+    im.onerror = () => reject(new Error('Originalbild konnte nicht geladen werden.'));
+    im.src = origUri;
+  });
+
+  const ow = origImg.naturalWidth || 1024;
+  const oh = origImg.naturalHeight || 768;
+  const sc = Math.min(1, 1024 / Math.max(ow, oh));
+  const W = Math.max(64, Math.round(ow * sc));
+  const H = Math.max(64, Math.round(oh * sc));
+
+  const cOrig = document.createElement('canvas');
+  cOrig.width = W; cOrig.height = H;
+  const ctxO = cOrig.getContext('2d');
+  ctxO.fillStyle = '#ffffff';
+  ctxO.fillRect(0, 0, W, H);
+  ctxO.drawImage(origImg, 0, 0, W, H);
+  const origPng = cOrig.toDataURL('image/png');
+
+  const vb = getViewBoxObj(masterSvg);
+  const clone = masterSvg.cloneNode(true);
+  clone.querySelectorAll('[data-studio-ui="1"]').forEach(n => n.remove());
+  clone.style.width = ''; clone.style.height = ''; clone.style.maxWidth = ''; clone.style.maxHeight = '';
+  clone.setAttribute('xmlns', SVG_NS);
+  clone.setAttribute('width', String(W));
+  clone.setAttribute('height', String(H));
+  clone.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+  clone.setAttribute('preserveAspectRatio', 'none');
+  const svgXml = new XMLSerializer().serializeToString(clone);
+  const svgBlob = new Blob([svgXml], { type: 'image/svg+xml;charset=utf-8' });
+  const svgUrl = URL.createObjectURL(svgBlob);
+  let svgPng = '';
+  try {
+    const svgImg = await new Promise((resolve, reject) => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = () => reject(new Error('SVG-Vorschau konnte nicht gerastert werden.'));
+      im.src = svgUrl;
+    });
+    const cSvg = document.createElement('canvas');
+    cSvg.width = W; cSvg.height = H;
+    const ctxS = cSvg.getContext('2d');
+    ctxS.fillStyle = '#ffffff';
+    ctxS.fillRect(0, 0, W, H);
+    ctxS.drawImage(svgImg, 0, 0, W, H);
+    svgPng = cSvg.toDataURL('image/png');
+  } finally {
+    URL.revokeObjectURL(svgUrl);
+  }
+
+  const sx = W / Math.max(1, vb.w);
+  const sy = H / Math.max(1, vb.h);
+  const elements = [];
+  const seenEids = new Set();
+
+  masterSvg.querySelectorAll('g[data-atomic="1"]').forEach(g => {
+    const eid = g.getAttribute('data-eid');
+    if (!eid || seenEids.has(eid)) return;
+    const b = getElRootBox(g);
+    if (!b || b.w < 4 || b.h < 4) return;
+    seenEids.add(eid);
+    elements.push({
+      eid,
+      tag: 'g',
+      label: describeEl(g),
+      text: '',
+      vb_box: [r2(b.x1), r2(b.y1), r2(b.x2), r2(b.y2)],
+      px_box: [
+        r2((b.x1 - vb.x) * sx), r2((b.y1 - vb.y) * sy),
+        r2((b.x2 - vb.x) * sx), r2((b.y2 - vb.y) * sy),
+      ],
+    });
+  });
+
+  allEditable.forEach(el => {
+    if (el.getAttribute('data-editable') !== '1') return;
+    if (el.closest('g[data-atomic="1"]')) return;
+    const eid = el.getAttribute('data-eid');
+    if (!eid || seenEids.has(eid)) return;
+    const b = getElRootBox(el);
+    if (!b || b.w < 2 || b.h < 2) return;
+    if (b.w > vb.w * 0.9 && b.h > vb.h * 0.9) return;
+    seenEids.add(eid);
+    const tag = el.tagName.toLowerCase();
+    elements.push({
+      eid,
+      tag,
+      label: describeEl(el),
+      text: tag === 'text' ? (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 100) : '',
+      vb_box: [r2(b.x1), r2(b.y1), r2(b.x2), r2(b.y2)],
+      px_box: [
+        r2((b.x1 - vb.x) * sx), r2((b.y1 - vb.y) * sy),
+        r2((b.x2 - vb.x) * sx), r2((b.y2 - vb.y) * sy),
+      ],
+    });
+  });
+
+  const fn = (typeof CASES !== 'undefined' && CASES[curIdx])
+    ? (CASES[curIdx].filename || CASES[curIdx].id + '.svg')
+    : (typeof DL_NAME !== 'undefined' ? DL_NAME : 'zeichnung.svg');
+
+  return {
+    orig_png_b64: origPng,
+    svg_png_b64: svgPng,
+    width: W,
+    height: H,
+    viewBox: [r2(vb.x), r2(vb.y), r2(vb.w), r2(vb.h)],
+    fit_scale: r3(sx),
+    filename: fn,
+    elements,
+  };
+}
+
+function applyVisualProposal(pid, silent = false) {
+  if (!visualCheckState || !Array.isArray(visualCheckState.proposals) || !masterSvg) return false;
+  const p = visualCheckState.proposals.find(x => x.id === pid);
+  if (!p || p.status !== 'pending') return false;
+  const el = masterSvg.querySelector('[data-eid="' + CSS.escape(p.eid) + '"]');
+  if (!el) {
+    if (!silent) showToast('Element nicht mehr im SVG vorhanden');
+    p.status = 'dismissed';
+    renderVisualPanel();
+    return false;
+  }
+  if (p.type === 'move') {
+    nudgeElRoot(el, Number(p.dx || 0), Number(p.dy || 0));
+    p.status = 'applied';
+    if (!silent) {
+      visualHoverProposalId = null;
+      selectElement(el, { switchToInspector: false });
+      pushHistory();
+      showToast(`✓ Verschoben: ${p.label} (Δx ${p.dx_px >= 0 ? '+' : ''}${p.dx_px}, Δy ${p.dy_px >= 0 ? '+' : ''}${p.dy_px} px)`);
+    }
+  } else if (p.type === 'text') {
+    setSvgTextContentClean(el, p.old_text, p.new_text);
+    p.status = 'applied';
+    if (!silent) {
+      visualHoverProposalId = null;
+      selectElement(el, { switchToInspector: false });
+      renderTextList();
+      pushHistory();
+      showToast(`✓ Text korrigiert: „${p.new_text.slice(0, 32)}“`);
+    }
+  }
+  if (!silent) {
+    renderGizmo();
+    renderInspector();
+    renderVisualPanel();
+  }
+  return true;
+}
+
+function revertVisualProposal(pid) {
+  if (!visualCheckState || !Array.isArray(visualCheckState.proposals) || !masterSvg) return;
+  const p = visualCheckState.proposals.find(x => x.id === pid);
+  if (!p || p.status !== 'applied') return;
+  const el = masterSvg.querySelector('[data-eid="' + CSS.escape(p.eid) + '"]');
+  if (el) {
+    if (p.type === 'move') {
+      nudgeElRoot(el, -Number(p.dx || 0), -Number(p.dy || 0));
+    } else if (p.type === 'text') {
+      setSvgTextContentClean(el, p.new_text, p.old_text);
+      renderTextList();
+    }
+    selectElement(el, { switchToInspector: false });
+    pushHistory();
+  }
+  p.status = 'pending';
+  renderGizmo();
+  renderInspector();
+  renderVisualPanel();
+  showToast(`↶ Rückgängig: ${p.label}`);
+}
+
+function dismissVisualProposal(pid) {
+  if (!visualCheckState || !Array.isArray(visualCheckState.proposals)) return;
+  const p = visualCheckState.proposals.find(x => x.id === pid);
+  if (!p) return;
+  p.status = p.status === 'dismissed' ? 'pending' : 'dismissed';
+  if (visualHoverProposalId === pid) visualHoverProposalId = null;
+  renderGizmo();
+  renderVisualPanel();
+}
+
+function applyAllVisualProposals() {
+  if (!visualCheckState || !Array.isArray(visualCheckState.proposals)) return;
+  const open = visualCheckState.proposals.filter(p => p.status === 'pending');
+  if (!open.length) return;
+  let count = 0;
+  open.forEach(p => { if (applyVisualProposal(p.id, true)) count++; });
+  if (count > 0) {
+    visualHoverProposalId = null;
+    renderTextList();
+    renderGizmo();
+    renderInspector();
+    pushHistory();
+    renderVisualPanel();
+    showToast(`✓ ${count} Korrektur${count === 1 ? '' : 'en'} übernommen (⌘Z macht rückgängig)`);
+  }
+}
+
+function renderVisualPanel() {
+  const box = document.getElementById('visualScroll');
+  const diffBtn = document.getElementById('btnVisualDiff');
+  const cntBadge = document.getElementById('vcTabCnt');
+  if (!box) return;
+
+  if (visualCheckBusy) {
+    box.innerHTML = `
+      <div class="vc-summary warn">
+        <div class="vc-score-row">
+          <span class="vc-score-pill mid">⏳ Läuft …</span>
+          <span class="vc-meta">Sub-Pixel + Lokales Vision-Modell</span>
+        </div>
+        <div class="vc-summary-txt">Rendere aktuelles SVG auf Original-Raster, messe Element-Versätze und prüfe mit unserem lokalen Vision-Modell auf GEX45 (0 Bytes Cloud) …</div>
+      </div>
+      <div class="vc-skel"></div>
+      <div class="vc-skel"></div>`;
+    return;
+  }
+
+  if (!visualCheckState) {
+    if (cntBadge) cntBadge.textContent = '';
+    const hasApi = Boolean(getVisualCheckEndpointUrl());
+    box.innerHTML = `
+      <div class="empty-card">
+        <h4>🎯 Visueller Bildabgleich (Original ↔ SVG)</h4>
+        <p>Vergleicht dein aktuelles SVG per <strong>Sub-Pixel-Kantenabgleich + lokalem Vision-Modell (GEX45)</strong> direkt mit dem Originalbild und schlägt gezielte Positions- &amp; Textkorrekturen vor.</p>
+        <p style="color:#CBD5E1">Jeder Vorschlag zeigt eine <strong>Live-Zielvorschau direkt auf der Zeichenfläche</strong> und lässt sich <strong>einzeln übernehmen oder ignorieren</strong> (mit vollem ⌘Z-Undo).</p>
+        ${hasApi ? '' : '<p style="color:#FDE68A">Hinweis: Auf der statischen GitHub-Pages-Vorschau ist kein Vision-Server aktiv — nutze den Live-Optik-Check im <a href="https://cdblab.de/raum/oeffentlich/unlimited-svg" target="_blank" rel="noopener" style="color:#fff;font-weight:700">cdbLAB ↗</a> oder im GEX45 Direkt-Studio.</p>'}
+      </div>`;
+    return;
+  }
+
+  const st = visualCheckState;
+  const props = Array.isArray(st.proposals) ? st.proposals : [];
+  const openCnt = props.filter(p => p.status === 'pending').length;
+  const appliedCnt = props.filter(p => p.status === 'applied').length;
+  if (cntBadge) cntBadge.textContent = openCnt > 0 ? String(openCnt) : (props.length ? '✓' : '');
+  if (diffBtn) {
+    diffBtn.disabled = !st.diff_overlay_data_url;
+    diffBtn.classList.toggle('active', visualDiffVisible);
+    diffBtn.setAttribute('aria-pressed', visualDiffVisible ? 'true' : 'false');
+  }
+
+  const sc = Number(st.visual_score_pct || 0);
+  const scCls = sc >= 85 ? 'vc-score-pill' : 'vc-score-pill mid';
+  const sumCls = openCnt === 0 ? 'vc-summary ok' : 'vc-summary warn';
+  const notesHtml = (st.visual_notes || []).length
+    ? `<div style="display:flex;flex-direction:column;gap:3px;margin-top:2px">${st.visual_notes.map(n => `<div class="ai-hint-item">💡 ${escHtml(n)}</div>`).join('')}</div>`
+    : '';
+
+  let html = `
+    <div class="${sumCls}">
+      <div class="vc-score-row">
+        <span class="${scCls}">${sc.toFixed(0)} % Kanten-Deckung</span>
+        <span class="vc-meta">${escHtml(st.model || 'GEX45 Vision')} · ${String(st.wall_s || 0).replace('.', ',')} s</span>
+      </div>
+      <div class="vc-summary-txt">${escHtml(st.summary || '')}</div>
+      <div class="vc-legend">
+        <span><span class="vc-dot" style="background:#F59E0B"></span>Ist</span>
+        <span><span class="vc-dot" style="background:#10B981"></span>Soll-Vorschlag</span>
+        <span><span class="vc-dot" style="background:#EF4444"></span>Diff: Original</span>
+        <span><span class="vc-dot" style="background:#38BDF8"></span>Diff: SVG</span>
+      </div>
+      ${notesHtml}
+      ${openCnt > 1 ? `<button type="button" class="btn primary sm" id="btnVisualApplyAll" style="width:100%">✓ Alle ${openCnt} offenen Vorschläge übernehmen</button>` : ''}
+      ${openCnt === 0 && appliedCnt > 0 ? `<div class="vc-status-lbl">✓ Alle gewählten Korrekturen übernommen — erneut „Jetzt abgleichen“ für frischen Score.</div>` : ''}
+    </div>`;
+
+  if (!props.length) {
+    html += `
+      <div class="empty-card" style="border-color:rgba(16,185,129,.42);border-style:solid">
+        <h4 style="color:#6EE7B7">✓ Alles sauber ausgerichtet</h4>
+        <p>Kein sichtbarer Positionsversatz (&ge; 3 px) und keine OCR-Tippfehler gegenüber dem Originalbild erkannt. Du kannst oben über <strong>👁 Diff</strong> trotzdem die Pixel-Überlagerung einblenden.</p>
+      </div>`;
+  } else {
+    props.forEach(p => {
+      const cardCls = 'vc-card' + (p.status === 'applied' ? ' applied' : (p.status === 'dismissed' ? ' dismissed' : ''));
+      const typePill = p.type === 'move'
+        ? `<span class="vc-type move">↔ Position</span>`
+        : `<span class="vc-type text">Aa Text-Fix</span>`;
+      const deltaTxt = p.type === 'move'
+        ? `<span class="vc-delta">Δx ${p.dx_px >= 0 ? '+' : ''}${p.dx_px}, Δy ${p.dy_px >= 0 ? '+' : ''}${p.dy_px} px · +${p.gain_pct}%</span>`
+        : `<span class="vc-delta">OCR-Check</span>`;
+      const bodyExtra = p.type === 'text'
+        ? `<div class="vc-text-diff"><span class="old">${escHtml(p.old_text)}</span><span class="new">→ ${escHtml(p.new_text)}</span></div>`
+        : '';
+      let foot = '';
+      if (p.status === 'pending') {
+        foot = `
+          <button type="button" class="btn vc-btn-apply" data-vc-apply="${escHtml(p.id)}">✓ Übernehmen</button>
+          <button type="button" class="btn vc-btn-skip" data-vc-skip="${escHtml(p.id)}">✕ Ignorieren</button>`;
+      } else if (p.status === 'applied') {
+        foot = `
+          <span class="vc-status-lbl">✓ Übernommen</span>
+          <button type="button" class="btn sm" data-vc-revert="${escHtml(p.id)}">↶ Rückgängig</button>`;
+      } else {
+        foot = `
+          <span class="vc-status-lbl muted">Ignoriert</span>
+          <button type="button" class="btn sm" data-vc-skip="${escHtml(p.id)}">Wiederherstellen</button>`;
+      }
+      html += `
+        <div class="${cardCls}" data-vc-card="${escHtml(p.id)}">
+          <div class="vc-card-top">${typePill}${deltaTxt}</div>
+          <div class="vc-el-title">${escHtml(p.label || p.eid)}</div>
+          ${bodyExtra}
+          <div class="vc-reason">${escHtml(p.reason || '')}</div>
+          <div class="vc-card-foot">${foot}</div>
+        </div>`;
+    });
+  }
+
+  box.innerHTML = html;
+
+  box.querySelector('#btnVisualApplyAll')?.addEventListener('click', applyAllVisualProposals);
+  box.querySelectorAll('[data-vc-apply]').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    applyVisualProposal(b.dataset.vcApply);
+  }));
+  box.querySelectorAll('[data-vc-revert]').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    revertVisualProposal(b.dataset.vcRevert);
+  }));
+  box.querySelectorAll('[data-vc-skip]').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    dismissVisualProposal(b.dataset.vcSkip);
+  }));
+  box.querySelectorAll('[data-vc-card]').forEach(card => {
+    const pid = card.dataset.vcCard;
+    card.addEventListener('mouseenter', () => {
+      visualHoverProposalId = pid;
+      renderGizmo();
+    });
+    card.addEventListener('mouseleave', () => {
+      if (visualHoverProposalId === pid) { visualHoverProposalId = null; renderGizmo(); }
+    });
+    card.addEventListener('click', () => {
+      const p = (visualCheckState?.proposals || []).find(x => x.id === pid);
+      if (!p || !masterSvg) return;
+      const el = masterSvg.querySelector('[data-eid="' + CSS.escape(p.eid) + '"]');
+      visualHoverProposalId = p.status === 'pending' ? pid : null;
+      if (el) selectElement(el, { switchToInspector: false });
+      renderGizmo();
+    });
+  });
+}
+
+async function runVisualCheck() {
+  if (visualCheckBusy || !masterSvg) return;
+  if (liveDrawingActive) { showToast('Bitte warten, bis das Live-Zeichnen fertig ist.'); return; }
+  if (!sidebarOpen) setSidebarOpen(true, false);
+  setSidebarTab('visual');
+
+  const url = getVisualCheckEndpointUrl();
+  if (!url) {
+    renderVisualPanel();
+    showToast('Optik-Check benötigt die aktive Live-Engine (GEX45 / cdbLAB).');
+    return;
+  }
+
+  if (mode === 'code' || mode === 'curtain') {
+    mode = 'split';
+    document.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('active', x.dataset.mode === mode));
+    renderView();
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  }
+
+  setVisualBusy(true);
+  visualHoverProposalId = null;
+  renderVisualPanel();
+  try {
+    const payload = await collectVisualCheckPayload();
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    let data = null;
+    try { data = await resp.json(); } catch (_e) { data = null; }
+    if (!resp.ok || !data || !data.ok) {
+      throw new Error((data && data.error) || ('HTTP ' + resp.status));
+    }
+    const props = (Array.isArray(data.proposals) ? data.proposals : []).map(p => ({ ...p, status: 'pending' }));
+    visualCheckState = { ...data, proposals: props };
+    document.getElementById('btnVisualCheck')?.classList.add('active');
+    renderVisualPanel();
+    renderGizmo();
+    const n = props.length;
+    showToast(n > 0
+      ? `Optik-Check: ${n} Vorschlag${n === 1 ? '' : 'e'} gefunden (${Number(data.visual_score_pct || 0).toFixed(0)} % Deckung)`
+      : `Optik-Check: Alles sauber (${Number(data.visual_score_pct || 0).toFixed(0)} % Deckung) ✓`);
+  } catch (err) {
+    showToast('Optik-Check Fehler: ' + (err && err.message ? err.message : 'Unbekannter Fehler'));
+    visualCheckState = null;
+    renderVisualPanel();
+  } finally {
+    setVisualBusy(false);
+    renderVisualPanel();
+  }
+}
+
+function wireVisualCheckEvents() {
+  document.getElementById('btnVisualCheck')?.addEventListener('click', runVisualCheck);
+  document.getElementById('btnVisualRun')?.addEventListener('click', runVisualCheck);
+  document.getElementById('btnVisualDiff')?.addEventListener('click', () => {
+    if (!visualCheckState || !visualCheckState.diff_overlay_data_url) return;
+    visualDiffVisible = !visualDiffVisible;
+    renderVisualPanel();
+    renderGizmo();
+    showToast(visualDiffVisible ? 'Pixel-Diff-Overlay eingeblendet (Rot=Original, Cyan=SVG)' : 'Pixel-Diff-Overlay ausgeblendet');
+  });
+}
+
 
 function shortCaseLabel(c, i) {
   const num = String(i + 1).padStart(2, '0');
@@ -4054,6 +4680,7 @@ function loadCase(idx) {
   masterSvg.addEventListener('dblclick', onSvgDblClick);
   renderView(); renderInspector(); renderLayerList(); renderTextList(); pushHistory();
   resetAiPanelForCase(c);
+  resetVisualCheckState();
 }
 
 document.getElementById('btnDismissRepair')?.addEventListener('click', () => {
