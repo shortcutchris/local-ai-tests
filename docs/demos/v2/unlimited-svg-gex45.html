@@ -195,24 +195,31 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
 .btn.upload{background:rgba(230,57,70,.16);border-color:rgba(230,57,70,.55);color:#FECDD3;font-weight:700}
 .btn.upload:hover{background:var(--red);border-color:var(--red);color:#fff}
 
-/* Upload & Crop Modal */
-.crop-overlay{position:fixed;inset:0;background:rgba(4,8,16,.82);backdrop-filter:blur(6px);z-index:100;display:none;align-items:center;justify-content:center;padding:18px}
+/* Upload & Crop Modal (Zero-Scroll 2-Column Studio + Live GPU Queue Side Panel) */
+.crop-overlay{position:fixed;inset:0;background:rgba(4,8,16,.84);backdrop-filter:blur(6px);z-index:100;display:none;align-items:center;justify-content:center;padding:12px}
 .crop-overlay.open{display:flex}
-.crop-modal{width:min(920px,96vw);max-height:92vh;background:var(--surface);border:1px solid var(--border);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.65)}
-.crop-head{padding:12px 16px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px}
-.crop-head h3{margin:0;font-size:14.5px;font-weight:800;display:flex;align-items:center;gap:8px}
-.crop-sub{font-size:11.5px;color:var(--muted);margin-top:2px}
-.crop-body{flex:1;min-height:0;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
-.crop-drop{border:2px dashed var(--border);border-radius:12px;background:#0B1220;padding:34px 20px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;transition:border-color .15s,background .15s}
+.crop-modal{width:min(1200px,96vw);height:min(740px,92vh);max-height:92vh;background:var(--surface);border:1px solid var(--border);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.68)}
+.crop-head{padding:10px 16px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
+.crop-head h3{margin:0;font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px}
+.crop-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.crop-body{flex:1;min-height:0;overflow:hidden;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:12px}
+.crop-left{min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px}
+.crop-side{min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding-right:2px}
+@media(max-width:920px){
+  .crop-modal{height:auto;max-height:94vh}
+  .crop-body{grid-template-columns:1fr;overflow-y:auto}
+  .crop-side{overflow:visible}
+}
+.crop-drop{flex:1;min-height:240px;border:2px dashed var(--border);border-radius:12px;background:#0B1220;padding:26px 18px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;transition:border-color .15s,background .15s}
 .crop-drop:hover,.crop-drop.dragover{border-color:var(--accent);background:rgba(255,170,58,.06)}
 .crop-drop strong{font-size:14px;color:#fff}
 .crop-drop span{font-size:12px;color:var(--muted)}
-.crop-workspace{display:none;flex-direction:column;gap:10px}
+.crop-workspace{display:none;flex:1;min-height:0;flex-direction:column;gap:8px}
 .crop-workspace.has-img{display:flex}
-.crop-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.crop-stage-wrap{position:relative;background:#070B14;border:1px solid var(--border);border-radius:10px;padding:10px;display:flex;align-items:center;justify-content:center;min-height:280px;max-height:48vh;overflow:hidden;user-select:none;-webkit-user-select:none}
-.crop-canvas-box{position:relative;display:inline-block;line-height:0}
-.crop-canvas-box canvas{display:block;max-width:100%;max-height:44vh;width:auto;height:auto;border-radius:4px}
+.crop-tools{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;flex:none}
+.crop-stage-wrap{position:relative;flex:1;min-height:200px;background:#070B14;border:1px solid var(--border);border-radius:10px;padding:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;user-select:none;-webkit-user-select:none}
+.crop-canvas-box{position:relative;display:inline-block;line-height:0;max-width:100%;max-height:100%}
+.crop-canvas-box canvas{display:block;max-width:100%;max-height:calc(min(740px,92vh) - 175px);width:auto;height:auto;border-radius:4px}
 .crop-shade{position:absolute;inset:0;pointer-events:none;background:rgba(4,8,16,.55)}
 .crop-rect{position:absolute;border:2px solid var(--accent);box-shadow:0 0 0 9999px rgba(4,8,16,.58);cursor:move;touch-action:none}
 .crop-rect::before,.crop-rect::after{content:"";position:absolute;inset:0;pointer-events:none;border:1px dashed rgba(255,255,255,.35)}
@@ -225,36 +232,66 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
 .crop-h[data-ch="s"]{left:calc(50% - 5px);bottom:-6px;cursor:ns-resize}
 .crop-h[data-ch="sw"]{left:-6px;bottom:-6px;cursor:nesw-resize}
 .crop-h[data-ch="w"]{left:-6px;top:calc(50% - 5px);cursor:ew-resize}
-.crop-params{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#0C1322;border:1px solid var(--border);border-radius:9px;padding:8px 12px;font-size:12px}
-.crop-param{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
-.crop-select{appearance:none;-webkit-appearance:none;height:32px;padding:0 28px 0 10px;border-radius:7px;border:1px solid var(--border);background-color:var(--surface);color:#fff;font-family:var(--font);font-size:12px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394A3B8' d='M2.5 4.2 6 7.8l3.5-3.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;cursor:pointer}
-.crop-foot{padding:11px 16px;background:#0C1322;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.crop-note{font-size:11.5px;color:var(--muted);line-height:1.35;max-width:440px}
-.crop-banner{padding:9px 12px;border-radius:9px;font-size:12px;line-height:1.42;display:flex;align-items:flex-start;gap:9px}
+.crop-left-tip{font-size:11px;color:var(--muted);line-height:1.35;background:#0C1322;border:1px solid var(--border);border-radius:8px;padding:7px 10px;flex:none}
+.side-card{background:#0C1322;border:1px solid var(--border);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:7px;flex:none}
+.side-card.live{border-color:rgba(16,185,129,.45);background:linear-gradient(180deg,rgba(16,185,129,.08),#0C1322)}
+.side-card.warn{border-color:rgba(255,170,58,.48);background:linear-gradient(180deg,rgba(255,170,58,.09),#0C1322)}
+.side-card.full{border-color:rgba(230,57,70,.55);background:linear-gradient(180deg,rgba(230,57,70,.1),#0C1322)}
+.sc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.sc-badge{padding:2px 7px;border-radius:999px;font-size:10px;font-family:var(--mono);font-variant-numeric:tabular-nums;background:rgba(255,255,255,.06);border:1px solid var(--border);color:#CBD5E1;white-space:nowrap}
+.sc-badge.ok{background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.45);color:#6EE7B7}
+.sc-badge.warn{background:rgba(255,170,58,.15);border-color:rgba(255,170,58,.45);color:#FDE68A}
+.sc-badge.err{background:rgba(230,57,70,.16);border-color:rgba(230,57,70,.5);color:#FCA5A5}
+.quota-big{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+.quota-num{font-size:17px;font-weight:800;color:#fff}
+.quota-sub{font-size:11px;color:var(--muted);line-height:1.35}
+.quota-bar{height:7px;background:#172238;border-radius:999px;overflow:hidden}
+.quota-fill{height:100%;width:100%;background:linear-gradient(90deg,#10B981,#34D399);border-radius:999px;transition:width .35s ease}
+.quota-fill.low{background:linear-gradient(90deg,#F59E0B,#FFAA3A)}
+.quota-fill.empty{background:#E63946}
+.q-list{display:flex;flex-direction:column;gap:5px;min-height:42px}
+.q-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;border-radius:7px;background:#070D19;border:1px solid #1E293B;font-family:var(--mono);font-size:11px;font-variant-numeric:tabular-nums;color:#CBD5E1}
+.q-row.active{border-color:rgba(16,185,129,.45);color:#A7F3D0}
+.q-row.wait{border-color:rgba(255,170,58,.38);color:#FDE68A}
+.q-row.idle{border-style:dashed;color:#94A3B8;font-family:var(--font);font-size:11.5px}
+.q-dot{width:7px;height:7px;border-radius:50%;background:#10B981;flex:none;box-shadow:0 0 8px #10B981}
+.q-dot.wait{background:#FFAA3A;box-shadow:none}
+.q-dot.int{background:#38BDF8;box-shadow:0 0 8px #38BDF8}
+.crop-params{display:flex;flex-direction:column;gap:6px;font-size:11.5px}
+.crop-param{display:flex;flex-direction:column;gap:3px;font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.crop-param-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.crop-select{appearance:none;-webkit-appearance:none;width:100%;height:30px;padding:0 26px 0 9px;border-radius:7px;border:1px solid var(--border);background-color:var(--surface);color:#fff;font-family:var(--font);font-size:11.5px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394A3B8' d='M2.5 4.2 6 7.8l3.5-3.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;cursor:pointer}
+.crop-banner{padding:8px 10px;border-radius:9px;font-size:11.5px;line-height:1.4;display:flex;align-items:flex-start;gap:8px}
 .crop-banner.warn{background:rgba(255,170,58,.11);border:1px solid rgba(255,170,58,.4);color:#FDE68A}
 .crop-banner.live{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.42);color:#A7F3D0}
-.gpu-prog{display:none;flex-direction:column;gap:8px;background:#070D19;border:1px solid rgba(16,185,129,.45);border-radius:10px;padding:12px 14px}
-.gpu-prog.active{display:flex}
+.gpu-prog{display:flex;flex-direction:column;gap:6px;background:#070D19;border:1px solid var(--border);border-radius:10px;padding:9px 11px;min-height:92px}
+.gpu-prog.active{border-color:rgba(16,185,129,.55);background:#06121C}
 .gpu-prog.error{border-color:rgba(230,57,70,.65);background:#160B12}
 .gpu-prog.error .gpu-prog-phase{color:#FCA5A5}
 .gpu-prog.error .gpu-spin{animation:none;border-color:#E63946;background:#E63946}
-.gpu-prog-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-family:var(--mono);font-size:12px}
-.gpu-prog-phase{color:#34D399;font-weight:700;display:flex;align-items:center;gap:7px}
-.gpu-spin{width:12px;height:12px;border:2px solid rgba(52,211,153,.3);border-top-color:#34D399;border-radius:50%;animation:gspin .75s linear infinite;flex:none}
+.gpu-prog:not(.active):not(.error) .gpu-spin{display:none}
+.gpu-prog-top{display:flex;justify-content:space-between;align-items:center;gap:6px;font-family:var(--mono);font-size:11px}
+.gpu-prog-phase{color:#34D399;font-weight:700;display:flex;align-items:center;gap:6px;min-width:0}
+.gpu-prog:not(.active):not(.error) .gpu-prog-phase{color:var(--muted);font-weight:600}
+.gpu-spin{width:11px;height:11px;border:2px solid rgba(52,211,153,.3);border-top-color:#34D399;border-radius:50%;animation:gspin .75s linear infinite;flex:none}
 @keyframes gspin{to{transform:rotate(360deg)}}
-.gpu-bar-bg{height:8px;background:#172238;border-radius:999px;overflow:hidden;position:relative}
-.gpu-bar-fill{height:100%;width:12%;background:linear-gradient(90deg,#10B981,#FFAA3A);border-radius:999px;transition:width .35s ease}
-.gpu-kpis{display:flex;flex-wrap:wrap;gap:8px;font-family:var(--mono);font-size:11.5px;font-variant-numeric:tabular-nums;color:#CBD5E1}
-.gpu-kpis span{padding:3px 8px;border-radius:6px;background:rgba(255,255,255,.05);border:1px solid var(--border)}
-.gpu-stream{font-family:var(--mono);font-size:11px;color:#7DD3FC;background:#040812;border:1px solid #1E293B;border-radius:6px;padding:6px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gpu-bar-bg{height:6px;background:#172238;border-radius:999px;overflow:hidden;position:relative}
+.gpu-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#10B981,#FFAA3A);border-radius:999px;transition:width .35s ease}
+.gpu-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;font-family:var(--mono);font-size:10.5px;font-variant-numeric:tabular-nums;color:#CBD5E1}
+.gpu-kpis span{padding:3px 6px;border-radius:5px;background:rgba(255,255,255,.04);border:1px solid var(--border);text-align:center;white-space:nowrap}
+.gpu-stream{font-family:var(--mono);font-size:10.5px;color:#7DD3FC;background:#040812;border:1px solid #1E293B;border-radius:6px;padding:5px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side-actions{display:flex;flex-direction:column;gap:6px;margin-top:auto;padding-top:2px;flex:none}
+.side-actions-sub{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.side-actions .btn{height:34px;width:100%;min-width:0}
+.side-actions-sub .btn{height:30px;font-size:11.5px}
 .pill-link{text-decoration:none;transition:border-color .12s,color .12s}
 .pill-link:hover{border-color:var(--accent);color:#fff}
 .btn.upload.live-gex{background:rgba(16,185,129,.18);border-color:rgba(16,185,129,.65);color:#6EE7B7;font-weight:700}
 .btn.upload.live-gex:hover:not(:disabled){background:rgba(16,185,129,.3);border-color:#34D399;color:#fff}
 .btn.session-reset{border-color:rgba(255,170,58,.45);color:#FFCA7A;background:rgba(255,170,58,.08)}
 .btn.session-reset:hover:not(:disabled){border-color:var(--accent);background:rgba(255,170,58,.2);color:#fff}
-.crop-ack{display:none;align-items:center;gap:8px;padding:8px 11px;border-radius:8px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.35);font-size:12px;color:#D1FAE5;cursor:pointer;user-select:none}
-.crop-ack input{width:15px;height:15px;accent-color:var(--green);cursor:pointer;flex:none}
+.crop-ack{display:none;align-items:flex-start;gap:7px;padding:7px 9px;border-radius:8px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.35);font-size:11px;line-height:1.35;color:#D1FAE5;cursor:pointer;user-select:none}
+.crop-ack input{width:14px;height:14px;margin-top:1px;accent-color:var(--green);cursor:pointer;flex:none}
 .repair-bar{display:none;align-items:center;justify-content:space-between;gap:12px;padding:7px 16px;background:rgba(255,170,58,.12);border-bottom:1px solid rgba(255,170,58,.42);color:#FDE68A;font-size:12px;line-height:1.4}
 .repair-bar.active{display:flex}
 </style>
@@ -332,103 +369,130 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
   <div class="crop-modal">
     <div class="crop-head">
       <div>
-        <h3>✂️ Eigenes Bild hochladen, zuschneiden (Crop) &amp; nachzeichnen</h3>
-        <div class="crop-sub">PNG, JPG oder WebP auswählen, hierher ziehen oder per ⌘V einfügen — Ausschnitt sauber zuschneiden.</div>
+        <h3>✂️ Eigenes Bild zuschneiden (Crop) &amp; live auf GPU vektorisieren</h3>
+        <div class="crop-sub">PNG, JPG oder WebP ablegen, auswählen oder per ⌘V einfügen — rechts siehst du Live-Kontingent, GPU-Queue &amp; Token-Fortschritt ohne Scrollen.</div>
       </div>
       <button type="button" class="btn sm" id="btnCloseCrop">✕ Schließen</button>
     </div>
     <div class="crop-body">
-      <div class="crop-banner warn" id="cropBannerStatic">
-        <span style="font-size:15px">ℹ️</span>
-        <div><strong>Statische GitHub-Pages-Demo (kein KI-Server):</strong> Dein Bild bleibt zu 100 % lokal in deinem Browser (0 Bytes Upload). <em>„Browser-Konturtrace (ohne KI)“</em> zeigt zum direkten Vergleich klassische Pixel-Kontur-Erkennung ohne &lt;text&gt;. Für echtes <strong>baidu/Unlimited-SVG live auf unserer deutschen GPU (50 kostenlose Läufe/Tag · Session-only)</strong>: direkt im <a href="https://cdblab.de/raum/oeffentlich/unlimited-svg" target="_blank" rel="noopener" style="color:#fff;font-weight:700">öffentlichen cdbLAB testen ↗</a>!</div>
-      </div>
-      <div class="crop-banner live" id="cropBannerLive" style="display:none">
-        <span style="font-size:15px">🟢</span>
-        <div><strong>Live mit unserem GEX45 verbunden (RTX PRO 4000 Blackwell · 24 GB · Session-only):</strong> Dein Bild wird nur im Arbeitsspeicher verarbeitet, nach der Auslieferung sofort vom Server gelöscht und beim Schließen des Tabs vollständig entfernt (0 Bytes gespeichert).</div>
-      </div>
-      <div class="crop-banner live" id="cropBannerPublic" style="display:none">
-        <span style="font-size:15px">🟢</span>
-        <div id="cropBannerPublicTxt"><strong>Live mit unserer deutschen GPU verbunden (BIK GEX45 · Session-only):</strong> Prüfe verfügbares Tageskontingent (50 kostenlose Läufe/Tag) …</div>
-      </div>
-      <input type="file" id="cropFileInput" accept=".png,.jpg,.jpeg,.webp,image/*" style="display:none">
-      <div class="crop-drop" id="cropDropZone">
-        <div style="font-size:28px">📐</div>
-        <strong>Bilddatei hier ablegen, klicken oder per ⌘V einfügen</strong>
-        <span>CAD-Ausschnitt, Grundriss, Diagramm, Logo oder Skizze (PNG / JPG / WebP)</span>
-      </div>
-      <div class="crop-workspace" id="cropWorkspace">
-        <div class="crop-tools">
-          <div class="tgroup">
-            <button type="button" class="btn sm" id="btnCropAll">Ganzes Bild</button>
-            <button type="button" class="btn sm" data-crop-ar="1.6">16:10</button>
-            <button type="button" class="btn sm" data-crop-ar="1.333">4:3</button>
-            <button type="button" class="btn sm" data-crop-ar="1">1:1</button>
-            <button type="button" class="btn sm" id="btnCropRot">↻ 90° drehen</button>
-            <button type="button" class="btn sm" id="btnCropChangeImg">Anderes Bild …</button>
-          </div>
-          <span class="pill acc" id="cropDims">0 × 0 px</span>
+      <div class="crop-left">
+        <input type="file" id="cropFileInput" accept=".png,.jpg,.jpeg,.webp,image/*" style="display:none">
+        <div class="crop-drop" id="cropDropZone">
+          <div style="font-size:30px">📐</div>
+          <strong>Bilddatei hier ablegen, klicken oder per ⌘V einfügen</strong>
+          <span>CAD-Ausschnitt, Grundriss, Diagramm, Logo oder Skizze (PNG / JPG / WebP)</span>
         </div>
-        <div class="crop-stage-wrap">
-          <div class="crop-canvas-box">
-            <canvas id="cropCanvas"></canvas>
-            <div class="crop-rect" id="cropRect">
-              <span class="crop-h" data-ch="nw"></span><span class="crop-h" data-ch="n"></span><span class="crop-h" data-ch="ne"></span>
-              <span class="crop-h" data-ch="e"></span><span class="crop-h" data-ch="se"></span><span class="crop-h" data-ch="s"></span>
-              <span class="crop-h" data-ch="sw"></span><span class="crop-h" data-ch="w"></span>
+        <div class="crop-workspace" id="cropWorkspace">
+          <div class="crop-tools">
+            <div class="tgroup">
+              <button type="button" class="btn sm" id="btnCropAll">Ganzes Bild</button>
+              <button type="button" class="btn sm" data-crop-ar="1.6">16:10</button>
+              <button type="button" class="btn sm" data-crop-ar="1.333">4:3</button>
+              <button type="button" class="btn sm" data-crop-ar="1">1:1</button>
+              <button type="button" class="btn sm" id="btnCropRot">↻ 90°</button>
+              <button type="button" class="btn sm" id="btnCropChangeImg">Anderes Bild …</button>
+            </div>
+            <span class="pill acc" id="cropDims">0 × 0 px</span>
+          </div>
+          <div class="crop-stage-wrap">
+            <div class="crop-canvas-box">
+              <canvas id="cropCanvas"></canvas>
+              <div class="crop-rect" id="cropRect">
+                <span class="crop-h" data-ch="nw"></span><span class="crop-h" data-ch="n"></span><span class="crop-h" data-ch="ne"></span>
+                <span class="crop-h" data-ch="e"></span><span class="crop-h" data-ch="se"></span><span class="crop-h" data-ch="s"></span>
+                <span class="crop-h" data-ch="sw"></span><span class="crop-h" data-ch="w"></span>
+              </div>
             </div>
           </div>
         </div>
-        <div class="crop-params">
-          <label class="crop-param" id="cropGexModeWrap" style="display:none">Unlimited-SVG Modus:
-            <select class="crop-select" id="selGexMode">
-              <option value="cad" selected>CAD / Grundriss / Diagramm (Temp 0,0 · präzise)</option>
-              <option value="logo">Logo / Schaubild (Temp 0,2)</option>
-              <option value="foto">Foto / Illustration (Temp 0,6 · freier)</option>
-            </select>
-          </label>
-          <label class="crop-param">Schnelltrace-Farben:
-            <select class="crop-select" id="selTraceColors">
-              <option value="2">2 (Schwarz/Weiß · CAD)</option>
-              <option value="4" selected>4 (Grundriss / Diagramm)</option>
-              <option value="6">6 (Bunte Grafik / Logo)</option>
-            </select>
-          </label>
-          <label class="crop-param">Detailgrad:
-            <select class="crop-select" id="selTraceDetail">
-              <option value="1">Grob (wenige Pfade)</option>
-              <option value="2" selected>Ausgewogen (Empfohlen)</option>
-              <option value="3">Fein (mehr Details)</option>
-            </select>
-          </label>
+        <div class="crop-left-tip">
+          <strong>Tipp:</strong> Bei großen A3/A4-CAD-Zeichnungen einen einzelnen Detailbereich eng zuschneiden — schärfere Linien, klarere &lt;text&gt;-Knoten und deutlich schneller fertig.
         </div>
-        <label class="crop-ack" id="cropPublicAckWrap">
-          <input type="checkbox" id="cropPublicAck" checked>
-          <span><strong>Datenschutz (Session-only):</strong> Ich lade keine vertraulichen/personenbezogenen Daten hoch — mein Bild wird nach dem Lauf sofort gelöscht (0 Bytes gespeichert).</span>
-        </label>
-        <input type="text" id="cropHp" name="website_url" style="display:none" tabindex="-1" autocomplete="off">
+      </div>
+
+      <aside class="crop-side">
+        <div class="crop-banner warn" id="cropBannerStatic">
+          <span style="font-size:14px">ℹ️</span>
+          <div><strong>Statische GitHub-Pages-Demo (kein KI-Server):</strong> 0 Bytes Upload. Für echtes <strong>baidu/Unlimited-SVG live auf unserer deutschen GPU (50 Läufe/Tag)</strong>: im <a href="https://cdblab.de/raum/oeffentlich/unlimited-svg" target="_blank" rel="noopener" style="color:#fff;font-weight:700">öffentlichen cdbLAB testen ↗</a>!</div>
+        </div>
+
+        <div class="side-card live" id="gpuQuotaCard" style="display:none">
+          <div class="sc-head">
+            <span>🟢 Tageskontingent (GEX45 GPU)</span>
+            <span class="sc-badge ok" id="gpuQuotaBadge">Reset 00:00</span>
+          </div>
+          <div class="quota-big">
+            <span class="quota-num" id="gpuQuotaNum">50 / 50 Läufe frei</span>
+          </div>
+          <div class="quota-bar"><div class="quota-fill" id="gpuQuotaFill"></div></div>
+          <div class="quota-sub" id="gpuQuotaSub">Prüfe Live-Status der deutschen BIK-GPU …</div>
+        </div>
+
+        <div class="side-card" id="gpuQueueCard" style="display:none">
+          <div class="sc-head">
+            <span>📡 Aktive GPU-Queue (anonym)</span>
+            <span class="sc-badge ok" id="gpuQueueBadge">GPU frei</span>
+          </div>
+          <div class="q-list" id="gpuQueueList">
+            <div class="q-row idle">✓ Keine laufenden Jobs — dein Zuschnitt startet sofort.</div>
+          </div>
+        </div>
+
+        <div class="side-card">
+          <div class="sc-head"><span>⚙️ Einstellungen</span></div>
+          <div class="crop-params">
+            <label class="crop-param" id="cropGexModeWrap" style="display:none">Unlimited-SVG Modus
+              <select class="crop-select" id="selGexMode">
+                <option value="cad" selected>CAD / Grundriss / Diagramm (Temp 0,0 · präzise)</option>
+                <option value="logo">Logo / Schaubild (Temp 0,2)</option>
+                <option value="foto">Foto / Illustration (Temp 0,6 · freier)</option>
+              </select>
+            </label>
+            <div class="crop-param-row">
+              <label class="crop-param">Schnelltrace-Farben
+                <select class="crop-select" id="selTraceColors">
+                  <option value="2">2 (S/W · CAD)</option>
+                  <option value="4" selected>4 (Diagramm)</option>
+                  <option value="6">6 (Logo/Bunt)</option>
+                </select>
+              </label>
+              <label class="crop-param">Detailgrad
+                <select class="crop-select" id="selTraceDetail">
+                  <option value="1">Grob</option>
+                  <option value="2" selected>Ausgewogen</option>
+                  <option value="3">Fein</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <label class="crop-ack" id="cropPublicAckWrap">
+            <input type="checkbox" id="cropPublicAck" checked>
+            <span><strong>Session-only (0 Bytes gespeichert):</strong> Keine vertraulichen/personenbezogenen Daten — Upload wird sofort nach Auslieferung gelöscht.</span>
+          </label>
+          <input type="text" id="cropHp" name="website_url" style="display:none" tabindex="-1" autocomplete="off">
+        </div>
+
         <div class="gpu-prog" id="gpuProgBox">
           <div class="gpu-prog-top">
-            <div class="gpu-prog-phase"><span class="gpu-spin"></span><span id="gpuProgPhaseTxt">Startet …</span></div>
-            <div class="gpu-kpis">
-              <span id="gpuKpiTok">Tokens: 0</span>
-              <span id="gpuKpiTps">Speed: 0,0 tok/s</span>
-              <span id="gpuKpiTime">Zeit: 0,0 s</span>
-            </div>
+            <div class="gpu-prog-phase"><span class="gpu-spin"></span><span id="gpuProgPhaseTxt">Bereit — Bild zuschneiden &amp; unten starten</span></div>
+          </div>
+          <div class="gpu-kpis">
+            <span id="gpuKpiTok">Tok: 0</span>
+            <span id="gpuKpiTps">0,0 t/s</span>
+            <span id="gpuKpiTime">0,0 s</span>
           </div>
           <div class="gpu-bar-bg"><div class="gpu-bar-fill" id="gpuBarFill"></div></div>
-          <div class="gpu-stream" id="gpuStreamLine">Warte auf ersten SVG-Token von GEX45 …</div>
+          <div class="gpu-stream" id="gpuStreamLine">Live-XML-Vorschau erscheint hier während des Laufs …</div>
         </div>
-      </div>
-    </div>
-    <div class="crop-foot">
-      <div class="crop-note">
-        <strong>Tipp:</strong> Bei ganzen A3/A4-CAD-Zeichnungen oder dichten QR-/DataMatrix-Blöcken am besten einen einzelnen Detailbereich eng zuschneiden — deutlich schärfer, schneller &amp; vollständiger.
-      </div>
-      <div class="tgroup">
-        <button type="button" class="btn" id="btnCropSavePng">⬇ Zuschnitt (PNG)</button>
-        <button type="button" class="btn primary" id="btnCropGex45" style="display:none;min-width:235px">⚡ Mit Unlimited-SVG (GEX45 GPU)</button>
-        <button type="button" class="btn primary" id="btnCropTrace" style="min-width:225px">👁 Browser-Konturtrace (ohne KI)</button>
-      </div>
+
+        <div class="side-actions">
+          <button type="button" class="btn primary" id="btnCropGex45" style="display:none">⚡ Mit Unlimited-SVG (GEX45 GPU)</button>
+          <div class="side-actions-sub">
+            <button type="button" class="btn primary" id="btnCropTrace">👁 Browser-Konturtrace</button>
+            <button type="button" class="btn" id="btnCropSavePng">⬇ Zuschnitt (PNG)</button>
+          </div>
+        </div>
+      </aside>
     </div>
   </div>
 </div>
@@ -2535,14 +2599,22 @@ let cropFileName = 'eigenes-bild.png';
 let cropRot = 0; // 0, 90, 180, 270
 let cropBox = { x: 0.04, y: 0.04, w: 0.92, h: 0.92 }; // normalized 0..1
 let cropDrag = null;
+let _queuePollTimer = null;
+let _refreshLiveStatusFn = null;
 
 function openCropModal() {
   const ov = document.getElementById('cropOverlay');
   if (ov) ov.classList.add('open');
+  if (_refreshLiveStatusFn) {
+    _refreshLiveStatusFn();
+    if (_queuePollTimer) clearInterval(_queuePollTimer);
+    _queuePollTimer = setInterval(_refreshLiveStatusFn, 1800);
+  }
 }
 function closeCropModal() {
   const ov = document.getElementById('cropOverlay');
   if (ov) ov.classList.remove('open');
+  if (_queuePollTimer) { clearInterval(_queuePollTimer); _queuePollTimer = null; }
 }
 
 function loadCropImageFile(file) {
@@ -2740,12 +2812,12 @@ function wireCropModal(onApplyCustomSvg) {
     showToast('Zugeschnittenes PNG gespeichert');
   });
 
-  // Action 3: Live Neural Convert (Direct Tailnet GEX45 OR Hardened Public cdbLAB 50/day Gateway!)
+  // Action 3: Live Neural Convert + Real-Time Anonymized GPU Queue & Daily Quota Side Panel!
   const gexBtn = document.getElementById('btnCropGex45');
   const traceBtn = document.getElementById('btnCropTrace');
   const bannerStatic = document.getElementById('cropBannerStatic');
-  const bannerLive = document.getElementById('cropBannerLive');
-  const bannerPublic = document.getElementById('cropBannerPublic');
+  const quotaCard = document.getElementById('gpuQuotaCard');
+  const queueCard = document.getElementById('gpuQueueCard');
   const ackWrap = document.getElementById('cropPublicAckWrap');
   const ackChk = document.getElementById('cropPublicAck');
   const gexModeWrap = document.getElementById('cropGexModeWrap');
@@ -2754,34 +2826,93 @@ function wireCropModal(onApplyCustomSvg) {
   const publicApiBase = (window.__LAB_PUBLIC_API__ || '').replace(/\/$/, '');
   const liveApiBase = window.__GEX45_DIRECT__ ? '' : publicApiBase;
   const hasLiveGpu = Boolean(window.__GEX45_DIRECT__ || publicApiBase);
+  let _gpuRunBusy = false;
 
-  const refreshPublicQuota = async () => {
-    if (!publicApiBase || window.__GEX45_DIRECT__) return;
-    const txt = document.getElementById('cropBannerPublicTxt');
-    const bnr = bannerPublic;
-    try {
-      const r = await fetch(publicApiBase + '/status', { cache: 'no-store' });
-      const s = await r.json();
-      if (!s || !s.ok) throw new Error('Status nicht erreichbar');
-      if (s.kill_switch) {
-        if (bnr) { bnr.classList.remove('live'); bnr.classList.add('warn'); }
-        if (txt) txt.innerHTML = '<strong>Live-GPU-Demo vorübergehend pausiert:</strong> Alle 3 Referenzbeispiele und der lokale <em>Browser-Konturtrace (ohne KI)</em> stehen dir weiter vollständig zur Verfügung.';
-        if (gexBtn) gexBtn.disabled = true;
-      } else if (s.remaining_today <= 0) {
-        if (bnr) { bnr.classList.remove('live'); bnr.classList.add('warn'); }
-        if (txt) txt.innerHTML = `<strong>Tageskontingent erreicht (${s.used_today}/${s.daily_limit} GPU-Läufe):</strong> Morgen ab 00:00 Uhr sind wieder ${s.daily_limit} kostenlose Läufe frei — alle 3 Beispiele &amp; Browser-Konturtrace bleiben weiter nutzbar!`;
-        if (gexBtn) gexBtn.disabled = true;
-      } else {
-        if (bnr) { bnr.classList.remove('warn'); bnr.classList.add('live'); }
-        const qInfo = s.queue_waiting > 0 ? ` · ${s.queue_waiting} in Warteschlange` : '';
-        if (txt) txt.innerHTML = `<strong>Live mit unserer deutschen GPU verbunden (BIK GEX45 · Session-only):</strong> Noch <strong>${s.remaining_today} / ${s.daily_limit} kostenlose Läufe</strong> heute frei (max. ${s.ip_hourly_limit}/Std. · ${s.max_mb} MB${qInfo}). Bild wird sofort nach Auslieferung gelöscht (0 Bytes gespeichert).`;
-        if (gexBtn) gexBtn.disabled = false;
+  const renderQueueAndQuota = (s) => {
+    const qNum = document.getElementById('gpuQuotaNum');
+    const qBadge = document.getElementById('gpuQuotaBadge');
+    const qFill = document.getElementById('gpuQuotaFill');
+    const qSub = document.getElementById('gpuQuotaSub');
+    const qList = document.getElementById('gpuQueueList');
+    const qStatBadge = document.getElementById('gpuQueueBadge');
+
+    if (window.__GEX45_DIRECT__) {
+      if (quotaCard) { quotaCard.classList.remove('warn', 'full'); quotaCard.classList.add('live'); }
+      if (qNum) qNum.textContent = 'Unlimitiert (Tailnet)';
+      if (qBadge) { qBadge.className = 'sc-badge ok'; qBadge.textContent = `Public: ${s.remaining_today}/${s.daily_limit} frei`; }
+      if (qFill) { qFill.className = 'quota-fill'; qFill.style.width = '100%'; }
+      if (qSub) qSub.textContent = 'Privates BIK-Direkt-Studio (RTX PRO 4000 · 24 GB · Session-only · 0 Bytes gespeichert).';
+    } else if (s.kill_switch) {
+      if (quotaCard) { quotaCard.classList.remove('live', 'full'); quotaCard.classList.add('warn'); }
+      if (qNum) qNum.textContent = 'Live-GPU pausiert';
+      if (qBadge) { qBadge.className = 'sc-badge warn'; qBadge.textContent = 'Pause'; }
+      if (qFill) { qFill.className = 'quota-fill low'; qFill.style.width = '0%'; }
+      if (qSub) qSub.textContent = 'Demo-GPU vorübergehend pausiert — alle 3 Referenzbeispiele & Browser-Konturtrace sind voll nutzbar.';
+      if (gexBtn && !_gpuRunBusy) gexBtn.disabled = true;
+    } else {
+      const rem = Number(s.remaining_today || 0);
+      const lim = Number(s.daily_limit || 50);
+      const pct = Math.max(0, Math.min(100, Math.round((rem / Math.max(1, lim)) * 100)));
+      if (qNum) qNum.textContent = `${rem} / ${lim} Läufe frei`;
+      if (qFill) {
+        qFill.style.width = pct + '%';
+        qFill.className = 'quota-fill' + (rem === 0 ? ' empty' : (rem <= 10 ? ' low' : ''));
       }
-    } catch (_e) {
-      if (bnr) { bnr.classList.remove('live'); bnr.classList.add('warn'); }
-      if (txt) txt.innerHTML = '<strong>Live-GPU-Status wird geprüft …</strong> Falls der GPU-Server gerade pausiert, kannst du alle 3 Beispiele und den lokalen Browser-Konturtrace direkt nutzen.';
+      if (rem <= 0) {
+        if (quotaCard) { quotaCard.classList.remove('live', 'warn'); quotaCard.classList.add('full'); }
+        if (qBadge) { qBadge.className = 'sc-badge err'; qBadge.textContent = 'Ausgeschöpft'; }
+        if (qSub) qSub.textContent = `Heute sind alle ${lim} kostenlosen GPU-Läufe verbraucht — morgen ab 00:00 Uhr wieder ${lim} frei!`;
+        if (gexBtn && !_gpuRunBusy) gexBtn.disabled = true;
+      } else {
+        if (quotaCard) { quotaCard.classList.remove('full', 'warn'); quotaCard.classList.add(rem <= 10 ? 'warn' : 'live'); }
+        if (qBadge) { qBadge.className = 'sc-badge ' + (rem <= 10 ? 'warn' : 'ok'); qBadge.textContent = 'Reset 00:00'; }
+        if (qSub) qSub.textContent = `Fair Use: max. ${s.ip_hourly_limit}/Std. · ${s.max_mb} MB · Session-only (0 Bytes gespeichert).`;
+        if (gexBtn && !_gpuRunBusy) gexBtn.disabled = false;
+      }
+    }
+
+    // Live anonymized GPU Queue list
+    const items = Array.isArray(s.queue_items) ? s.queue_items : [];
+    const activeCnt = items.filter(it => it.state === 'running').length;
+    const waitCnt = items.filter(it => it.state === 'queued').length;
+    if (qStatBadge) {
+      if (items.length === 0) { qStatBadge.className = 'sc-badge ok'; qStatBadge.textContent = 'GPU frei'; }
+      else if (waitCnt > 0) { qStatBadge.className = 'sc-badge warn'; qStatBadge.textContent = `${activeCnt} aktiv · ${waitCnt} wartet`; }
+      else { qStatBadge.className = 'sc-badge ok'; qStatBadge.textContent = `${activeCnt} Lauf aktiv`; }
+    }
+    if (qList) {
+      if (items.length === 0) {
+        qList.innerHTML = `<div class="q-row idle">✓ Keine laufenden Jobs — dein Zuschnitt startet sofort ohne Wartezeit.</div>`;
+      } else {
+        qList.innerHTML = items.map(it => {
+          const isInt = it.scope === 'internal';
+          const isWait = it.state === 'queued';
+          const dotCls = isInt ? 'q-dot int' : (isWait ? 'q-dot wait' : 'q-dot');
+          const rowCls = isWait ? 'q-row wait' : 'q-row active';
+          const left = isInt
+            ? `🔒 Interner BIK-Lauf (Vorrang)`
+            : (isWait ? `⏳ Lauf #${it.slot} (anonym · wartet)` : `⚡ Lauf #${it.slot} (anonym · aktiv)`);
+          const right = isInt
+            ? `${Number(it.elapsed_s || 0).toFixed(0)} s`
+            : (isWait ? `${Number(it.elapsed_s || 0).toFixed(0)} s` : `${it.tokens || 0} Tok · ${Number(it.tok_per_s || 0).toFixed(0)} t/s · ${Number(it.elapsed_s || 0).toFixed(0)} s`);
+          return `<div class="${rowCls}"><span style="display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span class="${dotCls}"></span>${left}</span><span style="flex:none">${right}</span></div>`;
+        }).join('');
+      }
     }
   };
+
+  const refreshPublicQuota = async () => {
+    if (!hasLiveGpu) return;
+    try {
+      const r = await fetch(liveApiBase + '/status', { cache: 'no-store' });
+      const s = await r.json();
+      if (s && s.ok) renderQueueAndQuota(s);
+    } catch (_e) {
+      const qSub = document.getElementById('gpuQuotaSub');
+      if (qSub && !window.__GEX45_DIRECT__) qSub.textContent = 'Live-Status wird geprüft … 3 Beispiele & Browser-Konturtrace sind jederzeit nutzbar.';
+    }
+  };
+  _refreshLiveStatusFn = hasLiveGpu ? refreshPublicQuota : null;
 
   if (hasLiveGpu) {
     if (openCropBtn) {
@@ -2789,30 +2920,25 @@ function wireCropModal(onApplyCustomSvg) {
       openCropBtn.textContent = window.__GEX45_DIRECT__ ? '⚡ + Eigenes Bild (GEX45 Live)' : '⚡ + Eigenes Bild (Live-GPU)';
     }
     if (bannerStatic) bannerStatic.style.display = 'none';
-    if (window.__GEX45_DIRECT__) {
-      if (bannerLive) bannerLive.style.display = 'flex';
-    } else {
-      if (bannerPublic) bannerPublic.style.display = 'flex';
-      if (ackWrap) ackWrap.style.display = 'flex';
-      document.getElementById('btnOpenCrop')?.addEventListener('click', refreshPublicQuota);
-      refreshPublicQuota();
-    }
+    if (quotaCard) quotaCard.style.display = 'flex';
+    if (queueCard) queueCard.style.display = 'flex';
+    if (!window.__GEX45_DIRECT__ && ackWrap) ackWrap.style.display = 'flex';
+    refreshPublicQuota();
     if (gexModeWrap) gexModeWrap.style.display = 'flex';
     if (gexBtn) gexBtn.style.display = 'inline-flex';
     if (traceBtn) {
       traceBtn.classList.remove('primary');
-      traceBtn.textContent = '👁 Schnelltrace (ohne KI)';
-      traceBtn.style.minWidth = '165px';
+      traceBtn.textContent = '👁 Schnelltrace';
     }
     if (gexBtn) {
       gexBtn.addEventListener('click', async () => {
-        if (!cropImg) return;
+        if (!cropImg) { showToast('Bitte zuerst links ein Bild ablegen oder per ⌘V einfügen.'); return; }
         if (publicApiBase && !window.__GEX45_DIRECT__ && ackChk && !ackChk.checked) {
           showToast('Bitte kurz das Datenschutz-Häkchen (Session-only · keine vertraulichen Daten) bestätigen.');
-          ackWrap?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           return;
         }
         const origLbl = gexBtn.textContent;
+        _gpuRunBusy = true;
         gexBtn.disabled = true;
         if (traceBtn) traceBtn.disabled = true;
         if (progBox) { progBox.classList.remove('error'); progBox.classList.add('active'); }
@@ -2821,12 +2947,12 @@ function wireCropModal(onApplyCustomSvg) {
           lastToks = toks; lastTps = tps; lastElap = elap;
           const ph = document.getElementById('gpuProgPhaseTxt'); if (ph) ph.textContent = phase;
           const bf = document.getElementById('gpuBarFill'); if (bf) bf.style.width = clamp(pct, 6, 100) + '%';
-          const kt = document.getElementById('gpuKpiTok'); if (kt) kt.textContent = `Tokens: ${toks}`;
-          const ks = document.getElementById('gpuKpiTps'); if (ks) ks.textContent = `Speed: ${Number(tps||0).toFixed(1).replace('.',',')} tok/s`;
-          const ke = document.getElementById('gpuKpiTime'); if (ke) ke.textContent = `Zeit: ${Number(elap||0).toFixed(1).replace('.',',')} s`;
+          const kt = document.getElementById('gpuKpiTok'); if (kt) kt.textContent = `Tok: ${toks}`;
+          const ks = document.getElementById('gpuKpiTps'); if (ks) ks.textContent = `${Number(tps||0).toFixed(1).replace('.',',')} t/s`;
+          const ke = document.getElementById('gpuKpiTime'); if (ke) ke.textContent = `${Number(elap||0).toFixed(1).replace('.',',')} s`;
           const st = document.getElementById('gpuStreamLine'); if (st && preview) st.textContent = preview;
         };
-        setProg('Sende Zuschnitt an GEX45 (RTX PRO 4000 Blackwell) …', 8, 0, 0, 0, 'POST /convert/start …');
+        setProg('Sende Zuschnitt an GEX45 …', 8, 0, 0, 0, 'POST /convert/start …');
         try {
           const outCanvas = getCroppedOutputCanvas();
           const dataUri = outCanvas.toDataURL('image/png');
@@ -2845,6 +2971,7 @@ function wireCropModal(onApplyCustomSvg) {
           const sj = await startResp.json();
           if (!sj.ok || !sj.job_id) throw new Error(sj.error || 'Job konnte nicht gestartet werden');
           const jobId = sj.job_id;
+          refreshPublicQuota();
           while (true) {
             await new Promise(res => setTimeout(res, 420));
             const pr = await fetch(liveApiBase + '/convert/status/' + encodeURIComponent(jobId));
@@ -2879,12 +3006,15 @@ function wireCropModal(onApplyCustomSvg) {
           showToast('GEX45-Fehler: ' + err.message);
           refreshPublicQuota();
         } finally {
+          _gpuRunBusy = false;
           gexBtn.disabled = false; gexBtn.textContent = origLbl;
           if (traceBtn) traceBtn.disabled = false;
-          setTimeout(() => { if (progBox && !document.getElementById('cropOverlay').classList.contains('open')) progBox.classList.remove('active'); }, 400);
+          if (progBox && !progBox.classList.contains('error')) progBox.classList.remove('active');
         }
       });
     }
+  } else {
+    if (progBox) progBox.style.display = 'none';
   }
 }
 
@@ -3058,7 +3188,7 @@ function renderView() {
 function resetSessionToExamples() {
   while (CASES.length > BASE_CASE_COUNT) CASES.pop();
   cropImg = null;
-  const ws = document.getElementById('cropWorkspace'); if (ws) ws.classList.remove('active');
+  const ws = document.getElementById('cropWorkspace'); if (ws) ws.classList.remove('has-img');
   const dz = document.getElementById('cropDropZone'); if (dz) dz.style.display = 'flex';
   const pb = document.getElementById('gpuProgBox'); if (pb) { pb.classList.remove('active'); pb.classList.remove('error'); }
   loadCase(1);
