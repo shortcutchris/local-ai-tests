@@ -216,28 +216,28 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
 /* Upload & Crop Modal (Zero-Scroll 2-Column Studio + Live GPU Queue Side Panel) */
 .crop-overlay{position:fixed;inset:0;background:rgba(4,8,16,.84);backdrop-filter:blur(6px);z-index:100;display:none;align-items:center;justify-content:center;padding:12px}
 .crop-overlay.open{display:flex}
-.crop-modal{width:min(1200px,96vw);height:min(740px,92vh);max-height:92vh;background:var(--surface);border:1px solid var(--border);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.68)}
-.crop-head{padding:10px 16px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
-.crop-head h3{margin:0;font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px}
+.crop-modal{width:min(1200px,96vw);height:min(680px,90vh);max-height:90vh;background:var(--surface);border:1px solid var(--border);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.68)}
+.crop-head{padding:9px 15px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
+.crop-head h3{margin:0;font-size:13.5px;font-weight:800;display:flex;align-items:center;gap:8px}
 .crop-sub{font-size:11px;color:var(--muted);margin-top:1px}
-.crop-body{flex:1;min-height:0;overflow:hidden;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:12px}
-.crop-left{min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px}
-.crop-side{min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding-right:2px}
+.crop-body{flex:1;min-height:0;overflow:hidden;padding:10px 13px;display:grid;grid-template-columns:minmax(0,1fr) 368px;gap:11px}
+.crop-left{min-width:0;min-height:0;display:flex;flex-direction:column;gap:7px}
+.crop-side{min-width:0;min-height:0;display:flex;flex-direction:column;gap:7px;overflow-y:auto;padding-right:2px}
 @media(max-width:920px){
   .crop-modal{height:auto;max-height:94vh}
   .crop-body{grid-template-columns:1fr;overflow-y:auto}
   .crop-side{overflow:visible}
 }
-.crop-drop{flex:1;min-height:240px;border:2px dashed var(--border);border-radius:12px;background:#0B1220;padding:26px 18px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;transition:border-color .15s,background .15s}
+.crop-drop{flex:1;min-height:220px;border:2px dashed var(--border);border-radius:12px;background:#0B1220;padding:24px 18px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;transition:border-color .15s,background .15s}
 .crop-drop:hover,.crop-drop.dragover{border-color:var(--accent);background:rgba(255,170,58,.06)}
 .crop-drop strong{font-size:14px;color:#fff}
 .crop-drop span{font-size:12px;color:var(--muted)}
-.crop-workspace{display:none;flex:1;min-height:0;flex-direction:column;gap:8px}
+.crop-workspace{display:none;flex:1;min-height:0;flex-direction:column;gap:7px}
 .crop-workspace.has-img{display:flex}
 .crop-tools{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;flex:none}
-.crop-stage-wrap{position:relative;flex:1;min-height:200px;background:#070B14;border:1px solid var(--border);border-radius:10px;padding:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;user-select:none;-webkit-user-select:none}
+.crop-stage-wrap{position:relative;flex:1;min-height:190px;background:#070B14;border:1px solid var(--border);border-radius:10px;padding:7px;display:flex;align-items:center;justify-content:center;overflow:hidden;user-select:none;-webkit-user-select:none}
 .crop-canvas-box{position:relative;display:inline-block;line-height:0;max-width:100%;max-height:100%}
-.crop-canvas-box canvas{display:block;max-width:100%;max-height:calc(min(740px,92vh) - 175px);width:auto;height:auto;border-radius:4px}
+.crop-canvas-box canvas{display:block;max-width:100%;max-height:calc(min(680px,90vh) - 165px);width:auto;height:auto;border-radius:4px}
 .crop-shade{position:absolute;inset:0;pointer-events:none;background:rgba(4,8,16,.55)}
 .crop-rect{position:absolute;border:2px solid var(--accent);box-shadow:0 0 0 9999px rgba(4,8,16,.58);cursor:move;touch-action:none}
 .crop-rect::before,.crop-rect::after{content:"";position:absolute;inset:0;pointer-events:none;border:1px dashed rgba(255,255,255,.35)}
