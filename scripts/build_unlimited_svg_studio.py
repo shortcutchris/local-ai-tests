@@ -3871,18 +3871,54 @@ def build_demo_html(cases_js: str, direct: bool = False, public_lab_api: str = "
     js_core = SHARED_JS_CORE.replace("__DEMO_PICK_CARD__", DEMO_PICK_CARD)
     if direct:
         env_badge = "GEX45 DIREKT"
+        pwa_head = (
+            '<link rel="manifest" href="/manifest.webmanifest">\n'
+            '<link rel="icon" type="image/svg+xml" href="/favicon.svg">\n'
+            '<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">\n'
+            '<link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">'
+        )
+        pwa_sw_js = (
+            "if ('serviceWorker' in navigator && window.isSecureContext && location.protocol.startsWith('http')) {\n"
+            "  window.addEventListener('load', () => {\n"
+            "    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});\n"
+            "  });\n"
+            "}"
+        )
     elif public_lab_api:
         env_badge = "LIVE-GPU · 50/TAG"
+        pwa_head = (
+            '<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23080e1a%27/%3E%3Cpath d=%27M14 26 C22 12,42 12,50 26%27 fill=%27none%27 stroke=%27%23ffaa3a%27 stroke-width=%274%27 stroke-linecap=%27round%27/%3E%3Ctext x=%2732%27 y=%2747%27 text-anchor=%27middle%27 font-family=%27sans-serif%27 font-size=%2718%27 font-weight=%27900%27 fill=%27%23f8fafc%27%3ESVG%3C/text%3E%3C/svg%3E">'
+        )
+        pwa_sw_js = ""
     else:
         env_badge = "GEX45 DEMO"
+        pwa_head = (
+            '<link rel="manifest" href="./unlimited-svg.webmanifest">\n'
+            '<link rel="icon" type="image/svg+xml" href="./unlimited-svg-favicon.svg">\n'
+            '<link rel="icon" type="image/png" sizes="32x32" href="./unlimited-svg-favicon-32.png">\n'
+            '<link rel="apple-touch-icon" sizes="192x192" href="./unlimited-svg-icon-192.png">'
+        )
+        pwa_sw_js = (
+            "if ('serviceWorker' in navigator && window.isSecureContext && location.protocol.startsWith('http')) {\n"
+            "  window.addEventListener('load', () => {\n"
+            "    navigator.serviceWorker.register('./unlimited-svg-sw.js', { scope: './' }).catch(() => {});\n"
+            "  });\n"
+            "}"
+        )
     direct_flag = "true" if direct else "false"
     pub_api_js = json.dumps(public_lab_api)
     return f'''<!doctype html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080e1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SVG-Studio">
 <title>Unlimited-SVG · Interaktiver Vektor- &amp; Ausrichtungs-Editor (GEX45 Local-AI-Test)</title>
+{pwa_head}
 <style>{SHARED_CSS}</style>
 </head>
 <body>
@@ -4198,6 +4234,7 @@ document.getElementById('btnDl').addEventListener('click', () => {{
   showToast('SVG heruntergeladen'); setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 }});
 loadCase(curIdx);
+{pwa_sw_js}
 </script>
 </body></html>'''
 
@@ -4208,8 +4245,17 @@ def build_gex45_module() -> str:
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080e1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SVG-Studio">
 <title>Unlimited-SVG Vektor-Editor · __TITLE__</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
 <style>{SHARED_CSS}</style>
 </head>
 <body>
@@ -4395,6 +4441,11 @@ document.getElementById('btnDl').addEventListener('click', () => {{
   showToast('SVG heruntergeladen'); setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 }});
 initSvg();
+if ('serviceWorker' in navigator && window.isSecureContext && location.protocol.startsWith('http')) {{
+  window.addEventListener('load', () => {{
+    navigator.serviceWorker.register('/sw.js', {{ scope: '/' }}).catch(() => {{}});
+  }});
+}}
 </script>
 </body></html>'''
 
