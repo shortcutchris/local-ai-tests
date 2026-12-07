@@ -17,51 +17,78 @@
 html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--font);overflow:hidden}
 .app{display:flex;flex-direction:column;height:100vh}
 
-/* Top bar */
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 16px;background:var(--surface);border-bottom:1px solid var(--border)}
-.brand{display:flex;align-items:center;gap:10px;min-width:0}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);flex:none}
-.bsub{font-family:var(--mono);font-size:10.5px;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
-.btitle{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pills{display:flex;flex-wrap:wrap;gap:6px;font-family:var(--mono);font-size:11px;font-variant-numeric:tabular-nums}
-.pill{padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--border);color:#CBD5E1;white-space:nowrap}
+/* Clean 2-Row Studio Header */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 14px;background:var(--surface);border-bottom:1px solid var(--border);min-height:44px;flex-wrap:wrap}
+.top-left{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
+.top-right{display:flex;align-items:center;gap:6px;flex:none}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 9px var(--green);flex:none}
+.btitle{font-weight:800;font-size:13.5px;white-space:nowrap;letter-spacing:-.01em}
+.bsub-pill{font-family:var(--mono);font-size:10px;color:var(--accent);background:rgba(255,170,58,.12);border:1px solid rgba(255,170,58,.35);padding:2px 7px;border-radius:999px;font-weight:700;letter-spacing:.04em;white-space:nowrap}
+
+/* Segmented controls */
+.seg-group{display:inline-flex;align-items:center;gap:2px;padding:2px;background:#080E1A;border:1px solid var(--border);border-radius:8px}
+.seg-group .btn{border-color:transparent;background:transparent;height:26px;padding:0 9px;border-radius:6px;font-size:11.5px;color:#94A3B8}
+.seg-group .btn:hover:not(:disabled){color:#fff;background:rgba(255,255,255,.06);border-color:transparent}
+.seg-group .btn.active{background:var(--accent);color:#08101E;font-weight:700}
+.seg-group .btn.case-btn.active{background:var(--red);color:#fff}
+
+/* Compact Workspace Toolbar (Row 2) */
+.workbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:4px 14px;background:#0C1322;border-bottom:1px solid var(--border);min-height:36px}
+.workbar .btn{height:26px;font-size:11.5px;padding:0 7px;border-radius:6px}
+.workbar .seg-group .btn{height:24px;padding:0 7px}
+.workbar .btn.wire{min-width:66px}
+.workbar .btn.rulers{min-width:58px}
+.workbar .btn.snap{min-width:48px}
+.workbar .btn.play{min-width:74px}
+.workbar .btn.copy{min-width:74px}
+.workbar .range{width:48px}
+.tgroup{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.meta-strip{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;font-variant-numeric:tabular-nums;flex-wrap:wrap}
+.pill{padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--border);color:#CBD5E1;white-space:nowrap}
 .pill.ok{background:rgba(16,185,129,.14);border-color:rgba(16,185,129,.4);color:#34D399}
 .pill.acc{background:rgba(255,170,58,.14);border-color:rgba(255,170,58,.4);color:#FFCA7A}
 
-/* Action bar */
-.casebar{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;padding:6px 14px;background:#0C1322;border-bottom:1px solid var(--border)}
-.tgroup{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.sep{width:1px;height:20px;background:var(--border);margin:0 2px}
-.btn{appearance:none;border:1px solid var(--border);background:var(--surface2);color:#E2E8F0;font-family:var(--font);font-size:12px;font-weight:600;height:30px;padding:0 9px;border-radius:7px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-variant-numeric:tabular-nums;transition:border-color .12s,background .12s,color .12s}
+.sep{width:1px;height:18px;background:var(--border);margin:0 2px}
+.btn{appearance:none;border:1px solid var(--border);background:var(--surface2);color:#E2E8F0;font-family:var(--font);font-size:12px;font-weight:600;height:30px;padding:0 9px;border-radius:7px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-variant-numeric:tabular-nums;transition:border-color .12s,background .12s,color .12s}
 .btn:hover:not(:disabled){border-color:var(--accent);color:#fff}
 .btn:disabled{opacity:.38;cursor:not-allowed}
 .btn.active{background:var(--accent);border-color:var(--accent);color:#08101E;font-weight:700}
 .btn.case-btn.active{background:var(--red);border-color:var(--red);color:#fff}
-.btn.primary{background:var(--green);border-color:var(--green);color:#04281B;font-weight:700;min-width:134px}
+.btn.primary{background:var(--green);border-color:var(--green);color:#04281B;font-weight:700;min-width:86px}
 .btn.danger{border-color:rgba(230,57,70,.45);color:#FCA5A5}
 .btn.danger:hover:not(:disabled){background:rgba(230,57,70,.16);border-color:var(--red);color:#fff}
-.btn.wire{min-width:104px}
-.btn.rulers{min-width:94px}
-.btn.snap{min-width:80px}
-.btn.play{min-width:86px}
-.btn.copy{min-width:104px}
-.btn.icon{min-width:30px;padding:0 7px}
+.btn.toggle-insp{min-width:102px}
+.btn.toggle-insp.active{background:rgba(255,170,58,.16);border-color:rgba(255,170,58,.55);color:#FFCA7A}
+.btn.wire{min-width:74px}
+.btn.rulers{min-width:66px}
+.btn.snap{min-width:54px}
+.btn.play{min-width:82px}
+.btn.copy{min-width:86px}
+.btn.icon{min-width:28px;padding:0 6px}
 .btn.sm{height:27px;font-size:11.5px;padding:0 8px;border-radius:6px}
-.range{accent-color:var(--accent);width:80px;cursor:pointer}
+.range{accent-color:var(--accent);width:64px;cursor:pointer}
 
-/* Workspace */
-.main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 336px}
+/* Workspace with Collapsible Right Inspector Sidebar */
+.main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 336px;transition:grid-template-columns .18s ease}
+.main.sidebar-collapsed{grid-template-columns:1fr 0px}
+.main.sidebar-collapsed .sidebar{border-left-width:0;opacity:0;pointer-events:none}
 @media(max-width:1040px){
   html,body{overflow:auto}
   .app{height:auto;min-height:100vh}
-  .main{grid-template-columns:1fr;min-height:70vh}
+  .main,.main.sidebar-collapsed{grid-template-columns:1fr;min-height:70vh}
+  .main.sidebar-collapsed .sidebar{display:none}
   .sidebar{border-left:0;border-top:1px solid var(--border);max-height:560px}
 }
-.canvas-area{position:relative;overflow:hidden;background:#0A101D;padding:10px;display:flex;align-items:center;justify-content:center;min-height:0}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;height:100%;min-height:360px}
+.canvas-area{position:relative;overflow:hidden;background:#0A101D;padding:8px;display:flex;align-items:center;justify-content:center;min-height:0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%;height:100%;min-height:360px}
 .single{display:flex;width:100%;height:100%;min-height:360px}
 .pane{background:var(--surface);border:1px solid var(--border);border-radius:11px;display:flex;flex-direction:column;overflow:hidden;min-height:0;flex:1}
-.pane.svg-pane{border-color:rgba(16,185,129,.45)}
+.pane.svg-pane{border-color:rgba(16,185,129,.45);transition:border-color .2s,box-shadow .2s}
+.pane.svg-pane.live-drawing{border-color:#10B981;box-shadow:0 0 0 1px rgba(16,185,129,.45),0 0 22px rgba(16,185,129,.18)}
+.pane.svg-pane.live-drawing .crud-strip{display:none}
+.live-pulse-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#10B981;margin-right:5px;animation:lpulse 1.1s ease-in-out infinite}
+@keyframes lpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.82)}}
 .phead{padding:5px 10px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--muted);flex-wrap:wrap}
 .phead-controls{display:flex;align-items:center;gap:4px}
 .zbtn{appearance:none;border:1px solid var(--border);background:#0C1322;color:#E2E8F0;font-family:var(--mono);font-size:11px;height:23px;min-width:25px;padding:0 6px;border-radius:5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
@@ -82,9 +109,9 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--text);
 .stage.pan-ready{cursor:grab !important}
 .stage-inner{margin:auto;display:flex;align-items:center;justify-content:center}
 .stage-inner.fit{max-width:100%;max-height:100%}
-.stage-inner img{max-width:100%;max-height:calc(100vh - 220px);width:auto;height:auto;display:block;pointer-events:none}
-.stage-inner svg{max-width:100%;max-height:calc(100vh - 220px);width:auto;height:auto;display:block;overflow:visible;touch-action:none}
-.single .stage-inner svg{max-height:calc(100vh - 205px)}
+.stage-inner img{max-width:100%;max-height:calc(100vh - 165px);width:auto;height:auto;display:block;pointer-events:none}
+.stage-inner svg{max-width:100%;max-height:calc(100vh - 165px);width:auto;height:auto;display:block;overflow:visible;touch-action:none}
+.single .stage-inner svg{max-height:calc(100vh - 155px)}
 
 /* Curtain */
 .curtain-wrap{position:relative;width:100%;height:100%;background:#fff;border-radius:11px;overflow:hidden;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center}
@@ -108,8 +135,10 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
 .canvas-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 /* Sidebar */
-.sidebar{background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;min-height:0}
-.stabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:7px 9px;background:#0C1322;border-bottom:1px solid var(--border)}
+.sidebar{background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;transition:opacity .15s ease}
+.stabs{display:grid;grid-template-columns:1fr 1fr 1fr 28px;gap:4px;padding:6px 8px;background:#0C1322;border-bottom:1px solid var(--border);align-items:center}
+.stab-close{appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);width:26px;height:26px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+.stab-close:hover{background:rgba(255,255,255,.08);color:#fff}
 .stab{appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);font-family:var(--font);font-size:12px;font-weight:700;height:29px;border-radius:7px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-variant-numeric:tabular-nums}
 .stab:hover{color:#fff;background:rgba(255,255,255,.04)}
 .stab.active{background:var(--surface2);border-color:var(--border);color:var(--accent)}
@@ -312,33 +341,41 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
 <body>
 <div class="app">
   <header class="topbar">
-    <div class="brand"><span class="dot"></span><div>
-      <div class="bsub">CH. LOCAL AI · EIGENER TEST AUF GEX45 (RTX PRO 4000 BLACKWELL · 24 GB) · SVG VEKTOR-EDITOR</div>
-      <div class="btitle" id="topTitle">Baidu Unlimited-SVG · Live-Test im cdbLAB</div>
-    </div></div>
-    <div class="pills" id="metaPills"></div>
+    <div class="top-left">
+      <div class="brand">
+        <span class="dot"></span>
+        <span class="btitle" id="topTitle" title="Baidu Unlimited-SVG · Interaktiver Vektor-Editor">Unlimited-SVG</span>
+        <span class="bsub-pill">GEX45 DEMO</span>
+      </div>
+      <div class="seg-group" id="caseBtns" role="tablist" aria-label="Beispiele &amp; eigenes Bild"></div>
+    </div>
+    <div class="top-right">
+      <button type="button" class="btn upload" id="btnOpenCrop" title="Eigenes Bild hochladen, zuschneiden (Crop) &amp; vektorisieren">+ Eigenes Bild</button>
+      <button type="button" class="btn primary" id="btnDl" title="Aktuelles SVG herunterladen">↓ SVG</button>
+      <button type="button" class="btn toggle-insp active" id="btnToggleSidebar" aria-expanded="true" title="Inspektor, Elemente &amp; Texte rechts ein-/ausblenden">◧ Inspektor</button>
+    </div>
   </header>
-  <div class="casebar">
-    <div class="tgroup" id="caseBtns"></div>
+  <div class="workbar">
     <div class="tgroup">
-      <button type="button" class="btn upload" id="btnOpenCrop" title="Eigenes Bild hochladen, zuschneiden (Crop) &amp; nachzeichnen">+ Eigenes Bild (Crop)</button>
-      <span class="sep"></span>
-      <button type="button" class="btn active" data-mode="split">Nebeneinander</button>
-      <button type="button" class="btn" data-mode="editor">SVG-Editor</button>
-      <button type="button" class="btn" data-mode="curtain">Vorher / Nachher</button>
-      <button type="button" class="btn" data-mode="code">SVG-Code</button>
+      <div class="seg-group" role="group" aria-label="Ansicht">
+        <button type="button" class="btn active" data-mode="split">Split</button>
+        <button type="button" class="btn" data-mode="editor">Editor</button>
+        <button type="button" class="btn" data-mode="curtain">Vergleich</button>
+        <button type="button" class="btn" data-mode="code">Code</button>
+      </div>
       <span class="sep"></span>
       <button type="button" class="btn icon" id="btnUndo" title="Rückgängig (⌘Z)" disabled>↶</button>
       <button type="button" class="btn icon" id="btnRedo" title="Wiederholen (⇧⌘Z)" disabled>↷</button>
-      <button type="button" class="btn" id="btnResetAll" title="Auf Original-GEX45-Output zurücksetzen">Reset</button>
+      <button type="button" class="btn" id="btnResetAll" title="Auf Original-Output zurücksetzen">Reset</button>
       <span class="sep"></span>
-      <button type="button" class="btn rulers active" id="btnRulers" title="Lineale &amp; Hilfslinien ein-/ausblenden">Lineale: An</button>
-      <button type="button" class="btn snap active" id="btnSnap" title="Magnetisches Einrasten (Alt deaktiviert temporär)">Snap: An</button>
-      <button type="button" class="btn wire" id="btnWire">Konturen: Aus</button>
-      <button type="button" class="btn play" id="btnPlay">▶ Aufbau</button>
+      <button type="button" class="btn rulers active" id="btnRulers" aria-pressed="true" title="Lineale &amp; Hilfslinien ein-/ausblenden">Lineale</button>
+      <button type="button" class="btn snap active" id="btnSnap" aria-pressed="true" title="Magnetisches Einrasten (Alt deaktiviert temporär)">Snap</button>
+      <button type="button" class="btn wire" id="btnWire" aria-pressed="false" title="Vektor-Konturen (Wireframe) hervorheben">Konturen</button>
+      <span class="sep"></span>
+      <button type="button" class="btn play" id="btnPlay" title="Vektor-Aufbau schrittweise abspielen">▶ Aufbau</button>
       <input type="range" class="range" id="rngBuild" min="0" max="100" value="100" title="Vektor-Aufbau simulieren">
-      <button type="button" class="btn copy" id="btnCopy">SVG kopieren</button>
-      <button type="button" class="btn primary" id="btnDl">SVG herunterladen</button></div>
+      <button type="button" class="btn copy" id="btnCopy" title="Aktuelles SVG in die Zwischenablage kopieren">Kopieren</button></div>
+    <div class="meta-strip" id="metaPills"></div>
   </div>
   <div class="live-draw-bar" id="liveDrawBar" role="status">
     <div class="ld-left">
@@ -362,11 +399,12 @@ svg [data-editable="1"]:hover{filter:drop-shadow(0 0 2.5px rgba(56,189,248,.95))
   <div class="main">
     <div class="canvas-area" id="canvasArea"></div>
     
-    <aside class="sidebar">
+    <aside class="sidebar" id="studioSidebar">
       <div class="stabs">
         <button type="button" class="stab active" data-stab="inspector">Inspektor</button>
         <button type="button" class="stab" data-stab="layers">Elemente <span class="cnt" id="layerCnt">0</span></button>
         <button type="button" class="stab" data-stab="texts">Texte <span class="cnt" id="txtCnt">0</span></button>
+        <button type="button" class="stab-close" id="btnCloseSidebar" title="Inspektor ausblenden">✕</button>
       </div>
       <div class="spanel active" id="panel-inspector"><div class="insp-scroll" id="inspectorBody"></div></div>
       <div class="spanel" id="panel-layers">
@@ -556,6 +594,8 @@ function parseSvgSafe(svgStr) {
 
 let mode = 'split';
 let activeTab = 'inspector';
+let sidebarOpen = true;
+let liveDrawingActive = false;
 let wire = false;
 let showRulers = true;
 let snapEnabled = true;
@@ -565,6 +605,22 @@ let zoom = 1;
 let baseFitW = 0;
 let lockAspect = true;
 let spaceDown = false;
+
+function setSidebarOpen(open, announce = false) {
+  sidebarOpen = Boolean(open);
+  const m = document.querySelector('.main');
+  if (m) m.classList.toggle('sidebar-collapsed', !sidebarOpen);
+  const b = document.getElementById('btnToggleSidebar');
+  if (b) {
+    b.classList.toggle('active', sidebarOpen);
+    b.setAttribute('aria-expanded', sidebarOpen ? 'true' : 'false');
+    b.textContent = sidebarOpen ? '◧ Inspektor' : '◨ Inspektor';
+  }
+  const refit = () => { baseFitW = 0; applyZoom(); renderGizmo(); drawRulers(); };
+  requestAnimationFrame(refit);
+  setTimeout(refit, 210);
+  if (announce) showToast(sidebarOpen ? 'Inspektor eingeblendet' : 'Inspektor ausgeblendet (maximale Zeichenfläche)');
+}
 
 let masterSvg = null;
 let uiLayer = null;
@@ -624,7 +680,7 @@ function isInNonDrawable(el) {
   let cur = el;
   while (cur && cur !== masterSvg) {
     const tag = (cur.tagName || '').toLowerCase();
-    if (tag === 'defs' || tag === 'clippath' || tag === 'mask' || tag === 'pattern' || tag === 'marker') return true;
+    if (tag === 'defs' || tag === 'symbol' || tag === 'clippath' || tag === 'mask' || tag === 'pattern' || tag === 'marker') return true;
     if (cur.getAttribute && cur.getAttribute('data-studio-ui') === '1') return true;
     cur = cur.parentNode;
   }
@@ -891,8 +947,9 @@ function setSelection(els, opts = {}) {
     renderView();
   }
   textNodes.forEach(n => n.classList.toggle('sel-text', selectedEls.includes(n)));
-  if (selectedEls.length && opts.switchToInspector !== false && activeTab !== 'inspector') {
-    setSidebarTab('inspector');
+  if (selectedEls.length && opts.switchToInspector !== false) {
+    if (!sidebarOpen && !liveDrawingActive) setSidebarOpen(true, false);
+    if (activeTab !== 'inspector') setSidebarTab('inspector');
   }
   renderGizmo();
   renderInspector();
@@ -2965,7 +3022,10 @@ function wireCropModal(onApplyCustomSvg, liveHooks) {
   if (hasLiveGpu) {
     if (openCropBtn) {
       openCropBtn.classList.add('live-gex');
-      openCropBtn.textContent = window.__GEX45_DIRECT__ ? '⚡ + Eigenes Bild (GEX45 Live)' : '⚡ + Eigenes Bild (Live-GPU)';
+      openCropBtn.textContent = '⚡ + Eigenes Bild';
+      openCropBtn.title = window.__GEX45_DIRECT__
+        ? 'Eigenes Bild zuschneiden & direkt auf GEX45 GPU vektorisieren (unlimitiert)'
+        : 'Eigenes Bild zuschneiden & live auf deutscher GPU vektorisieren (50 Läufe/Tag)';
     }
     if (bannerStatic) bannerStatic.style.display = 'none';
     if (quotaCard) quotaCard.style.display = 'flex';
@@ -3047,7 +3107,7 @@ function wireCropModal(onApplyCustomSvg, liveHooks) {
           }
 
           while (true) {
-            await new Promise(res => setTimeout(res, 460));
+            await new Promise(res => setTimeout(res, 380));
             const pr = await fetch(liveApiBase + '/convert/status/' + encodeURIComponent(jobId));
             const st = await pr.json();
             if (!st.ok) throw new Error(st.error || 'Status-Fehler');
@@ -3056,7 +3116,7 @@ function wireCropModal(onApplyCustomSvg, liveHooks) {
             setProg(st.phase || 'GPU zeichnet live …', estPct, toks, st.tok_per_s || 0, st.elapsed_s || 0, st.preview || '<svg …', st.live_shapes || 0, st.live_texts || 0);
             if (startedLiveCanvas && st.partial_svg && st.partial_svg.length !== lastPartialLen && liveHooks && typeof liveHooks.onLiveFrame === 'function') {
               lastPartialLen = st.partial_svg.length;
-              liveHooks.onLiveFrame(st.partial_svg, st.live_shapes || 0, st.live_texts || 0);
+              liveHooks.onLiveFrame(st.partial_svg, st.live_shapes || 0, st.live_texts || 0, Boolean(st.live_in_defs));
             }
             if (st.status === 'done') {
               const j = st.result;
@@ -3081,6 +3141,8 @@ function wireCropModal(onApplyCustomSvg, liveHooks) {
           }
         } catch (err) {
           if (startedLiveCanvas) {
+            liveDrawingActive = false;
+            const sp = document.getElementById('svgPane'); if (sp) sp.classList.remove('live-drawing');
             setLiveBar('Fehler: ' + err.message, 100, lastToks, lastTps, lastElap, 0, 0, err.message, true);
           } else {
             if (progBox) progBox.classList.add('error');
@@ -3117,8 +3179,8 @@ function buildSvgPaneHtml(titleText) {
       <button type="button" class="zbtn" id="btnZoomIn" title="Vergrößern">+</button>
     </div>`;
   return `
-    <div class="pane svg-pane">
-      <div class="phead"><span style="color:#34D399">● ${titleText}</span>${crudHtml}${zoomHtml}</div>
+    <div class="pane svg-pane ${liveDrawingActive ? 'live-drawing' : ''}" id="svgPane">
+      <div class="phead"><span id="svgPaneTitle" style="color:#34D399;display:inline-flex;align-items:center">${liveDrawingActive ? '<span class="live-pulse-dot"></span>' : '● '}${titleText}</span>${crudHtml}${zoomHtml}</div>
       <div class="stage-shell ${showRulers ? '' : 'no-rulers'}" id="stageShell">
         <div class="ruler-corner" id="rulerCorner" title="Klick: Mittel-Hilfslinien anlegen / alle leeren">✛</div>
         <canvas class="ruler-x" id="rulerX" title="Nach unten ziehen für horizontale Hilfslinie"></canvas>
@@ -3182,11 +3244,13 @@ function wireSharedToolbar() {
   document.querySelectorAll('.stab').forEach(b => b.addEventListener('click', () => setSidebarTab(b.dataset.stab)));
   document.getElementById('btnUndo').addEventListener('click', doUndo);
   document.getElementById('btnRedo').addEventListener('click', doRedo);
+  document.getElementById('btnToggleSidebar')?.addEventListener('click', () => setSidebarOpen(!sidebarOpen, true));
+  document.getElementById('btnCloseSidebar')?.addEventListener('click', () => setSidebarOpen(false, true));
   document.getElementById('btnRulers').addEventListener('click', () => {
     showRulers = !showRulers;
     const b = document.getElementById('btnRulers');
-    b.textContent = showRulers ? 'Lineale: An' : 'Lineale: Aus';
     b.classList.toggle('active', showRulers);
+    b.setAttribute('aria-pressed', showRulers ? 'true' : 'false');
     const sh = document.getElementById('stageShell');
     if (sh) sh.classList.toggle('no-rulers', !showRulers);
     requestAnimationFrame(() => { renderGizmo(); drawRulers(); });
@@ -3194,12 +3258,13 @@ function wireSharedToolbar() {
   document.getElementById('btnSnap').addEventListener('click', () => {
     snapEnabled = !snapEnabled;
     const b = document.getElementById('btnSnap');
-    b.textContent = snapEnabled ? 'Snap: An' : 'Snap: Aus';
     b.classList.toggle('active', snapEnabled);
+    b.setAttribute('aria-pressed', snapEnabled ? 'true' : 'false');
   });
   document.getElementById('btnWire').addEventListener('click', () => {
     wire = !wire; const b = document.getElementById('btnWire');
-    b.textContent = wire ? 'Konturen: An' : 'Konturen: Aus'; b.classList.toggle('active', wire);
+    b.classList.toggle('active', wire);
+    b.setAttribute('aria-pressed', wire ? 'true' : 'false');
     document.getElementById('canvasArea').classList.toggle('wireframe', wire);
   });
   document.getElementById('rngBuild').addEventListener('input', e => { buildPct = Number(e.target.value); applyBuild(); });
@@ -3222,25 +3287,37 @@ function wireSharedToolbar() {
     const b = document.getElementById('btnCopy');
     try { await navigator.clipboard.writeText(getSvgStr()); b.textContent = 'Kopiert ✓'; showToast('Editiertes SVG in Zwischenablage'); }
     catch { b.textContent = 'Im Code-Tab'; }
-    setTimeout(() => { b.textContent = 'SVG kopieren'; }, 1500);
+    setTimeout(() => { b.textContent = 'Kopieren'; }, 1500);
   });
 }
 
+
+function shortCaseLabel(c, i) {
+  if (c.isCustom) return liveDrawingActive ? '04 Live …' : '04 Eigenes';
+  const t = String(c.title || '');
+  if (t.includes('CAD')) return '01 CAD';
+  if (t.includes('Grundriss')) return '02 Grundriss';
+  if (t.includes('Diagramm') || t.includes('Architektur')) return '03 Diagramm';
+  return '0' + (i + 1) + ' ' + t.replace(/^0\d\s*[·-]\s*/, '').slice(0, 12);
+}
 
 function renderView() {
   const area = document.getElementById('canvasArea');
   area.innerHTML = '';
   area.classList.toggle('wireframe', wire);
   const c = CASES[curIdx];
+  const paneLbl = liveDrawingActive
+    ? 'ZEICHNET LIVE AUF GEX45 …'
+    : (c.isCustom ? ('EIGENES SVG · ' + (c.filename || c.sub || '').slice(0, 32)) : (c.title + ' · SVG-EDITOR'));
   if (mode === 'split') {
     const sp = document.createElement('div'); sp.className = 'split';
-    sp.innerHTML = `<div class="pane"><div class="phead"><span>ORIGINAL (RASTER-PNG)</span><span>${c.isCustom ? (c.width + '×' + c.height + ' px Crop') : '1600 px Input'}</span></div><div class="stage"><div class="stage-inner fit"><img src="${c.orig}" alt="Original"></div></div></div>` + buildSvgPaneHtml(c.isCustom ? 'EIGENES BILD · SVG-EDITOR' : 'GEX45 SVG-EDITOR');
+    sp.innerHTML = `<div class="pane"><div class="phead"><span>ORIGINAL (PNG)</span><span>${c.isCustom ? (c.width + '×' + c.height + ' px Crop') : '1600 px Input'}</span></div><div class="stage"><div class="stage-inner fit"><img src="${c.orig}" alt="Original"></div></div></div>` + buildSvgPaneHtml(paneLbl);
     area.appendChild(sp);
     document.getElementById('svgMount').appendChild(masterSvg);
     wireZoomControls(); wireCrudButtons(); wireStageInteractions(); applyZoom();
   } else if (mode === 'editor') {
     const sg = document.createElement('div'); sg.className = 'single';
-    sg.innerHTML = buildSvgPaneHtml(c.isCustom ? 'VOLLBILD SVG-EDITOR (EIGENES BILD)' : 'VOLLBILD SVG-VEKTOR-EDITOR (GEX45)');
+    sg.innerHTML = buildSvgPaneHtml(paneLbl);
     area.appendChild(sg);
     document.getElementById('svgMount').appendChild(masterSvg);
     wireZoomControls(); wireCrudButtons(); wireStageInteractions(); applyZoom();
@@ -3269,11 +3346,13 @@ function renderView() {
 }
 
 function resetSessionToExamples() {
+  liveDrawingActive = false;
   while (CASES.length > BASE_CASE_COUNT) CASES.pop();
   cropImg = null;
   const ws = document.getElementById('cropWorkspace'); if (ws) ws.classList.remove('has-img');
   const dz = document.getElementById('cropDropZone'); if (dz) dz.style.display = 'flex';
   const pb = document.getElementById('gpuProgBox'); if (pb) { pb.classList.remove('active'); pb.classList.remove('error'); }
+  const lb = document.getElementById('liveDrawBar'); if (lb) lb.classList.remove('active', 'error');
   loadCase(1);
   showToast('Session bereinigt · eigenes Bild aus dem Speicher gelöscht (3 Beispiele aktiv)');
 }
@@ -3284,16 +3363,17 @@ function renderCaseButtons() {
   CASES.forEach((c, i) => {
     const b = document.createElement('button'); b.type = 'button';
     b.className = 'btn case-btn' + (i === curIdx ? ' active' : '');
-    b.textContent = c.title;
-    b.addEventListener('click', () => loadCase(i));
+    b.textContent = shortCaseLabel(c, i);
+    b.title = c.title + (c.sub ? ' — ' + c.sub : '');
+    b.addEventListener('click', () => { if (liveDrawingActive && !c.isCustom) return; loadCase(i); });
     cb.appendChild(b);
   });
-  if (CASES.length > BASE_CASE_COUNT) {
+  if (CASES.length > BASE_CASE_COUNT && !liveDrawingActive) {
     const rb = document.createElement('button'); rb.type = 'button';
-    rb.className = 'btn session-reset';
+    rb.className = 'btn session-reset icon';
     rb.id = 'btnResetSession';
-    rb.title = 'Eigenes Bild rückstandslos aus dieser Sitzung löschen und zu den 3 Beispielen zurückkehren';
-    rb.textContent = '↺ Session leeren';
+    rb.title = 'Session leeren: eigenes Bild rückstandslos aus dem Speicher löschen';
+    rb.textContent = '↺';
     rb.addEventListener('click', resetSessionToExamples);
     cb.appendChild(rb);
   }
@@ -3303,24 +3383,25 @@ function loadCase(idx) {
   curIdx = idx; selectedEls = []; userGuides = []; buildPct = 100; zoom = 1; baseFitW = 0; undoStack = []; redoStack = [];
   document.getElementById('rngBuild').value = '100';
   const c = CASES[idx];
-  document.getElementById('topTitle').textContent = c.title + ' — ' + c.sub;
+  const tt = document.getElementById('topTitle');
+  if (tt) tt.title = c.title + ' — ' + c.sub;
   const rb = document.getElementById('repairNotice');
   const rt = document.getElementById('repairNoticeTxt');
   if (rb && rt) {
     if (c.notice) { rt.textContent = 'ℹ️ ' + c.notice; rb.classList.add('active'); }
     else { rb.classList.remove('active'); }
   }
-  const sessionPill = `<span class="pill" title="Eigene Uploads bleiben nur im Arbeitsspeicher dieser Sitzung und werden beim Schließen/Zurücksetzen rückstandslos gelöscht">🔒 Session-only · 0 Bytes gespeichert</span>`;
-  document.getElementById('metaPills').innerHTML = c.isCustom
-    ? `<span class="pill acc">${c.engine || 'Browser-Konturtrace (ohne KI)'}</span>`
-      + (c.wall_s ? `<span class="pill ok">${Number(c.wall_s).toFixed(1).replace('.',',')} s · ${c.tokens} Tokens (${Number(c.tok_per_s||0).toFixed(1).replace('.',',')} tok/s)</span>` : `<span class="pill ok">${c.width}×${c.height} px Crop</span>`)
-      + `<span class="pill">${c.shapes} Shapes · ${c.texts_count||0} &lt;text&gt; · ${(c.svg_bytes/1024).toFixed(1).replace('.',',')} KB</span>`
-      + sessionPill
-    : `<span class="pill acc">RTX PRO 4000 Blackwell · 24 GB</span>
-       <span class="pill ok">${c.wall_s.toFixed(1).replace('.',',')} s · ${c.tokens} Tokens (${c.tok_per_s.toFixed(1).replace('.',',')} tok/s)</span>
-       <span class="pill">Peak VRAM ${c.peak_vram_gb.toFixed(2).replace('.',',')} GB</span>
-       <span class="pill">${c.shapes} Shapes · ${c.texts_count} &lt;text&gt; · ${(c.svg_bytes/1024).toFixed(1).replace('.',',')} KB</span>
-       ${(window.__GEX45_DIRECT__ || window.__LAB_PUBLIC_API__) ? sessionPill : '<a class="pill pill-link" href="https://cdblab.de/raum/oeffentlich/unlimited-svg" target="_blank" rel="noopener">cdbLAB Live-Demo ↗</a>'}`;
+  const kb = ((c.svg_bytes || 0) / 1024).toFixed(1).replace('.', ',');
+  const detailTitle = c.isCustom
+    ? `${c.engine || 'Browser-Trace'} · ${c.width || 0}×${c.height || 0} px · ${kb} KB · Session-only (0 Bytes gespeichert)`
+    : `RTX PRO 4000 Blackwell · Peak VRAM ${(c.peak_vram_gb || 0).toFixed(2).replace('.', ',')} GB · ${c.tokens} Tokens · ${kb} KB`;
+  const statTxt = c.wall_s
+    ? `${Number(c.wall_s).toFixed(1).replace('.', ',')} s · ${c.shapes} Shapes · ${c.texts_count || 0} Text`
+    : (liveDrawingActive ? 'Zeichnet live …' : `${c.shapes} Shapes · ${c.texts_count || 0} Text · ${kb} KB`);
+  const rightPill = (window.__GEX45_DIRECT__ || window.__LAB_PUBLIC_API__)
+    ? `<span class="pill" title="0 Bytes gespeichert · Upload wird sofort nach Auslieferung gelöscht">🔒 Session-only</span>`
+    : `<a class="pill pill-link" href="https://cdblab.de/raum/oeffentlich/unlimited-svg" target="_blank" rel="noopener">cdbLAB Live-Demo ↗</a>`;
+  document.getElementById('metaPills').innerHTML = `<span class="pill ok" title="${detailTitle}">${statTxt}</span>${rightPill}`;
   renderCaseButtons();
 
   masterSvg = parseSvgSafe(c.svg);
@@ -3344,9 +3425,11 @@ window.addEventListener('beforeunload', () => {
 renderCaseButtons();
 wireSharedToolbar();
 wireCropModal(res => {
+  liveDrawingActive = false;
   const customObj = {
     id: 'eigenes-bild',
     title: '04 · Eigenes Bild (Session)',
+    filename: res.filename,
     sub: res.filename + ' (' + res.engine + ')',
     orig: res.origUri,
     svg: res.svg,
@@ -3364,14 +3447,20 @@ wireCropModal(res => {
   const existIdx = CASES.findIndex(x => x.isCustom);
   if (existIdx >= 0) { CASES[existIdx] = customObj; loadCase(existIdx); }
   else { CASES.push(customObj); loadCase(CASES.length - 1); }
+  // Cleanly reveal Inspector once drawing finishes so user can edit immediately (and toggle off anytime!)
+  setSidebarOpen(true, false);
 }, {
   onLiveStart: info => {
+    liveDrawingActive = true;
     mode = 'split';
     document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === 'split'));
+    // Auto-collapse right Inspector during live drawing for 100% focus on Original | Live Canvas!
+    setSidebarOpen(false, false);
     const blankSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${info.width}" height="${info.height}" viewBox="0 0 ${info.width} ${info.height}"><rect width="100%" height="100%" fill="#ffffff"/></svg>`;
     const liveObj = {
       id: 'eigenes-bild',
       title: '04 · Live-Zeichnung …',
+      filename: info.filename,
       sub: info.filename + ' (GEX45 zeichnet live)',
       orig: info.origUri,
       svg: blankSvg,
@@ -3385,15 +3474,35 @@ wireCropModal(res => {
     if (existIdx >= 0) { CASES[existIdx] = liveObj; loadCase(existIdx); }
     else { CASES.push(liveObj); loadCase(CASES.length - 1); }
   },
-  onLiveFrame: (partialSvg, lsh, ltx) => {
+  onLiveFrame: (partialSvg, lsh, ltx, inDefs) => {
     const mount = document.getElementById('svgMount');
     if (!mount) return;
     const liveSvg = parseSvgSafe(partialSvg);
+    const cur = CASES[curIdx] || {};
+    if (!liveSvg.getAttribute('width') && cur.width) liveSvg.setAttribute('width', String(cur.width));
+    if (!liveSvg.getAttribute('height') && cur.height) liveSvg.setAttribute('height', String(cur.height));
     masterSvg = liveSvg;
     mount.innerHTML = '';
     mount.appendChild(masterSvg);
+    if (inDefs) {
+      // Auto-frame <defs> templates big & centered so user sees every stroke live while building reusable parts!
+      try {
+        const bb = masterSvg.getBBox();
+        if (bb && bb.width > 1 && bb.height > 1) {
+          const pad = Math.max(12, Math.max(bb.width, bb.height) * 0.12);
+          masterSvg.setAttribute('viewBox', `${r2(bb.x - pad)} ${r2(bb.y - pad)} ${r2(bb.width + pad * 2)} ${r2(bb.height + pad * 2)}`);
+        }
+      } catch {}
+    }
+    const pt = document.getElementById('svgPaneTitle');
+    if (pt) {
+      pt.innerHTML = inDefs
+        ? `<span class="live-pulse-dot"></span>BAUTEIL-VORLAGEN (&lt;defs&gt;) · ${lsh} Shapes · Gesamtblatt folgt …`
+        : `<span class="live-pulse-dot"></span>ZEICHNET LIVE · ${lsh} Shapes · ${ltx} &lt;text&gt;`;
+    }
     const lc = document.getElementById('layerCnt'); if (lc) lc.textContent = String(lsh);
     const tc = document.getElementById('txtCnt'); if (tc) tc.textContent = String(ltx);
+    zoom = 1; baseFitW = 0;
     requestAnimationFrame(() => { applyZoom(); drawRulers(); });
   }
 });
