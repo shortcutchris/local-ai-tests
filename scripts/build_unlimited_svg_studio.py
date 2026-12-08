@@ -79,6 +79,7 @@ PH_ICONS = {
     "distH": '<path d="M4.5 4v16M19.5 4v16"/><rect class="ph-duo" x="9.5" y="7" width="5" height="10" rx="1.2"/><rect x="9.5" y="7" width="5" height="10" rx="1.2"/>',
     "distV": '<path d="M4 4.5h16M4 19.5h16"/><rect class="ph-duo" x="7" y="9.5" width="10" height="5" rx="1.2"/><rect x="7" y="9.5" width="10" height="5" rx="1.2"/>',
     "spinner": '<circle cx="12" cy="12" r="8.5" opacity=".24"/><path d="M12 3.5A8.5 8.5 0 0 1 20.5 12"/>',
+    "link": '<path d="M9.5 14.5l5-5M11.2 6.8l1.6-1.6a3.5 3.5 0 1 1 5 5l-1.6 1.6M12.8 17.2l-1.6 1.6a3.5 3.5 0 1 1-5-5l1.6-1.6"/>',
 }
 
 
@@ -201,14 +202,18 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--text);
 .pane.svg-pane.live-drawing .crud-strip{display:none}
 .live-pulse-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#10B981;margin-right:5px;animation:lpulse 1.1s ease-in-out infinite}
 @keyframes lpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.82)}}
-.phead{padding:5px 9px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;color:var(--muted);flex-wrap:nowrap;min-height:36px}
+.phead{padding:5px 9px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;color:var(--muted);flex-wrap:nowrap;height:37px;min-height:37px}
 .phead-title{color:#34D399;display:inline-flex;align-items:center;gap:5px;min-width:0;flex:1 1 60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phead-title.orig-title{color:#CBD5E1}
 .phead-dot{width:6px;height:6px;border-radius:50%;background:#34D399;flex:none}
+.phead-dot.orig-dot{background:#38BDF8}
 .phead-controls{display:flex;align-items:center;gap:3px;flex-wrap:nowrap;flex:none}
 .zbtn{appearance:none;border:1px solid var(--border);background:#0C1322;color:#E2E8F0;font-family:var(--mono);font-size:11px;height:24px;min-width:24px;padding:0 5px;border-radius:5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;font-variant-numeric:tabular-nums;transition:border-color .12s,background .12s,color .12s}
 .zbtn:hover:not(:disabled){border-color:var(--accent);color:#fff}
 .zbtn:disabled{opacity:.35;cursor:not-allowed}
 .zbtn.active{background:rgba(255,170,58,.15);border-color:rgba(255,170,58,.55);color:#FFCA7A;font-weight:700}
+.zbtn.zsync{min-width:56px;padding:0 6px;color:var(--muted)}
+.zbtn.zsync.active{background:rgba(56,189,248,.14);border-color:rgba(56,189,248,.52);color:#7DD3FC;font-weight:700}
 .zbtn.zpct{min-width:44px;padding:0 4px}
 .zbtn.zfit{min-width:30px;padding:0 5px}
 .zbtn.zhand{width:24px;min-width:24px;padding:0}
@@ -223,19 +228,33 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--text);
   .cbtn{width:21px}
   .zbtn.zpct{min-width:40px}
   .zbtn.zfit{min-width:26px;padding:0 3px}
+  .zbtn.zsync{min-width:52px;padding:0 5px}
 }
 
-/* Fullscreen SVG Canvas Focus Mode (works in Desktop/Tablet PWA & cdbLAB iframe!) */
+/* Fullscreen SVG / Original Canvas Focus Modes (Desktop/Tablet PWA & cdbLAB iframe!) */
 body.canvas-fs .topbar,
 body.canvas-fs .workbar,
 body.canvas-fs .repair-bar,
-body.canvas-fs .live-draw-bar{display:none !important}
-body.canvas-fs .canvas-area{padding:0}
-body.canvas-fs .split{grid-template-columns:1fr;gap:0}
+body.canvas-fs .live-draw-bar,
+body.orig-fs .topbar,
+body.orig-fs .workbar,
+body.orig-fs .repair-bar,
+body.orig-fs .live-draw-bar{display:none !important}
+body.canvas-fs .canvas-area,
+body.orig-fs .canvas-area{padding:0}
+body.canvas-fs .split,
+body.orig-fs .split{grid-template-columns:1fr;gap:0}
 body.canvas-fs .split > .pane:not(.svg-pane){display:none}
-body.canvas-fs .pane.svg-pane{border-radius:0;border:0}
-body.canvas-fs .stage-inner svg{max-height:calc(100vh - 82px)}
+body.orig-fs .split > .pane:not(.orig-pane){display:none}
+body.canvas-fs .pane.svg-pane,
+body.orig-fs .pane.orig-pane{border-radius:0;border:0}
+body.canvas-fs .stage-inner svg,
+body.orig-fs .stage-inner img{max-height:calc(100vh - 82px)}
 body.canvas-fs .fs-only{display:inline-flex}
+.orig-canvas-wrap{position:relative;display:inline-block;line-height:0}
+.orig-overlay-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.orig-ruler{cursor:default}
+.ruler-corner.orig-rc{cursor:default;opacity:.85}
 
 /* Ruler Shell */
 .stage-shell{flex:1;min-height:0;display:grid;grid-template-columns:22px 1fr;grid-template-rows:22px 1fr;background:#0E1627;overflow:hidden}
@@ -624,6 +643,11 @@ let buildPct = 100;
 let playTimer = null;
 let zoom = 1;
 let baseFitW = 0;
+let origZoom = 1;
+let origBaseFitW = 0;
+let syncPanes = true;
+let origFullscreen = false;
+let _syncingScroll = false;
 let lockAspect = true;
 let spaceDown = false;
 
@@ -640,6 +664,7 @@ function setSidebarOpen(open, announce = false) {
   if (typeof updateFullscreenButtons === 'function') updateFullscreenButtons();
   const refit = () => {
     if (Math.abs(zoom - 1) < 0.02) { baseFitW = 0; applyZoom(); }
+    if (Math.abs(origZoom - 1) < 0.02) { origBaseFitW = 0; if (typeof applyOrigZoom === 'function') applyOrigZoom(); }
     renderGizmo(); drawRulers();
   };
   requestAnimationFrame(refit);
@@ -1123,6 +1148,173 @@ function drawRulers() {
       ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(ryb.width, cy); ctx.stroke();
     }
   }
+  drawOrigRulers();
+}
+
+function drawOrigRulers() {
+  if (!showRulers || !masterSvg || mode !== 'split') return;
+  const rx = document.getElementById('origRulerX');
+  const ry = document.getElementById('origRulerY');
+  const img = document.getElementById('origImgEl');
+  if (!rx || !ry || !img) return;
+  const ir = img.getBoundingClientRect();
+  if (ir.width < 10 || ir.height < 10) return;
+  const vb = getViewBoxObj(masterSvg);
+  const dpr = window.devicePixelRatio || 1;
+  const pxPerUnitX = Math.max(0.01, ir.width / Math.max(1, vb.w));
+  const pxPerUnitY = Math.max(0.01, ir.height / Math.max(1, vb.h));
+  const uToSX = u => ir.left + (u - vb.x) * pxPerUnitX;
+  const sxToU = sx => vb.x + (sx - ir.left) / pxPerUnitX;
+  const uToSY = u => ir.top + (u - vb.y) * pxPerUnitY;
+  const syToU = sy => vb.y + (sy - ir.top) / pxPerUnitY;
+
+  const rxb = rx.getBoundingClientRect();
+  if (rxb.width > 10) {
+    rx.width = Math.round(rxb.width * dpr);
+    rx.height = Math.round(rxb.height * dpr);
+    const ctx = rx.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#0C1322';
+    ctx.fillRect(0, 0, rxb.width, rxb.height);
+
+    const uStart = sxToU(rxb.left);
+    const uEnd = sxToU(rxb.right);
+    const major = chooseTickStep(pxPerUnitX);
+    const minor = major / 5;
+    const firstMinor = Math.floor(uStart / minor) * minor;
+
+    ctx.strokeStyle = '#334155';
+    ctx.fillStyle = '#94A3B8';
+    ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.textBaseline = 'top';
+    for (let u = firstMinor; u <= uEnd + minor; u += minor) {
+      const sx = uToSX(u) - rxb.left;
+      if (sx < -2 || sx > rxb.width + 2) continue;
+      const isMajor = Math.abs(Math.round(u / major) * major - u) < minor * 0.1;
+      ctx.beginPath();
+      ctx.moveTo(Math.round(sx) + 0.5, isMajor ? 2 : 14);
+      ctx.lineTo(Math.round(sx) + 0.5, rxb.height);
+      ctx.stroke();
+      if (isMajor) ctx.fillText(String(Math.round(u)), Math.round(sx) + 3, 2);
+    }
+    userGuides.filter(g => g.axis === 'v').forEach(g => {
+      const sx = uToSX(g.pos) - rxb.left;
+      ctx.fillStyle = '#38BDF8';
+      ctx.fillRect(sx - 2, 0, 4, rxb.height);
+    });
+    if (cursorSvgPt) {
+      const cx = uToSX(cursorSvgPt.x) - rxb.left;
+      ctx.strokeStyle = '#FFAA3A';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, rxb.height); ctx.stroke();
+    }
+  }
+
+  const ryb = ry.getBoundingClientRect();
+  if (ryb.height > 10) {
+    ry.width = Math.round(ryb.width * dpr);
+    ry.height = Math.round(ryb.height * dpr);
+    const ctx = ry.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#0C1322';
+    ctx.fillRect(0, 0, ryb.width, ryb.height);
+
+    const uStart = syToU(ryb.top);
+    const uEnd = syToU(ryb.bottom);
+    const major = chooseTickStep(pxPerUnitY);
+    const minor = major / 5;
+    const firstMinor = Math.floor(uStart / minor) * minor;
+
+    ctx.strokeStyle = '#334155';
+    ctx.fillStyle = '#94A3B8';
+    ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.textBaseline = 'top';
+    for (let u = firstMinor; u <= uEnd + minor; u += minor) {
+      const sy = uToSY(u) - ryb.top;
+      if (sy < -2 || sy > ryb.height + 2) continue;
+      const isMajor = Math.abs(Math.round(u / major) * major - u) < minor * 0.1;
+      ctx.beginPath();
+      ctx.moveTo(isMajor ? 2 : 14, Math.round(sy) + 0.5);
+      ctx.lineTo(ryb.width, Math.round(sy) + 0.5);
+      ctx.stroke();
+      if (isMajor) {
+        ctx.save();
+        ctx.translate(2, Math.round(sy) + 3);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText(String(Math.round(u)), -28, 0);
+        ctx.restore();
+      }
+    }
+    userGuides.filter(g => g.axis === 'h').forEach(g => {
+      const sy = uToSY(g.pos) - ryb.top;
+      ctx.fillStyle = '#38BDF8';
+      ctx.fillRect(0, sy - 2, ryb.width, 4);
+    });
+    if (cursorSvgPt) {
+      const cy = uToSY(cursorSvgPt.y) - ryb.top;
+      ctx.strokeStyle = '#FFAA3A';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(ryb.width, cy); ctx.stroke();
+    }
+  }
+}
+
+function renderOrigOverlay() {
+  const ov = document.getElementById('origOverlaySvg');
+  const img = document.getElementById('origImgEl');
+  if (!ov || !masterSvg) return;
+  ov.innerHTML = '';
+  const vb = getViewBoxObj(masterSvg);
+  ov.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+  ov.setAttribute('preserveAspectRatio', 'none');
+  const ir = img ? img.getBoundingClientRect() : null;
+  const s = (ir && ir.width > 10) ? (vb.w / ir.width) : 1;
+
+  // Mirror user guides onto Original for pixel-exact visual cross-check
+  userGuides.forEach(gd => {
+    const ln = document.createElementNS(SVG_NS, 'line');
+    if (gd.axis === 'h') {
+      ln.setAttribute('x1', vb.x); ln.setAttribute('x2', vb.x + vb.w);
+      ln.setAttribute('y1', r2(gd.pos)); ln.setAttribute('y2', r2(gd.pos));
+    } else {
+      ln.setAttribute('y1', vb.y); ln.setAttribute('y2', vb.y + vb.h);
+      ln.setAttribute('x1', r2(gd.pos)); ln.setAttribute('x2', r2(gd.pos));
+    }
+    ln.setAttribute('stroke', '#0EA5E9');
+    ln.setAttribute('stroke-width', r2(1.3 * s));
+    ln.setAttribute('stroke-dasharray', `${r2(6 * s)} ${r2(3 * s)}`);
+    ov.appendChild(ln);
+  });
+
+  // Highlight hovered/selected Optik-Check proposal target region directly on Original!
+  const activePid = (typeof visualHoverProposalId !== 'undefined' && visualHoverProposalId)
+    || (typeof visualSelectedProposalId !== 'undefined' && visualSelectedProposalId);
+  if (activePid && typeof visualCheckState !== 'undefined' && visualCheckState && Array.isArray(visualCheckState.proposals)) {
+    const p = visualCheckState.proposals.find(x => x.id === activePid);
+    if (p && p.status === 'pending') {
+      const liveEl = masterSvg.querySelector('[data-eid="' + CSS.escape(p.eid) + '"]');
+      const b = liveEl ? getElRootBox(liveEl) : (Array.isArray(p.vb_box) && p.vb_box.length === 4 ? {
+        x1: p.vb_box[0], y1: p.vb_box[1], x2: p.vb_box[2], y2: p.vb_box[3],
+        w: p.vb_box[2] - p.vb_box[0], h: p.vb_box[3] - p.vb_box[1],
+      } : null);
+      if (b && b.w > 0 && b.h > 0) {
+        const pad = s * 4;
+        const tx1 = p.type === 'move' ? (b.x1 + Number(p.dx || 0)) : b.x1;
+        const ty1 = p.type === 'move' ? (b.y1 + Number(p.dy || 0)) : b.y1;
+        const rect = document.createElementNS(SVG_NS, 'rect');
+        rect.setAttribute('x', r2(tx1 - pad));
+        rect.setAttribute('y', r2(ty1 - pad));
+        rect.setAttribute('width', r2(b.w + pad * 2));
+        rect.setAttribute('height', r2(b.h + pad * 2));
+        rect.setAttribute('rx', r2(s * 3));
+        rect.setAttribute('fill', p.type === 'text' ? 'rgba(99,102,241,0.16)' : 'rgba(16,185,129,0.16)');
+        rect.setAttribute('stroke', p.type === 'text' ? '#818CF8' : '#10B981');
+        rect.setAttribute('stroke-width', r2(s * 2.4));
+        rect.setAttribute('stroke-dasharray', `${r2(s * 6)} ${r2(s * 4)}`);
+        ov.appendChild(rect);
+      }
+    }
+  }
 }
 
 // --- User Guides Management ---
@@ -1353,6 +1545,7 @@ function renderGizmo() {
   if (typeof renderVisualOverlaysInUiLayer === 'function') {
     renderVisualOverlaysInUiLayer(vb, s);
   }
+  if (typeof renderOrigOverlay === 'function') renderOrigOverlay();
 
   // 1. User Guide Lines (cyan, draggable, dblclick to remove)
   userGuides.forEach(gd => {
@@ -1800,6 +1993,10 @@ function onWindowPanMove(e) {
   if (!panOp) return;
   panOp.stg.scrollLeft = panOp.sl - (e.clientX - panOp.sx);
   panOp.stg.scrollTop = panOp.st - (e.clientY - panOp.sy);
+  if (syncPanes) {
+    if (panOp.stg.id === 'svgStage') syncScrollSvgToOrig();
+    else if (panOp.stg.id === 'origStage') syncScrollOrigToSvg();
+  }
   drawRulers();
 }
 
@@ -1811,7 +2008,7 @@ function onWindowPanUp() {
   window.removeEventListener('pointerup', onWindowPanUp);
 }
 
-// --- Trackpad Pinch-to-Zoom, Touch Pinch, Hand Tool & Canvas Fullscreen ---
+// --- Trackpad Pinch-to-Zoom, Touch Pinch, Hand Tool, Sync & Canvas Fullscreen ---
 let handMode = false;
 let canvasFullscreen = false;
 let _sidebarBeforeFs = true;
@@ -1819,12 +2016,29 @@ let _sidebarBeforeFs = true;
 function setHandMode(on) {
   handMode = Boolean(on);
   const stg = document.getElementById('svgStage');
+  const ostg = document.getElementById('origStage');
   const hb = document.getElementById('btnHandTool');
+  const ohb = document.getElementById('btnOrigHand');
   if (stg) stg.classList.toggle('pan-ready', handMode || spaceDown);
-  if (hb) {
-    hb.classList.toggle('active', handMode);
-    hb.setAttribute('aria-pressed', handMode ? 'true' : 'false');
+  if (ostg) ostg.classList.toggle('pan-ready', handMode || spaceDown || origZoom > 1.01);
+  [hb, ohb].forEach(b => {
+    if (!b) return;
+    b.classList.toggle('active', handMode);
+    b.setAttribute('aria-pressed', handMode ? 'true' : 'false');
+  });
+}
+
+function setSyncPanes(on, announce = false) {
+  syncPanes = Boolean(on);
+  const sb = document.getElementById('btnSyncPanes');
+  if (sb) {
+    sb.classList.toggle('active', syncPanes);
+    sb.setAttribute('aria-pressed', syncPanes ? 'true' : 'false');
   }
+  if (syncPanes && mode === 'split') {
+    mirrorSvgViewportToOrig();
+  }
+  if (announce) showToast(syncPanes ? 'Original & SVG synchron gekoppelt' : 'Original & SVG unabhängig bewegbar');
 }
 
 function updateFullscreenButtons() {
@@ -1837,6 +2051,15 @@ function updateFullscreenButtons() {
     fsBtn.setAttribute('aria-pressed', canvasFullscreen ? 'true' : 'false');
     fsBtn.title = canvasFullscreen ? 'Vollbild verlassen (Esc / F)' : 'SVG-Canvas im Vollbild bearbeiten (F)';
   }
+  const ofsBtn = document.getElementById('btnOrigFs');
+  if (ofsBtn) {
+    ofsBtn.innerHTML = origFullscreen
+      ? (phIcon('compress', 13) + '<span>Verlassen</span>')
+      : (phIcon('expand', 13) + '<span>Vollbild</span>');
+    ofsBtn.classList.toggle('active', origFullscreen);
+    ofsBtn.setAttribute('aria-pressed', origFullscreen ? 'true' : 'false');
+    ofsBtn.title = origFullscreen ? 'Original-Vollbild verlassen (Esc)' : 'Originalbild im Vollbild prüfen';
+  }
   const fpBtn = document.getElementById('btnFsPanel');
   if (fpBtn) {
     fpBtn.classList.toggle('active', sidebarOpen);
@@ -1844,9 +2067,32 @@ function updateFullscreenButtons() {
   }
 }
 
+function toggleOrigFullscreen(forceState) {
+  const next = typeof forceState === 'boolean' ? forceState : !origFullscreen;
+  if (next === origFullscreen) return;
+  if (next && canvasFullscreen) toggleCanvasFullscreen(false);
+  origFullscreen = next;
+  if (origFullscreen) {
+    _sidebarBeforeFs = sidebarOpen;
+    document.body.classList.add('orig-fs');
+    if (sidebarOpen) setSidebarOpen(false, false);
+  } else {
+    document.body.classList.remove('orig-fs');
+    if (_sidebarBeforeFs && !sidebarOpen) setSidebarOpen(true, false);
+  }
+  updateFullscreenButtons();
+  origZoom = 1;
+  origBaseFitW = 0;
+  requestAnimationFrame(() => {
+    applyOrigZoom();
+    requestAnimationFrame(() => { drawRulers(); renderOrigOverlay(); });
+  });
+}
+
 function toggleCanvasFullscreen(forceState) {
   const next = typeof forceState === 'boolean' ? forceState : !canvasFullscreen;
   if (next === canvasFullscreen) return;
+  if (next && origFullscreen) toggleOrigFullscreen(false);
   if (next && (mode === 'code' || mode === 'curtain')) {
     mode = 'editor';
     document.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('active', x.dataset.mode === mode));
@@ -1865,8 +2111,10 @@ function toggleCanvasFullscreen(forceState) {
   // Recalculate crisp fit scale for the new viewport size!
   zoom = 1;
   baseFitW = 0;
+  if (syncPanes && !canvasFullscreen) { origZoom = 1; origBaseFitW = 0; }
   requestAnimationFrame(() => {
     applyZoom();
+    if (!canvasFullscreen) applyOrigZoom();
     requestAnimationFrame(() => { renderGizmo(); drawRulers(); });
   });
 }
@@ -1874,7 +2122,6 @@ function toggleCanvasFullscreen(forceState) {
 function zoomAroundViewportCenter(factor) {
   const stg = document.getElementById('svgStage');
   if (!stg || !masterSvg) { zoom = clamp(r2(zoom * factor), 0.25, 12.0); applyZoom(); return; }
-  // If a single element is selected and visible, anchor smoothly on it; otherwise viewport center
   let ax = null, ay = null;
   if (selectedEls.length === 1 && masterSvg.contains(selectedEls[0])) {
     const er = selectedEls[0].getBoundingClientRect();
@@ -1892,15 +2139,184 @@ function zoomAroundViewportCenter(factor) {
   setZoomAt(zoom * factor, ax, ay);
 }
 
-function fitCanvasZoom() {
+function zoomOrigAroundCenter(factor) {
+  const ostg = document.getElementById('origStage');
+  if (!ostg) return;
+  const sr = ostg.getBoundingClientRect();
+  setOrigZoomAt(origZoom * factor, sr.left + sr.width / 2, sr.top + sr.height / 2);
+}
+
+function fitOrigZoom(fromSync = false) {
+  const isSync = fromSync === true;
+  origZoom = 1;
+  origBaseFitW = 0;
+  applyOrigZoom();
+  const ostg = document.getElementById('origStage');
+  if (ostg) { ostg.scrollLeft = 0; ostg.scrollTop = 0; }
+  if (syncPanes && !isSync && !origFullscreen) fitCanvasZoom(true);
+}
+
+function fitCanvasZoom(fromSync = false) {
+  const isSync = fromSync === true;
   zoom = 1;
   baseFitW = 0;
   applyZoom();
   const stg = document.getElementById('svgStage');
   if (stg) { stg.scrollLeft = 0; stg.scrollTop = 0; }
+  if (syncPanes && !isSync && !canvasFullscreen) fitOrigZoom(true);
 }
 
-function setZoomAt(newZoom, clientX, clientY) {
+function syncScrollSvgToOrig() {
+  if (_syncingScroll || !syncPanes || !masterSvg || canvasFullscreen || origFullscreen) return;
+  const stg = document.getElementById('svgStage');
+  const ostg = document.getElementById('origStage');
+  const img = document.getElementById('origImgEl');
+  if (!stg || !ostg || !img) return;
+  const sr = stg.getBoundingClientRect();
+  const svgr = masterSvg.getBoundingClientRect();
+  const osr = ostg.getBoundingClientRect();
+  const ir = img.getBoundingClientRect();
+  if (svgr.width < 10 || ir.width < 10) return;
+  const fx = ((sr.left + sr.width / 2) - svgr.left) / svgr.width;
+  const fy = ((sr.top + sr.height / 2) - svgr.top) / svgr.height;
+  _syncingScroll = true;
+  ostg.scrollLeft += (ir.left + fx * ir.width) - (osr.left + osr.width / 2);
+  ostg.scrollTop += (ir.top + fy * ir.height) - (osr.top + osr.height / 2);
+  drawOrigRulers();
+  requestAnimationFrame(() => { _syncingScroll = false; });
+}
+
+function syncScrollOrigToSvg() {
+  if (_syncingScroll || !syncPanes || !masterSvg || canvasFullscreen || origFullscreen) return;
+  const stg = document.getElementById('svgStage');
+  const ostg = document.getElementById('origStage');
+  const img = document.getElementById('origImgEl');
+  if (!stg || !ostg || !img) return;
+  const sr = stg.getBoundingClientRect();
+  const svgr = masterSvg.getBoundingClientRect();
+  const osr = ostg.getBoundingClientRect();
+  const ir = img.getBoundingClientRect();
+  if (svgr.width < 10 || ir.width < 10) return;
+  const fx = ((osr.left + osr.width / 2) - ir.left) / ir.width;
+  const fy = ((osr.top + osr.height / 2) - ir.top) / ir.height;
+  _syncingScroll = true;
+  stg.scrollLeft += (svgr.left + fx * svgr.width) - (sr.left + sr.width / 2);
+  stg.scrollTop += (svgr.top + fy * svgr.height) - (sr.top + sr.height / 2);
+  drawRulers();
+  requestAnimationFrame(() => { _syncingScroll = false; });
+}
+
+function mirrorSvgViewportToOrig() {
+  if (!syncPanes || canvasFullscreen || origFullscreen) return;
+  const img = document.getElementById('origImgEl');
+  const ostg = document.getElementById('origStage');
+  if (!img || !ostg) return;
+  if (!origBaseFitW) {
+    const ir0 = img.getBoundingClientRect();
+    origBaseFitW = ir0.width > 40 ? ir0.width / origZoom : (baseFitW || 460);
+  }
+  origZoom = zoom;
+  applyOrigZoom();
+  syncScrollSvgToOrig();
+}
+
+function mirrorOrigViewportToSvg() {
+  if (!syncPanes || !masterSvg || canvasFullscreen || origFullscreen) return;
+  const stg = document.getElementById('svgStage');
+  if (!stg) return;
+  if (!baseFitW) {
+    const sr0 = masterSvg.getBoundingClientRect();
+    baseFitW = sr0.width > 40 ? sr0.width / zoom : (origBaseFitW || 460);
+  }
+  zoom = origZoom;
+  applyZoom();
+  syncScrollOrigToSvg();
+}
+
+function setOrigZoomAt(newZoom, clientX, clientY, fromSync = false) {
+  const img = document.getElementById('origImgEl');
+  const ostg = document.getElementById('origStage');
+  if (!img || !ostg) return;
+  const clamped = clamp(r2(newZoom), 0.25, 12.0);
+  if (Math.abs(clamped - origZoom) < 0.005) return;
+
+  let fx = 0.5, fy = 0.5, hasAnchor = false;
+  if (clientX != null && clientY != null) {
+    const r0 = img.getBoundingClientRect();
+    if (r0.width > 10 && r0.height > 10) {
+      fx = (clientX - r0.left) / r0.width;
+      fy = (clientY - r0.top) / r0.height;
+      hasAnchor = true;
+    }
+  }
+  if (!origBaseFitW) {
+    const r0 = img.getBoundingClientRect();
+    origBaseFitW = r0.width > 40 ? r0.width / origZoom : 460;
+  }
+
+  origZoom = clamped;
+  const ozp = document.getElementById('btnOrigZoomReset');
+  if (ozp) ozp.textContent = Math.round(origZoom * 100) + '%';
+
+  const omount = document.getElementById('origMount');
+  if (Math.abs(origZoom - 1) < 0.005 && !hasAnchor) {
+    if (omount) omount.classList.add('fit');
+    img.style.width = ''; img.style.height = '';
+    img.style.maxWidth = ''; img.style.maxHeight = '';
+  } else {
+    if (omount) omount.classList.remove('fit');
+    const ratio = (img.naturalWidth > 0 && img.naturalHeight > 0) ? (img.naturalHeight / img.naturalWidth) : 0.75;
+    const w = Math.round(origBaseFitW * origZoom);
+    const h = Math.round(w * ratio);
+    img.style.maxWidth = 'none'; img.style.maxHeight = 'none';
+    img.style.width = w + 'px'; img.style.height = h + 'px';
+  }
+  ostg.classList.toggle('pan-ready', handMode || spaceDown || origZoom > 1.01);
+
+  if (hasAnchor) {
+    const r1 = img.getBoundingClientRect();
+    const targetX = r1.left + fx * r1.width;
+    const targetY = r1.top + fy * r1.height;
+    _syncingScroll = true;
+    ostg.scrollLeft += (targetX - clientX);
+    ostg.scrollTop += (targetY - clientY);
+    requestAnimationFrame(() => { _syncingScroll = false; });
+  }
+  drawOrigRulers();
+  renderOrigOverlay();
+  if (syncPanes && !fromSync && !origFullscreen) mirrorOrigViewportToSvg();
+}
+
+function applyOrigZoom() {
+  const img = document.getElementById('origImgEl');
+  const omount = document.getElementById('origMount');
+  const ostg = document.getElementById('origStage');
+  const ozp = document.getElementById('btnOrigZoomReset');
+  if (ozp) ozp.textContent = Math.round(origZoom * 100) + '%';
+  if (!img) return;
+  if (Math.abs(origZoom - 1) < 0.005) {
+    if (omount) omount.classList.add('fit');
+    img.style.width = ''; img.style.height = '';
+    img.style.maxWidth = ''; img.style.maxHeight = '';
+    if (ostg) ostg.classList.toggle('pan-ready', handMode || spaceDown);
+    requestAnimationFrame(() => {
+      const rect = img.getBoundingClientRect();
+      if (rect.width > 40) origBaseFitW = rect.width;
+      drawOrigRulers(); renderOrigOverlay();
+    });
+  } else {
+    if (omount) omount.classList.remove('fit');
+    if (!origBaseFitW) { const rect = img.getBoundingClientRect(); origBaseFitW = rect.width > 40 ? rect.width : 460; }
+    const ratio = (img.naturalWidth > 0 && img.naturalHeight > 0) ? (img.naturalHeight / img.naturalWidth) : 0.75;
+    const w = Math.round(origBaseFitW * origZoom), h = Math.round(w * ratio);
+    img.style.maxWidth = 'none'; img.style.maxHeight = 'none';
+    img.style.width = w + 'px'; img.style.height = h + 'px';
+    if (ostg) ostg.classList.toggle('pan-ready', handMode || spaceDown || origZoom > 1.01);
+    requestAnimationFrame(() => { drawOrigRulers(); renderOrigOverlay(); });
+  }
+}
+
+function setZoomAt(newZoom, clientX, clientY, fromSync = false) {
   if (!masterSvg) return;
   const stg = document.getElementById('svgStage');
   const clamped = clamp(r2(newZoom), 0.25, 12.0);
@@ -1942,11 +2358,14 @@ function setZoomAt(newZoom, clientX, clientY) {
     const r1 = masterSvg.getBoundingClientRect();
     const targetX = r1.left + fx * r1.width;
     const targetY = r1.top + fy * r1.height;
+    _syncingScroll = true;
     stg.scrollLeft += (targetX - clientX);
     stg.scrollTop += (targetY - clientY);
+    requestAnimationFrame(() => { _syncingScroll = false; });
   }
   renderGizmo();
   drawRulers();
+  if (syncPanes && !fromSync && !canvasFullscreen) mirrorSvgViewportToOrig();
 }
 
 function applyZoom() {
@@ -1981,7 +2400,10 @@ function wireStageInteractions() {
   const rc = document.getElementById('rulerCorner');
 
   if (stg) {
-    stg.addEventListener('scroll', drawRulers, { passive: true });
+    stg.addEventListener('scroll', () => {
+      drawRulers();
+      if (syncPanes && !_syncingScroll) syncScrollSvgToOrig();
+    }, { passive: true });
     stg.addEventListener('pointermove', e => {
       cursorSvgPt = clientToRootSvg(e.clientX, e.clientY);
       drawRulers();
@@ -2587,8 +3009,8 @@ function applyBuild() {
 function wireZoomControls() {
   document.getElementById('btnZoomIn')?.addEventListener('click', () => zoomAroundViewportCenter(1.25));
   document.getElementById('btnZoomOut')?.addEventListener('click', () => zoomAroundViewportCenter(1 / 1.25));
-  document.getElementById('btnZoomReset')?.addEventListener('click', fitCanvasZoom);
-  document.getElementById('btnZoomFit')?.addEventListener('click', fitCanvasZoom);
+  document.getElementById('btnZoomReset')?.addEventListener('click', () => fitCanvasZoom());
+  document.getElementById('btnZoomFit')?.addEventListener('click', () => fitCanvasZoom());
   document.getElementById('btnHandTool')?.addEventListener('click', () => {
     setHandMode(!handMode);
     showToast(handMode ? 'Hand-Werkzeug aktiv — auf dem Canvas ziehen zum Verschieben (H / Esc)' : 'Auswahl-Werkzeug aktiv');
@@ -3588,6 +4010,139 @@ function wireCropModal(onApplyCustomSvg, liveHooks) {
   }
 }
 
+function buildOrigPaneHtml(origSrc, subtitleText) {
+  const titleTip = subtitleText ? ('ORIGINAL · ' + subtitleText) : 'ORIGINAL';
+  return `
+    <div class="pane orig-pane" id="origPane">
+      <div class="phead">
+        <span class="phead-title orig-title" title="${escHtml(titleTip)}"><span class="phead-dot orig-dot"></span><span>ORIGINAL</span></span>
+        <div class="phead-controls">
+          <button type="button" class="zbtn zsync ${syncPanes ? 'active' : ''}" id="btnSyncPanes" aria-pressed="${syncPanes ? 'true' : 'false'}" title="Zoom, Verschieben &amp; Optik-Check synchron mit dem SVG koppeln">${phIcon('link', 12)}<span>Sync</span></button>
+          <button type="button" class="zbtn zhand ${handMode ? 'active' : ''}" id="btnOrigHand" aria-pressed="${handMode ? 'true' : 'false'}" aria-label="Hand-Werkzeug" title="Hand-Werkzeug zum Verschieben (H oder Leertaste halten)">${phIcon('hand', 14)}</button>
+          <button type="button" class="zbtn" id="btnOrigZoomOut" title="Original verkleinern (−)" aria-label="Original verkleinern">${phIcon('minus', 12)}</button>
+          <button type="button" class="zbtn zpct" id="btnOrigZoomReset" title="Klick: Einpassen · Pinch / Strg+Rad bis 1200%">${Math.round(origZoom * 100)}%</button>
+          <button type="button" class="zbtn" id="btnOrigZoomIn" title="Original vergrößern (+)" aria-label="Original vergrößern">${phIcon('plus', 12)}</button>
+          <button type="button" class="zbtn zfit" id="btnOrigZoomFit" title="Original einpassen (0)">Fit</button>
+          <button type="button" class="zbtn zfs ${origFullscreen ? 'active' : ''}" id="btnOrigFs" aria-pressed="${origFullscreen ? 'true' : 'false'}" title="Originalbild im Vollbild prüfen">${origFullscreen ? (phIcon('compress', 13) + '<span>Verlassen</span>') : (phIcon('expand', 13) + '<span>Vollbild</span>')}</button>
+        </div>
+      </div>
+      <div class="stage-shell ${showRulers ? '' : 'no-rulers'}" id="origStageShell">
+        <div class="ruler-corner orig-rc" id="origRulerCorner" title="Original-Lineale im selben Koordinatensystem wie das SVG">${phIcon('crosshair', 11)}</div>
+        <canvas class="ruler-x orig-ruler" id="origRulerX"></canvas>
+        <canvas class="ruler-y orig-ruler" id="origRulerY"></canvas>
+        <div class="stage" id="origStage">
+          <div class="stage-inner fit" id="origMount">
+            <div class="orig-canvas-wrap" id="origCanvasWrap">
+              <img id="origImgEl" src="${origSrc}" alt="Original" draggable="false">
+              <svg class="orig-overlay-svg" id="origOverlaySvg" data-studio-ui="1" aria-hidden="true"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function wireOrigPane() {
+  const ostg = document.getElementById('origStage');
+  const img = document.getElementById('origImgEl');
+  document.getElementById('btnSyncPanes')?.addEventListener('click', () => setSyncPanes(!syncPanes, true));
+  document.getElementById('btnOrigHand')?.addEventListener('click', () => {
+    setHandMode(!handMode);
+    showToast(handMode ? 'Hand-Werkzeug aktiv — auf dem Canvas ziehen zum Verschieben (H / Esc)' : 'Auswahl-Werkzeug aktiv');
+  });
+  document.getElementById('btnOrigZoomIn')?.addEventListener('click', () => zoomOrigAroundCenter(1.25));
+  document.getElementById('btnOrigZoomOut')?.addEventListener('click', () => zoomOrigAroundCenter(1 / 1.25));
+  document.getElementById('btnOrigZoomReset')?.addEventListener('click', () => fitOrigZoom());
+  document.getElementById('btnOrigZoomFit')?.addEventListener('click', () => fitOrigZoom());
+  document.getElementById('btnOrigFs')?.addEventListener('click', () => toggleOrigFullscreen());
+
+  if (img) {
+    const onImgReady = () => {
+      origBaseFitW = 0;
+      applyOrigZoom();
+      requestAnimationFrame(() => { drawOrigRulers(); renderOrigOverlay(); });
+    };
+    img.addEventListener('load', onImgReady);
+    if (img.complete && img.naturalWidth > 0) onImgReady();
+  }
+
+  if (ostg) {
+    ostg.addEventListener('scroll', () => {
+      drawOrigRulers();
+      if (syncPanes && !_syncingScroll) syncScrollOrigToSvg();
+    }, { passive: true });
+    ostg.addEventListener('pointermove', e => {
+      if (!img || !masterSvg) return;
+      const ir = img.getBoundingClientRect();
+      if (ir.width < 10 || ir.height < 10) return;
+      const vb = getViewBoxObj(masterSvg);
+      cursorSvgPt = {
+        x: vb.x + ((e.clientX - ir.left) / ir.width) * vb.w,
+        y: vb.y + ((e.clientY - ir.top) / ir.height) * vb.h,
+      };
+      drawRulers();
+    }, { passive: true });
+    ostg.addEventListener('pointerleave', () => { cursorSvgPt = null; drawRulers(); });
+
+    ostg.addEventListener('wheel', e => {
+      if (e.ctrlKey || e.metaKey || e.altKey) {
+        e.preventDefault();
+        const delta = clamp(e.deltaY, -90, 90);
+        const factor = Math.exp(-delta * 0.011);
+        setOrigZoomAt(origZoom * factor, e.clientX, e.clientY);
+      }
+    }, { passive: false });
+
+    // Natural drag-to-pan on Original when zoomed in OR Hand/Space/Middle-click active
+    ostg.addEventListener('pointerdown', e => {
+      if (e.button === 1 || (e.button === 0 && (spaceDown || handMode || origZoom > 1.01))) {
+        if (panOp) return;
+        e.preventDefault();
+        panOp = { stg: ostg, sx: e.clientX, sy: e.clientY, sl: ostg.scrollLeft, st: ostg.scrollTop };
+        ostg.classList.add('panning');
+        window.addEventListener('pointermove', onWindowPanMove);
+        window.addEventListener('pointerup', onWindowPanUp);
+      }
+    });
+
+    // 2-Finger Touch Pinch + Pan on Original (Tablet PWA)
+    let oPinch = null;
+    ostg.addEventListener('touchstart', e => {
+      if (e.touches.length === 2) {
+        e.preventDefault();
+        const [a, b] = [e.touches[0], e.touches[1]];
+        oPinch = {
+          dist: Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY),
+          zoom0: origZoom,
+          cx: (a.clientX + b.clientX) / 2,
+          cy: (a.clientY + b.clientY) / 2,
+        };
+      }
+    }, { passive: false });
+    ostg.addEventListener('touchmove', e => {
+      if (e.touches.length === 2 && oPinch) {
+        e.preventDefault();
+        const [a, b] = [e.touches[0], e.touches[1]];
+        const d = Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
+        const cx = (a.clientX + b.clientX) / 2;
+        const cy = (a.clientY + b.clientY) / 2;
+        if (oPinch.dist > 10) setOrigZoomAt(oPinch.zoom0 * (d / oPinch.dist), cx, cy);
+        ostg.scrollLeft -= (cx - oPinch.cx);
+        ostg.scrollTop -= (cy - oPinch.cy);
+        if (syncPanes) syncScrollOrigToSvg();
+        oPinch.cx = cx; oPinch.cy = cy;
+      }
+    }, { passive: false });
+    ostg.addEventListener('touchend', e => { if (e.touches.length < 2) oPinch = null; });
+
+    let oGestZoom = 1;
+    ostg.addEventListener('gesturestart', e => { e.preventDefault(); oGestZoom = origZoom; });
+    ostg.addEventListener('gesturechange', e => { e.preventDefault(); setOrigZoomAt(oGestZoom * (e.scale || 1), e.clientX, e.clientY); });
+    ostg.addEventListener('gestureend', e => { e.preventDefault(); });
+    ostg.classList.toggle('pan-ready', handMode || spaceDown || origZoom > 1.01);
+  }
+}
+
 function buildSvgPaneHtml(titleText) {
   const crudHtml = `
     <div class="crud-strip" role="group" aria-label="Form hinzufügen">
@@ -3631,7 +4186,9 @@ window.addEventListener('keydown', e => {
   if (e.code === 'Space' && !inField && !spaceDown) {
     spaceDown = true;
     const stg = document.getElementById('svgStage');
+    const ostg = document.getElementById('origStage');
     if (stg) stg.classList.add('pan-ready');
+    if (ostg) ostg.classList.add('pan-ready');
     e.preventDefault();
     return;
   }
@@ -3642,6 +4199,7 @@ window.addEventListener('keydown', e => {
     const ov = document.getElementById('cropOverlay');
     if (ov && ov.classList.contains('open')) { closeCropModal(); return; }
     if (handMode) { setHandMode(false); showToast('Auswahl-Werkzeug aktiv'); return; }
+    if (origFullscreen) { toggleOrigFullscreen(false); return; }
     if (canvasFullscreen) { toggleCanvasFullscreen(false); return; }
     if (selectedEls.length) { selectElement(null); return; }
   }
@@ -3671,11 +4229,16 @@ window.addEventListener('keyup', e => {
   if (e.code === 'Space') {
     spaceDown = false;
     const stg = document.getElementById('svgStage');
+    const ostg = document.getElementById('origStage');
     if (stg && !handMode) stg.classList.remove('pan-ready');
+    if (ostg && !handMode && origZoom <= 1.01) ostg.classList.remove('pan-ready');
   }
 });
 
-window.addEventListener('resize', () => requestAnimationFrame(() => { renderGizmo(); drawRulers(); }));
+window.addEventListener('resize', () => requestAnimationFrame(() => {
+  if (Math.abs(origZoom - 1) < 0.02) { origBaseFitW = 0; applyOrigZoom(); }
+  renderGizmo(); drawRulers();
+}));
 
 function wireSharedToolbar() {
   document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
@@ -3703,7 +4266,9 @@ function wireSharedToolbar() {
     b.classList.toggle('active', showRulers);
     b.setAttribute('aria-pressed', showRulers ? 'true' : 'false');
     const sh = document.getElementById('stageShell');
+    const osh = document.getElementById('origStageShell');
     if (sh) sh.classList.toggle('no-rulers', !showRulers);
+    if (osh) osh.classList.toggle('no-rulers', !showRulers);
     requestAnimationFrame(() => { renderGizmo(); drawRulers(); });
   });
   document.getElementById('btnSnap').addEventListener('click', () => {
@@ -4365,7 +4930,28 @@ function focusVisualProposalOnCanvas(p) {
     if (zp) zp.textContent = Math.round(zoom * 100) + '%';
   }
 
-  // Center the element dead-center in the visible SVG canvas viewport!
+  // Center the element dead-center in BOTH the visible SVG canvas AND synchronized Original canvas!
+  if (syncPanes && mode === 'split') {
+    const img = document.getElementById('origImgEl');
+    if (img) {
+      if (!origBaseFitW) {
+        const ir0 = img.getBoundingClientRect();
+        origBaseFitW = ir0.width > 40 ? ir0.width / origZoom : (baseFitW || 460);
+      }
+      origZoom = zoom;
+      const omount = document.getElementById('origMount');
+      if (omount) omount.classList.remove('fit');
+      const ratio = (img.naturalWidth > 0 && img.naturalHeight > 0) ? (img.naturalHeight / img.naturalWidth) : (vb.h / vb.w);
+      const ow = Math.round(origBaseFitW * origZoom);
+      const oh = Math.round(ow * ratio);
+      img.style.maxWidth = 'none'; img.style.maxHeight = 'none';
+      img.style.width = ow + 'px'; img.style.height = oh + 'px';
+      const ozp = document.getElementById('btnOrigZoomReset');
+      if (ozp) ozp.textContent = Math.round(origZoom * 100) + '%';
+      const ostg = document.getElementById('origStage');
+      if (ostg) ostg.classList.add('pan-ready');
+    }
+  }
   requestAnimationFrame(() => {
     const sCtm = masterSvg.getScreenCTM();
     if (!sCtm) return;
@@ -4373,9 +4959,23 @@ function focusVisualProposalOnCanvas(p) {
     const sr = stg.getBoundingClientRect();
     const nextL = Math.max(0, stg.scrollLeft + (pt.x - (sr.left + sr.width / 2)));
     const nextT = Math.max(0, stg.scrollTop + (pt.y - (sr.top + sr.height / 2)));
+    _syncingScroll = true;
     stg.scrollTo({ left: nextL, top: nextT, behavior: 'smooth' });
+    if (syncPanes && mode === 'split') {
+      const ostg = document.getElementById('origStage');
+      const img = document.getElementById('origImgEl');
+      if (ostg && img) {
+        const ir = img.getBoundingClientRect();
+        const osr = ostg.getBoundingClientRect();
+        const ox = ir.left + ((fcx - vb.x) / Math.max(1, vb.w)) * ir.width;
+        const oy = ir.top + ((fcy - vb.y) / Math.max(1, vb.h)) * ir.height;
+        const oNextL = Math.max(0, ostg.scrollLeft + (ox - (osr.left + osr.width / 2)));
+        const oNextT = Math.max(0, ostg.scrollTop + (oy - (osr.top + osr.height / 2)));
+        ostg.scrollTo({ left: oNextL, top: oNextT, behavior: 'smooth' });
+      }
+    }
     renderGizmo();
-    setTimeout(drawRulers, 240);
+    setTimeout(() => { _syncingScroll = false; drawRulers(); }, 300);
   });
 }
 
@@ -4997,10 +5597,11 @@ function renderView() {{
       : (c.isCustom ? ('EIGENES SVG · ' + (c.filename || c.sub || '').slice(0, 32)) : (c.title + ' · SVG-EDITOR')));
   if (mode === 'split') {{
     const sp = document.createElement('div'); sp.className = 'split';
-    sp.innerHTML = `<div class="pane"><div class="phead"><span>ORIGINAL (PNG)</span><span>${{c.isCustom ? (c.width + '×' + c.height + ' px Crop') : '1600 px Input'}}</span></div><div class="stage"><div class="stage-inner fit"><img src="${{c.orig}}" alt="Original"></div></div></div>` + buildSvgPaneHtml(paneLbl);
+    const origSub = c.isCustom ? `${{c.width}}×${{c.height}} px Crop` : '1600 px Input';
+    sp.innerHTML = buildOrigPaneHtml(c.orig, origSub) + buildSvgPaneHtml(paneLbl);
     area.appendChild(sp);
     document.getElementById('svgMount').appendChild(masterSvg);
-    wireZoomControls(); wireCrudButtons(); wireStageInteractions(); applyZoom();
+    wireOrigPane(); wireZoomControls(); wireCrudButtons(); wireStageInteractions(); applyZoom(); applyOrigZoom();
   }} else if (mode === 'editor') {{
     const sg = document.createElement('div'); sg.className = 'single';
     sg.innerHTML = buildSvgPaneHtml(paneLbl);
@@ -5098,7 +5699,7 @@ function renderCaseButtons() {{
 }}
 
 function loadCase(idx) {{
-  curIdx = idx; selectedEls = []; userGuides = []; buildPct = 100; zoom = 1; baseFitW = 0; undoStack = []; redoStack = [];
+  curIdx = idx; selectedEls = []; userGuides = []; buildPct = 100; zoom = 1; baseFitW = 0; origZoom = 1; origBaseFitW = 0; undoStack = []; redoStack = [];
   document.getElementById('rngBuild').value = '100';
   const c = CASES[idx];
   const tt = document.getElementById('topTitle');
@@ -5334,10 +5935,10 @@ function renderView() {{
   const paneLbl = liveDrawingActive ? 'LIVE …' : (mode === 'split' ? 'SVG' : 'GEX45 SVG-EDITOR');
   if (mode === 'split') {{
     const sp = document.createElement('div'); sp.className = 'split';
-    sp.innerHTML = `<div class="pane"><div class="phead"><span>ORIGINAL (PNG)</span><span>Input</span></div><div class="stage"><div class="stage-inner fit"><img src="${{ORIG_URI}}" alt="Original"></div></div></div>` + buildSvgPaneHtml(paneLbl);
+    sp.innerHTML = buildOrigPaneHtml(ORIG_URI, 'Input') + buildSvgPaneHtml(paneLbl);
     area.appendChild(sp);
     document.getElementById('svgMount').appendChild(masterSvg);
-    wireZoomControls(); wireCrudButtons(); wireStageInteractions(); applyZoom();
+    wireOrigPane(); wireZoomControls(); wireCrudButtons(); wireStageInteractions(); applyZoom(); applyOrigZoom();
   }} else if (mode === 'editor') {{
     const sg = document.createElement('div'); sg.className = 'single';
     sg.innerHTML = buildSvgPaneHtml(paneLbl);
@@ -5369,7 +5970,7 @@ function renderView() {{
 }}
 
 function initSvg() {{
-  selectedEls = []; userGuides = []; buildPct = 100; zoom = 1; baseFitW = 0; undoStack = []; redoStack = [];
+  selectedEls = []; userGuides = []; buildPct = 100; zoom = 1; baseFitW = 0; origZoom = 1; origBaseFitW = 0; undoStack = []; redoStack = [];
   document.getElementById('rngBuild').value = '100';
   masterSvg = parseSvgSafe(INITIAL_SVG);
   ensureUiLayer(); indexSvgNodes();
