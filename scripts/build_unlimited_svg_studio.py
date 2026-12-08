@@ -257,9 +257,35 @@ body.canvas-fs .fs-only{display:inline-flex}
 .ruler-corner.orig-rc{cursor:default;opacity:.85}
 
 /* Ruler Shell */
-.stage-shell{flex:1;min-height:0;display:grid;grid-template-columns:22px 1fr;grid-template-rows:22px 1fr;background:#0E1627;overflow:hidden}
+.stage-shell{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:22px 1fr;grid-template-rows:22px 1fr;background:#0E1627;overflow:hidden}
 .stage-shell.no-rulers{grid-template-columns:1fr;grid-template-rows:1fr}
 .stage-shell.no-rulers .ruler-corner,.stage-shell.no-rulers .ruler-x,.stage-shell.no-rulers .ruler-y{display:none}
+/* Subtle AR-Scanner Overlay while Optik-Check Vision Scan is running */
+.ar-scan-ov{position:absolute;inset:22px 0 0 22px;pointer-events:none;z-index:18;opacity:0;transition:opacity .24s ease;overflow:hidden}
+.stage-shell.no-rulers .ar-scan-ov{inset:0}
+body.vc-scanning .ar-scan-ov{opacity:1}
+body.vc-scanning .pane.svg-pane,
+body.vc-scanning .pane.orig-pane{border-color:rgba(129,140,248,.72);box-shadow:0 0 0 1px rgba(129,140,248,.32),0 0 20px rgba(99,102,241,.16)}
+body.vc-scanning .stab.vcheck-tab{color:#E0E7FF;background:rgba(99,102,241,.22);border-color:rgba(129,140,248,.58)}
+.ar-scan-tint{position:absolute;inset:0;background-color:rgba(99,102,241,.045);background-image:linear-gradient(rgba(99,102,241,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(99,102,241,.07) 1px,transparent 1px);background-size:28px 28px}
+.ar-scan-beam{position:absolute;left:0;right:0;top:-72px;height:72px;background:linear-gradient(180deg,rgba(99,102,241,0) 0%,rgba(99,102,241,.12) 58%,rgba(56,189,248,.28) 92%,rgba(129,140,248,.92) 100%);will-change:top,opacity}
+.ar-scan-beam::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent 0%,#38BDF8 15%,#818CF8 50%,#38BDF8 85%,transparent 100%);box-shadow:0 0 14px 2px rgba(99,102,241,.72),0 0 26px rgba(56,189,248,.55)}
+body.vc-scanning .ar-scan-beam{animation:arSweep 2.3s cubic-bezier(.42,.04,.58,.96) infinite}
+@keyframes arSweep{0%{top:-72px;opacity:0}8%{opacity:1}88%{opacity:1}100%{top:calc(100% + 4px);opacity:0}}
+.ar-c{position:absolute;width:18px;height:18px;border-color:#818CF8;border-style:solid;border-width:0;opacity:.85;filter:drop-shadow(0 0 6px rgba(99,102,241,.55))}
+.orig-pane .ar-c{border-color:#38BDF8;filter:drop-shadow(0 0 6px rgba(56,189,248,.5))}
+.ar-c.nw{top:10px;left:10px;border-top-width:2px;border-left-width:2px;border-top-left-radius:4px}
+.ar-c.ne{top:10px;right:10px;border-top-width:2px;border-right-width:2px;border-top-right-radius:4px}
+.ar-c.sw{bottom:10px;left:10px;border-bottom-width:2px;border-left-width:2px;border-bottom-left-radius:4px}
+.ar-c.se{bottom:10px;right:10px;border-bottom-width:2px;border-right-width:2px;border-bottom-right-radius:4px}
+body.vc-scanning .ar-c{animation:arCornerPulse 1.8s ease-in-out infinite}
+@keyframes arCornerPulse{0%,100%{opacity:.95}50%{opacity:.45}}
+.ar-scan-hud{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;background:rgba(8,14,26,.88);border:1px solid rgba(129,140,248,.58);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#E0E7FF;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.02em;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.orig-pane .ar-scan-hud{border-color:rgba(56,189,248,.52);color:#BAE6FD}
+@media(prefers-reduced-motion:reduce){
+  body.vc-scanning .ar-scan-beam{animation:none;top:45%;opacity:.5}
+  body.vc-scanning .ar-c{animation:none}
+}
 .ruler-corner{background:#0C1322;border-right:1px solid var(--border);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;color:var(--blue);cursor:pointer;user-select:none}
 .ruler-corner:hover{background:#172238;color:#fff}
 .ruler-x{display:block;width:100%;height:22px;background:#0C1322;border-bottom:1px solid var(--border);cursor:ns-resize;touch-action:none}
@@ -4038,6 +4064,12 @@ function buildOrigPaneHtml(origSrc, subtitleText) {
             </div>
           </div>
         </div>
+        <div class="ar-scan-ov" aria-hidden="true">
+          <div class="ar-scan-tint"></div>
+          <div class="ar-scan-beam"></div>
+          <span class="ar-c nw"></span><span class="ar-c ne"></span><span class="ar-c sw"></span><span class="ar-c se"></span>
+          <div class="ar-scan-hud">${phIcon('crosshair', 12, 'ph-duotone')}<span>Referenz-Scan</span></div>
+        </div>
       </div>
     </div>`;
 }
@@ -4172,6 +4204,12 @@ function buildSvgPaneHtml(titleText) {
         <canvas class="ruler-x" id="rulerX" title="Nach unten ziehen für horizontale Hilfslinie"></canvas>
         <canvas class="ruler-y" id="rulerY" title="Nach rechts ziehen für vertikale Hilfslinie"></canvas>
         <div class="stage" id="svgStage"><div class="stage-inner fit" id="svgMount"></div></div>
+        <div class="ar-scan-ov" aria-hidden="true">
+          <div class="ar-scan-tint"></div>
+          <div class="ar-scan-beam"></div>
+          <span class="ar-c nw"></span><span class="ar-c ne"></span><span class="ar-c sw"></span><span class="ar-c se"></span>
+          <div class="ar-scan-hud">${phIcon('spinner', 12, 'ph-spin')}<span>Vision-Scan · Original ↔ SVG</span></div>
+        </div>
       </div>
     </div>`;
 }
@@ -4577,13 +4615,7 @@ function resetVisualCheckState() {
   visualDiffVisible = false;
   visualHoverProposalId = null;
   visualSelectedProposalId = null;
-  const topBtn = document.getElementById('btnVisualCheck');
-  if (topBtn) {
-    topBtn.disabled = false;
-    topBtn.innerHTML = phIcon('crosshair', 14) + '<span>Optik-Check</span>';
-    topBtn.removeAttribute('aria-busy');
-    topBtn.classList.remove('active');
-  }
+  document.body.classList.remove('vc-scanning');
   const diffBtn = document.getElementById('btnVisualDiff');
   if (diffBtn) {
     diffBtn.disabled = true;
@@ -4597,15 +4629,8 @@ function resetVisualCheckState() {
 
 function setVisualBusy(busy) {
   visualCheckBusy = Boolean(busy);
-  const topBtn = document.getElementById('btnVisualCheck');
+  document.body.classList.toggle('vc-scanning', visualCheckBusy);
   const runBtn = document.getElementById('btnVisualRun');
-  if (topBtn) {
-    topBtn.disabled = visualCheckBusy;
-    topBtn.innerHTML = visualCheckBusy
-      ? (phIcon('spinner', 14, 'ph-spin') + '<span>Prüft …</span>')
-      : (phIcon('crosshair', 14) + '<span>Optik-Check</span>');
-    topBtn.setAttribute('aria-busy', visualCheckBusy ? 'true' : 'false');
-  }
   if (runBtn) {
     runBtn.disabled = visualCheckBusy;
     runBtn.innerHTML = visualCheckBusy
@@ -5186,7 +5211,6 @@ async function runVisualCheck() {
     }
     const props = (Array.isArray(data.proposals) ? data.proposals : []).map(p => ({ ...p, status: 'pending' }));
     visualCheckState = { ...data, proposals: props };
-    document.getElementById('btnVisualCheck')?.classList.add('active');
     renderVisualPanel();
     renderGizmo();
     const n = props.length;
@@ -5204,7 +5228,6 @@ async function runVisualCheck() {
 }
 
 function wireVisualCheckEvents() {
-  document.getElementById('btnVisualCheck')?.addEventListener('click', runVisualCheck);
   document.getElementById('btnVisualRun')?.addEventListener('click', runVisualCheck);
   document.getElementById('btnVisualDiff')?.addEventListener('click', () => {
     if (!visualCheckState || !visualCheckState.diff_overlay_data_url) return;
@@ -5535,7 +5558,6 @@ def build_demo_html(cases_js: str, direct: bool = False, public_lab_api: str = "
       <div class="case-nav" id="caseBtns" role="group" aria-label="Beispiele &amp; eigenes Bild"></div>
     </div>
     <div class="top-right">
-      <button type="button" class="btn vcheck" id="btnVisualCheck" title="Visuellen Abgleich (Original ↔ SVG) mit lokalem Vision-Modell starten &amp; Vorschläge einzeln bestätigen">{ph_svg("crosshair", 14)}<span>Optik-Check</span></button>
       <button type="button" class="btn upload" id="btnOpenCrop" title="Bild oder PDF (auch Bild-PDFs) hochladen, zuschneiden (Crop) &amp; vektorisieren">{ph_svg("upload", 14, "ph-duotone")}<span>Bild / PDF</span></button>
       <button type="button" class="btn dl-svg" id="btnDl" title="Aktuelles SVG herunterladen">{ph_svg("download", 14)}<span>SVG</span></button>
       <button type="button" class="btn toggle-insp active" id="btnToggleSidebar" aria-expanded="true" title="Inspektor, Elemente &amp; Texte rechts ein-/ausblenden">{ph_svg("sidebar", 14)}<span>Inspektor</span></button>
@@ -5882,7 +5904,6 @@ def build_gex45_module() -> str:
       </div>
     </div>
     <div class="top-right">
-      <button type="button" class="btn vcheck" id="btnVisualCheck" title="Visuellen Abgleich (Original ↔ SVG) mit lokalem Vision-Modell starten &amp; Vorschläge einzeln bestätigen">{ph_svg("crosshair", 14)}<span>Optik-Check</span></button>
       <button type="button" class="btn upload" id="btnOpenCrop" title="Bild oder PDF (auch Bild-PDFs) hochladen, zuschneiden &amp; vektorisieren">{ph_svg("upload", 14, "ph-duotone")}<span>Bild / PDF</span></button>
       <button type="button" class="btn dl-svg" id="btnDl" title="SVG herunterladen">{ph_svg("download", 14)}<span>SVG</span></button>
       <button type="button" class="btn toggle-insp active" id="btnToggleSidebar" aria-expanded="true" title="Inspektor ein-/ausblenden">{ph_svg("sidebar", 14)}<span>Inspektor</span></button>
